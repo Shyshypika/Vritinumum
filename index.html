@@ -98,6 +98,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
+      align-items: center;
     }
 
     .pill-btn {
@@ -113,6 +114,27 @@
 
     .pill-btn:hover { color: var(--text); border-color: var(--accent); }
     .pill-btn.active { background: #1d4ed8; border-color: #3b82f6; color: #fff; }
+
+    .add-widget-nav-btn {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border: 1px solid rgba(125, 211, 252, 0.5);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 16px rgba(14, 165, 233, 0.28);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .add-widget-nav-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.08);
+    }
 
     main {
       max-width: 1220px;
@@ -175,6 +197,44 @@
 
     .game-card:hover { transform: translateY(-4px); border-color: #38bdf8; }
     .game-card.playable { border-color: rgba(34, 197, 94, 0.55); box-shadow: 0 12px 30px rgba(34, 197, 94, 0.12); }
+    .game-card.custom-widget-card { border-color: rgba(56, 189, 248, 0.6); box-shadow: 0 12px 30px rgba(56, 189, 248, 0.14); }
+
+    .add-slot-card {
+      background: rgba(15, 23, 42, 0.55);
+      border: 2px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 16px;
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .add-slot-card:hover {
+      transform: translateY(-4px);
+      border-color: #38bdf8;
+      background: rgba(30, 41, 59, 0.72);
+    }
+
+    .add-slot-plus {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(99, 102, 241, 0.28));
+      border: 1px solid rgba(125, 211, 252, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(14, 165, 233, 0.22);
+    }
 
     .thumb-wrap {
       position: relative;
@@ -199,6 +259,7 @@
 
     .badge.wip { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.55); color: #fcd34d; }
     .badge.live { background: rgba(34, 197, 94, 0.22); border: 1px solid rgba(34, 197, 94, 0.65); color: #86efac; }
+    .badge.widget { background: rgba(56, 189, 248, 0.22); border: 1px solid rgba(56, 189, 248, 0.65); color: #7dd3fc; }
 
     .bm-btn {
       position: absolute;
@@ -214,23 +275,19 @@
     }
 
     .bm-btn.saved { color: #fbbf24; border-color: #fbbf24; }
+    .bm-btn.remove-widget:hover { color: #f87171; border-color: #ef4444; }
 
     .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
     .card-subject { font-size: 0.74rem; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-bottom: 4px; }
     .card-title { margin: 0 0 8px; font-size: 1.12rem; font-weight: 800; }
     .card-desc { margin: 0 0 14px; font-size: 0.85rem; color: var(--muted); line-height: 1.45; flex: 1; }
 
-    .progress-row { margin-bottom: 14px; }
-    .progress-label { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-    .progress-bar { height: 6px; background: #1e293b; border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8); border-radius: 999px; }
-    .progress-fill.live { background: linear-gradient(90deg, #22c55e, #38bdf8); }
-
     .card-btn {
       width: 100%; padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 0.86rem;
       cursor: pointer; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
     }
     .card-btn.play-live { background: linear-gradient(135deg, #16a34a, #0ea5e9); border: none; color: #fff; }
+    .card-btn.play-widget { background: linear-gradient(135deg, #0284c7, #6366f1); border: none; color: #fff; }
 
     .game-view-header {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px;
@@ -242,15 +299,65 @@
     }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.8); display: none;
+      position: fixed; inset: 0; background: rgba(2, 6, 23, 0.82); backdrop-filter: blur(8px); display: none;
       align-items: center; justify-content: center; padding: 20px; z-index: 60;
     }
     .modal-backdrop.open { display: flex; }
     .modal-box {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      max-width: 500px; width: 100%; padding: 22px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+      max-width: 640px; width: 100%; padding: 24px; max-height: 88vh; overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
     .roadmap-list { padding-left: 18px; color: #cbd5e1; font-size: 0.88rem; line-height: 1.6; }
+
+    .widget-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .widget-pick-item {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .widget-pick-item:hover {
+      border-color: #38bdf8;
+      transform: translateY(-2px);
+    }
+
+    .widget-pick-btn {
+      margin-top: auto;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+    }
+
+    .widget-pick-btn.added {
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid rgba(34, 197, 94, 0.55);
+      color: #86efac;
+    }
+
+    .widget-stage-box {
+      background: radial-gradient(circle at top left, rgba(14, 165, 233, 0.18), rgba(15, 23, 42, 0.92));
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
 
     footer { border-top: 1px solid #1e293b; padding: 22px 20px; text-align: center; color: var(--muted); font-size: 0.82rem; }
   </style>
@@ -279,12 +386,16 @@
       </a>
 
       <div class="nav-controls" id="catalog-controls">
-        <input type="text" id="search-input" class="search-box" placeholder="Search 18 edu apps &amp; games..." />
+        <input type="text" id="search-input" class="search-box" placeholder="Search apps &amp; widgets..." />
         <div class="filter-pills">
-          <button class="pill-btn active" data-cat="ALL">All (18)</button>
+          <button class="pill-btn active" data-cat="ALL" id="pill-all">All (20)</button>
           <button class="pill-btn" data-cat="Science">Science</button>
           <button class="pill-btn" data-cat="Math">Math</button>
           <button class="pill-btn" data-cat="Coding">Coding</button>
+          <button class="pill-btn" data-cat="Widgets" id="pill-widgets">Widgets</button>
+          <button class="add-widget-nav-btn" id="open-widget-adder-btn" title="Place a Widget as an App on your Home Grid">
+            <span style="font-size:1.05rem; line-height:1;">+</span> Add Widget App
+          </button>
         </div>
       </div>
     </div>
@@ -296,10 +407,10 @@
         <div>
           <h1>Interactive Browser Apps, Sims &amp; AI Built for Learning</h1>
           <p>
-            Launch <strong>Molecule Forge</strong>, <strong>Circuit Crafter</strong>, <strong>DNA Sequencer</strong>, <strong>GraphLab Studio</strong>, <strong>Puter Study AI</strong>, <strong>PWR Control Room</strong>, <strong>Fluid Physics Lab</strong>, <strong>Gravity &amp; Machine Lab</strong>, or the <strong>Radar &amp; Radio Transmitter</strong>.
+            Launch <strong>Molecule Forge</strong>, <strong>Circuit Crafter</strong>, <strong>DNA Sequencer</strong>, <strong>GraphLab Studio</strong>, <strong>Puter Study AI</strong>, <strong>Asteroid Launcher</strong>, or click <strong>+ Add Widget App</strong> to pin individual Liquid Glass widgets directly onto your portal grid.
           </p>
         </div>
-        <div class="hero-actions">
+        <div class="hero-actions" id="hero-actions">
           <button class="hero-cta" id="launch-mf-btn">⚗️ Molecule Forge</button>
           <button class="hero-cta green" id="launch-cc-btn">⚡ Circuit Crafter</button>
           <button class="hero-cta purple" id="launch-dna-btn">🧬 DNA Sequencer</button>
@@ -316,8 +427,11 @@
           <button class="hero-cta" style="background:linear-gradient(135deg,#d97706,#dc2626);" id="launch-ore-btn">⛏️ Ore &amp; Metal Lab</button>
           <button class="hero-cta" style="background:linear-gradient(135deg,#2563eb,#7c3aed);" id="launch-mech-btn">🪐 Gravity &amp; Machine Lab</button>
           <button class="hero-cta" style="background:linear-gradient(135deg,#059669,#0ea5e9);" id="launch-radar-btn">📡 Radar &amp; Radio Lab</button>
-<button class="hero-cta" style="background:linear-gradient(135deg,#0284c7,#ec4899);" id="launch-prism-btn">🔺 Prism Path</button>
-<button class="hero-cta" style="background:linear-gradient(135deg,#ea580c,#facc15); color:#0f172a;" id="launch-weld-btn">🔥 Arc Welding Lab</button>
+          <button class="hero-cta" style="background:linear-gradient(135deg,#0284c7,#ec4899);" id="launch-prism-btn">🔺 Prism Path</button>
+          <button class="hero-cta" style="background:linear-gradient(135deg,#ea580c,#facc15); color:#0f172a;" id="launch-weld-btn">🔥 Arc Welding Lab</button>
+          <button class="hero-cta" style="background:linear-gradient(135deg,#dc2626,#f97316);" id="launch-asteroid-btn">☄️ Asteroid Launcher</button>
+          <button class="hero-cta" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);" id="launch-widgets-btn">💧 Liquid Glass Widgets</button>
+          <button class="hero-cta" style="background:rgba(14,165,233,0.22); border:1px dashed #38bdf8; color:#7dd3fc;" id="hero-add-widget-btn">＋ Place Widget as App</button>
         </div>
       </div>
 
@@ -333,6 +447,7 @@
     </section>
   </main>
 
+  <!-- WIP Modal -->
   <div class="modal-backdrop" id="wip-modal">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
@@ -345,6 +460,25 @@
       <ul class="roadmap-list" id="modal-roadmap"></ul>
       <div style="margin-top:18px; text-align:right;">
         <button class="back-btn" id="modal-done-btn">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- + Add Widget as App Modal -->
+  <div class="modal-backdrop" id="widget-adder-modal">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <span style="font-size:0.75rem; font-weight:800; color:#38bdf8; text-transform:uppercase;">＋ Place Widget as App</span>
+        <button id="close-widget-modal-btn" style="background:none; border:none; color:#94a3b8; font-size:1.4rem; cursor:pointer;">&times;</button>
+      </div>
+      <h3 style="margin:0 0 6px;">Add Liquid Glass Widgets to Your Portal</h3>
+      <p style="color:#94a3b8; font-size:0.88rem; margin:0 0 12px; line-height:1.45;">
+        Choose any standalone widget below to place it onto your home grid as its own launchable app card. Your selection saves automatically in this browser.
+      </p>
+      <div class="widget-picker-grid" id="widget-picker-grid"></div>
+      <div style="margin-top:18px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <span id="widget-count-status" style="font-size:0.8rem; color:#94a3b8;"></span>
+        <button class="back-btn" id="widget-modal-done-btn">Done</button>
       </div>
     </div>
   </div>
@@ -370,14 +504,15 @@
   <script src="edu Games/ore_refinery_lab.js"></script>
   <script src="edu Games/mechanics_physics_lab.js"></script>
   <script src="edu Games/radar_radio_sim.js"></script>
-<script src="edu Games/prism-path.js"></script>
-<script src="edu Games/welding_lab.js"></script>
-<!-- Centralized Theme, Liquid Glass UI & Shared CDN Loader -->
+  <script src="edu Games/prism-path.js"></script>
+  <script src="edu Games/welding_lab.js"></script>
+  <script src="edu Games/asteroid_impact_simulator.js"></script>
+  <script src="edu Games/widgets.js"></script>
+  <!-- Centralized Theme, Liquid Glass UI & Shared CDN Loader -->
   <script src="edu Games/portal-theme.js"></script>
-
   <script>
     (function () {
-      const GAMES = [
+      const BASE_GAMES = [
         {
           id: 'molecule-forge',
           title: 'Molecule Forge',
@@ -739,6 +874,26 @@
           </svg>`
         },
         {
+          id: 'asteroid-impact-simulator',
+          title: 'Asteroid Launcher',
+          subject: 'Science',
+          tag: 'Earth Map & Blast Physics',
+          accent: '#ef4444',
+          accent2: '#f97316',
+          glow: 'rgba(239, 68, 68, 0.38)',
+          status: 'PLAYABLE',
+          progress: 100,
+          scriptPath: 'edu Games/asteroid_impact_simulator.js',
+          desc: 'Drop custom iron, stone, comet, or gold asteroids anywhere on a live Earth map to simulate airbursts, craters, thermal fireballs, shockwaves, and Richter seismic impacts.',
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
+            <circle cx="66" cy="56" r="28" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+            <path d="M46 46 Q58 40 68 48 T86 44" stroke="#22c55e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M44 64 Q60 72 82 60" stroke="#22c55e" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <line x1="104" y1="18" x2="76" y2="44" stroke="#f97316" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="76" cy="44" r="7" fill="#fef08a" stroke="#ef4444" stroke-width="2"/>
+          </svg>`
+        },
+        {
           id: 'prism-path',
           title: 'Prism Path',
           subject: 'Science',
@@ -757,12 +912,160 @@
             <line x1="83" y1="54" x2="114" y2="54" stroke="#4ade80" stroke-width="3" stroke-linecap="round"/>
             <line x1="85" y1="58" x2="114" y2="68" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
           </svg>`
+        },
+        {
+          id: 'liquid-glass-widgets',
+          title: 'Liquid Glass Widgets',
+          subject: 'Widgets',
+          tag: 'Full OS Widget Hub',
+          accent: '#38bdf8',
+          accent2: '#6366f1',
+          glow: 'rgba(56, 189, 248, 0.38)',
+          status: 'PLAYABLE',
+          progress: 100,
+          scriptPath: 'edu Games/widgets.js',
+          desc: 'Complete Liquid Glass OS widget hub featuring live Open-Meteo weather forecasts, world clock, battery & hardware telemetry, focus timer, notes, and mini-games.',
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
+            <rect x="24" y="20" width="40" height="30" rx="9" fill="rgba(56,189,248,0.2)" stroke="#7dd3fc" stroke-width="2"/>
+            <rect x="68" y="20" width="40" height="30" rx="9" fill="rgba(129,140,248,0.2)" stroke="#a5b4fc" stroke-width="2"/>
+            <rect x="24" y="54" width="84" height="30" rx="9" fill="rgba(255,255,255,0.12)" stroke="#bae6fd" stroke-width="2"/>
+            <circle cx="44" cy="35" r="6" fill="#fde047"/>
+            <line x1="78" y1="35" x2="98" y2="35" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="42" cy="69" r="5" fill="#4ade80"/>
+            <line x1="56" y1="69" x2="96" y2="69" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+          </svg>`
+        }
+      ];
+
+      // Individual placeable widget apps from edu Games/widgets.js
+      const AVAILABLE_WIDGET_APPS = [
+        {
+          id: 'widget-weather',
+          widgetKey: 'weather',
+          title: 'Weather & Forecast App',
+          subject: 'Widgets',
+          tag: 'Live Open-Meteo',
+          accent: '#38bdf8',
+          accent2: '#0284c7',
+          glow: 'rgba(56, 189, 248, 0.38)',
+          status: 'PLAYABLE',
+          isPlacedWidget: true,
+          scriptPath: 'edu Games/widgets.js',
+          desc: 'Live temperature, condition icon, 4-day forecast, and instant city search powered by Open-Meteo.',
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
+            <circle cx="54" cy="42" r="15" fill="#fde047" stroke="#fef08a" stroke-width="2"/>
+            <path d="M46 68H86C94 68 99 63 99 56C99 49 94 44 87 44C85 36 78 31 70 31C61 31 54 37 53 45C46 46 41 51 41 57C41 63 45 68 46 68Z" fill="rgba(186,230,253,0.85)" stroke="#38bdf8" stroke-width="2"/>
+          </svg>`
+        },
+        {
+          id: 'widget-clock',
+          widgetKey: 'clock',
+          title: 'World Clock & Calendar',
+          subject: 'Widgets',
+          tag: 'Live Digital Time',
+          accent: '#818cf8',
+          accent2: '#4f46e5',
+          glow: 'rgba(129, 140, 248, 0.38)',
+          status: 'PLAYABLE',
+          isPlacedWidget: true,
+          scriptPath: 'edu Games/widgets.js',
+          desc: 'Real-time precision digital clock with live seconds, full date readout, and timezone indicator.',
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
+            <circle cx="66" cy="52" r="30" fill="rgba(30,41,59,0.8)" stroke="#818cf8" stroke-width="3"/>
+            <line x1="66" y1="52" x2="66" y2="33" stroke="#f8fafc" stroke-width="3" stroke-linecap="round"/>
+            <line x1="66" y1="52" x2="81" y2="58" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="66" cy="52" r="3.5" fill="#fde047"/>
+          </svg>`
+        },
+        {
+          id: 'widget-battery',
+          widgetKey: 'battery',
+          title: 'Battery & System Stats',
+          subject: 'Widgets',
+          tag: 'Device Telemetry',
+          accent: '#4ade80',
+          accent2: '#16a34a',
+          glow: 'rgba(74, 222, 128, 0.36)',
+          status: 'PLAYABLE',
+          isPlacedWidget: true,
+          scriptPath: 'edu Games/widgets.js',
+          desc: 'Live battery charge meter, charging state, CPU thread count, device memory, and network status.',
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
+            <rect x="34" y="34" width="58" height="36" rx="8" fill="rgba(15,23,42,0.8)" stroke="#4ade80" stroke-width="3"/>
+            <rect x="92" y="45" width="6" height="14" rx="2" fill="#4ade80"/>
+            <rect x="40" y="40" width="38" height="24" rx="4" fill="#22c55e"/>
+          </svg>`
+        },
+        {
+          id: 'widget-focus',
+          widgetKey: 'focus',
+          title: 'Pomodoro Focus Timer',
+          subject: 'Widgets',
+          tag: '25-Min Study Ring',
+          accent: '#f472b6',
+          accent2: '#db2777',
+          glow: 'rgba(244, 114, 182, 0.36)',
+          status: 'PLAYABLE',
+          isPlacedWidget: true,
+          scriptPath: 'edu Games/widgets.js',
+          desc: '25-minute circular countdown timer with Start/Pause/Reset controls and Web Audio completion chime.',
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
+            <circle cx="66" cy="52" r="28" stroke="#334155" stroke-width="5"/>
+            <path d="M66 24 A28 28 0 1 1 40 63" stroke="#f472b6" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <polygon points="62,43 76,52 62,61" fill="#f8fafc"/>
+          </svg>`
+        },
+        {
+          id: 'widget-notes',
+          widgetKey: 'notes',
+          title: 'Quick Scratchpad Notes',
+          subject: 'Widgets',
+          tag: 'Auto-Saving Notepad',
+          accent: '#fbbf24',
+          accent2: '#d97706',
+          glow: 'rgba(251, 191, 36, 0.36)',
+          status: 'PLAYABLE',
+          isPlacedWidget: true,
+          scriptPath: 'edu Games/widgets.js',
+          desc: 'Instant persistent scratchpad saved automatically to localStorage with live word and character count.',
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
+            <rect x="40" y="20" width="52" height="64" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="2.5"/>
+            <line x1="50" y1="36" x2="82" y2="36" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+            <line x1="50" y1="50" x2="82" y2="50" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+            <line x1="50" y1="64" x2="70" y2="64" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`
+        },
+        {
+          id: 'widget-games',
+          widgetKey: 'games',
+          title: 'Mini-Games Arcade',
+          subject: 'Widgets',
+          tag: 'Memory + Reflex Test',
+          accent: '#c084fc',
+          accent2: '#7e22ce',
+          glow: 'rgba(192, 132, 252, 0.36)',
+          status: 'PLAYABLE',
+          isPlacedWidget: true,
+          scriptPath: 'edu Games/widgets.js',
+          desc: 'Play Emoji Memory Match and millisecond Reflex Reaction Speed challenges inside a compact glass card.',
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
+            <rect x="30" y="32" width="72" height="42" rx="14" fill="#1e293b" stroke="#c084fc" stroke-width="2.8"/>
+            <line x1="48" y1="47" x2="48" y2="59" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+            <line x1="42" y1="53" x2="54" y2="53" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="80" cy="49" r="3.5" fill="#f472b6"/>
+            <circle cx="88" cy="57" r="3.5" fill="#4ade80"/>
+          </svg>`
         }
       ];
 
       const BOOKMARK_KEY = 'vritinmum_bookmarks_v1';
+      const PLACED_WIDGETS_KEY = 'vritinmum_placed_widgets_v1';
+
       let bookmarks = [];
       try { bookmarks = JSON.parse(localStorage.getItem(BOOKMARK_KEY)) || []; } catch (e) {}
+
+      let placedWidgetIds = [];
+      try { placedWidgetIds = JSON.parse(localStorage.getItem(PLACED_WIDGETS_KEY)) || []; } catch (e) {}
 
       let currentCategory = 'ALL';
       let searchQuery = '';
@@ -778,15 +1081,98 @@
         try { localStorage.setItem(BOOKMARK_KEY, JSON.stringify(bookmarks)); } catch (e) {}
       }
 
+      function savePlacedWidgets() {
+        try { localStorage.setItem(PLACED_WIDGETS_KEY, JSON.stringify(placedWidgetIds)); } catch (e) {}
+      }
+
+      function getAllGames() {
+        const activeWidgets = AVAILABLE_WIDGET_APPS.filter((w) => placedWidgetIds.includes(w.id));
+        return [...BASE_GAMES, ...activeWidgets];
+      }
+
+      function updateFilterCounts() {
+        const total = getAllGames().length;
+        const pillAll = document.getElementById('pill-all');
+        const pillWidgets = document.getElementById('pill-widgets');
+        const searchInput = document.getElementById('search-input');
+        if (pillAll) pillAll.textContent = `All (${total})`;
+        if (pillWidgets) pillWidgets.textContent = `Widgets (${1 + placedWidgetIds.length})`;
+        if (searchInput) searchInput.placeholder = `Search ${total} apps & widgets...`;
+      }
+
       function toggleBookmark(id) {
         bookmarks = bookmarks.includes(id) ? bookmarks.filter((b) => b !== id) : [...bookmarks, id];
         saveBookmarks();
         renderCards();
       }
 
+      function addPlacedWidget(id) {
+        if (!placedWidgetIds.includes(id)) {
+          placedWidgetIds.push(id);
+          savePlacedWidgets();
+        }
+        renderWidgetPicker();
+        renderCards();
+      }
+
+      function removePlacedWidget(id) {
+        placedWidgetIds = placedWidgetIds.filter((item) => item !== id);
+        savePlacedWidgets();
+        renderWidgetPicker();
+        renderCards();
+      }
+
+      function renderWidgetPicker() {
+        const pickerGrid = document.getElementById('widget-picker-grid');
+        const countStatus = document.getElementById('widget-count-status');
+        if (!pickerGrid) return;
+
+        pickerGrid.innerHTML = AVAILABLE_WIDGET_APPS.map((w) => {
+          const isAdded = placedWidgetIds.includes(w.id);
+          return `
+            <div class="widget-pick-item">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <strong style="font-size:0.95rem; color:#f8fafc;">${w.title}</strong>
+                <span style="font-size:0.68rem; font-weight:700; color:#7dd3fc; background:rgba(56,189,248,0.14); padding:2px 8px; border-radius:999px;">${w.tag}</span>
+              </div>
+              <p style="margin:0; font-size:0.8rem; color:#94a3b8; line-height:1.4;">${w.desc}</p>
+              <button class="widget-pick-btn ${isAdded ? 'added' : ''}" data-toggle-widget="${w.id}">
+                ${isAdded ? '✓ Placed on Home Grid (Remove)' : '＋ Place Widget as App'}
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        if (countStatus) {
+          countStatus.textContent = `${placedWidgetIds.length} of ${AVAILABLE_WIDGET_APPS.length} standalone widgets placed as apps`;
+        }
+
+        pickerGrid.querySelectorAll('[data-toggle-widget]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const wid = btn.getAttribute('data-toggle-widget');
+            if (placedWidgetIds.includes(wid)) {
+              removePlacedWidget(wid);
+            } else {
+              addPlacedWidget(wid);
+            }
+          });
+        });
+      }
+
+      function openWidgetAdderModal() {
+        renderWidgetPicker();
+        document.getElementById('widget-adder-modal').classList.add('open');
+      }
+
+      function closeWidgetAdderModal() {
+        document.getElementById('widget-adder-modal').classList.remove('open');
+      }
+
       function renderCards() {
+        updateFilterCounts();
         const q = searchQuery.trim().toLowerCase();
-        const filtered = GAMES.filter((g) => {
+        const allItems = getAllGames();
+        const filtered = allItems.filter((g) => {
           const catOk = currentCategory === 'ALL' || g.subject === currentCategory;
           if (!catOk) return false;
           if (!q) return true;
@@ -798,15 +1184,19 @@
           );
         });
 
-        gamesGrid.innerHTML = filtered.map((g) => {
+        const cardsHtml = filtered.map((g) => {
           const isLive = g.status === 'PLAYABLE';
+          const isPlaced = Boolean(g.isPlacedWidget);
           const isSaved = bookmarks.includes(g.id);
           const cardStyle = `--card-accent:${g.accent || '#38bdf8'}; --card-accent-2:${g.accent2 || '#2563eb'}; --card-glow:${g.glow || 'rgba(56,189,248,0.35)'};`;
           return `
-            <article class="game-card ${isLive ? 'playable' : ''}" style="${cardStyle}">
+            <article class="game-card ${isLive ? 'playable' : ''} ${isPlaced ? 'custom-widget-card' : ''}" style="${cardStyle}">
               <div class="thumb-wrap">
-                <span class="badge ${isLive ? 'live' : 'wip'}">${isLive ? 'Playable' : 'WIP'}</span>
-                <button class="bm-btn ${isSaved ? 'saved' : ''}" data-bm="${g.id}" title="${isSaved ? 'Remove Bookmark' : 'Bookmark App'}">${isSaved ? '★' : '☆'}</button>
+                <span class="badge ${isPlaced ? 'widget' : (isLive ? 'live' : 'wip')}">${isPlaced ? 'Widget App' : (isLive ? 'Playable' : 'WIP')}</span>
+                ${isPlaced
+                  ? `<button class="bm-btn remove-widget" data-remove-widget="${g.id}" title="Remove Widget App from Grid">✕</button>`
+                  : `<button class="bm-btn ${isSaved ? 'saved' : ''}" data-bm="${g.id}" title="${isSaved ? 'Remove Bookmark' : 'Bookmark App'}">${isSaved ? '★' : '☆'}</button>`
+                }
                 ${g.svg}
               </div>
               <div class="card-body">
@@ -816,13 +1206,26 @@
                 </div>
                 <h2 class="card-title">${g.title}</h2>
                 <p class="card-desc">${g.desc}</p>
-                <button class="card-btn ${isLive ? 'play-live' : ''}" data-open-game="${g.id}">
-                  ${isLive ? '▶ Launch Simulation' : 'View WIP Roadmap'}
+                <button class="card-btn ${isPlaced ? 'play-widget' : (isLive ? 'play-live' : '')}" data-open-game="${g.id}">
+                  ${isPlaced ? '▶ Open Widget App' : (isLive ? '▶ Launch Simulation' : 'View WIP Roadmap')}
                 </button>
               </div>
             </article>
           `;
         }).join('');
+
+        // Always render a "+" slot card at the end of the grid so users can place widgets as apps anytime
+        const plusSlotHtml = `
+          <div class="add-slot-card" id="grid-add-widget-card" role="button" tabindex="0" title="Click to place a Liquid Glass widget as an app">
+            <div class="add-slot-plus">+</div>
+            <h3 style="margin:0 0 6px; font-size:1.05rem; color:#f8fafc;">Place Widget as App</h3>
+            <p style="margin:0; font-size:0.83rem; color:#94a3b8; line-height:1.45; max-width:220px;">
+              Pin Weather, World Clock, Focus Timer, Battery, Notes, or Mini-Games as standalone apps on this grid.
+            </p>
+          </div>
+        `;
+
+        gamesGrid.innerHTML = cardsHtml + plusSlotHtml;
 
         gamesGrid.querySelectorAll('[data-bm]').forEach((btn) => {
           btn.addEventListener('click', (e) => {
@@ -831,10 +1234,17 @@
           });
         });
 
+        gamesGrid.querySelectorAll('[data-remove-widget]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            removePlacedWidget(btn.getAttribute('data-remove-widget'));
+          });
+        });
+
         gamesGrid.querySelectorAll('[data-open-game]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const id = btn.getAttribute('data-open-game');
-            const game = GAMES.find((item) => item.id === id);
+            const game = getAllGames().find((item) => item.id === id);
             if (!game) return;
             if (game.status === 'PLAYABLE') {
               window.location.hash = '#/play/' + game.id;
@@ -843,6 +1253,17 @@
             }
           });
         });
+
+        const gridAddCard = document.getElementById('grid-add-widget-card');
+        if (gridAddCard) {
+          gridAddCard.addEventListener('click', openWidgetAdderModal);
+          gridAddCard.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openWidgetAdderModal();
+            }
+          });
+        }
       }
 
       function openWipModal(game) {
@@ -860,13 +1281,262 @@
         activeGameMount.innerHTML = `
           <div style="background:#0f172a; border:1px solid #ef4444; border-radius:14px; padding:24px; color:#fecaca;">
             <h2 style="margin-top:0;">Could not load <code>${path}</code></h2>
-            <p>Ensure you created a folder named <strong><code>edu Games</code></strong> right next to <code>COOL_8.html</code> and placed <strong><code>${path.split('/')[1]}</code></strong> inside it.</p>
+            <p>Ensure you created a folder named <strong><code>edu Games</code></strong> right next to <code>COOL_5.html</code> and placed <strong><code>${path.split('/')[1]}</code></strong> inside it.</p>
           </div>
         `;
       }
 
+      function renderRealBatteryWidget(host) {
+        const cores = navigator.hardwareConcurrency || 'N/A';
+        const mem = navigator.deviceMemory ? navigator.deviceMemory + ' GB' : 'Browser Restricted';
+        const platform = navigator.platform || 'Web Browser';
+        const lang = navigator.language || 'en-US';
+        const screenRes = `${window.screen.width}×${window.screen.height} @ ${window.devicePixelRatio || 1}x`;
+
+        host.innerHTML = `
+          <div style="max-width:680px; margin:0 auto; background:rgba(15,23,42,0.78); border:1px solid rgba(74,222,128,0.38); border-radius:18px; padding:22px; box-shadow:0 16px 40px rgba(0,0,0,0.4);">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:18px;">
+              <div>
+                <div style="font-size:0.75rem; font-weight:800; color:#4ade80; text-transform:uppercase; letter-spacing:0.06em;">Live Hardware &amp; Battery Status API</div>
+                <div id="real-bat-status-text" style="font-size:0.95rem; color:#cbd5e1; margin-top:3px;">Reading device battery sensors...</div>
+              </div>
+              <div id="real-bat-badge" style="padding:6px 12px; border-radius:999px; font-size:0.78rem; font-weight:800; background:rgba(74,222,128,0.16); border:1px solid rgba(74,222,128,0.45); color:#86efac;">
+                LIVE SENSOR
+              </div>
+            </div>
+
+            <!-- Battery Bar -->
+            <div style="display:flex; align-items:center; gap:14px; margin-bottom:18px;">
+              <div style="flex:1; height:38px; background:#090d16; border:2px solid #475569; border-radius:11px; padding:4px; position:relative; overflow:hidden;">
+                <div id="real-bat-fill" style="height:100%; width:0%; border-radius:6px; background:linear-gradient(90deg, #16a34a, #4ade80); transition:width 0.4s ease, background 0.4s ease;"></div>
+              </div>
+              <div style="width:7px; height:18px; background:#475569; border-radius:0 4px 4px 0; margin-left:-12px;"></div>
+              <div id="real-bat-pct" style="font-size:1.75rem; font-weight:900; color:#f8fafc; min-width:74px; text-align:right;">--%</div>
+            </div>
+
+            <!-- Live Charge / Discharge Timers -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-bottom:18px;">
+              <div style="background:rgba(30,41,59,0.7); border:1px solid #334155; border-radius:12px; padding:12px;">
+                <div style="font-size:0.72rem; color:#94a3b8; text-transform:uppercase; font-weight:700;">Power State</div>
+                <div id="real-bat-charging" style="font-size:1rem; font-weight:800; color:#f8fafc; margin-top:4px;">Checking...</div>
+              </div>
+              <div style="background:rgba(30,41,59,0.7); border:1px solid #334155; border-radius:12px; padding:12px;">
+                <div style="font-size:0.72rem; color:#94a3b8; text-transform:uppercase; font-weight:700;">Time Estimate</div>
+                <div id="real-bat-time" style="font-size:1rem; font-weight:800; color:#38bdf8; margin-top:4px;">Calculating...</div>
+              </div>
+              <div style="background:rgba(30,41,59,0.7); border:1px solid #334155; border-radius:12px; padding:12px;">
+                <div style="font-size:0.72rem; color:#94a3b8; text-transform:uppercase; font-weight:700;">Network Link</div>
+                <div id="real-net-status" style="font-size:1rem; font-weight:800; color:#4ade80; margin-top:4px;">${navigator.onLine ? 'Online' : 'Offline'}</div>
+              </div>
+            </div>
+
+            <!-- Hardware Telemetry -->
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px;">
+              <div style="background:rgba(15,23,42,0.85); border:1px solid #1e293b; border-radius:10px; padding:10px;">
+                <div style="font-size:0.7rem; color:#94a3b8;">CPU Threads</div>
+                <div style="font-size:0.95rem; font-weight:800; color:#e2e8f0; margin-top:2px;">${cores} Cores</div>
+              </div>
+              <div style="background:rgba(15,23,42,0.85); border:1px solid #1e293b; border-radius:10px; padding:10px;">
+                <div style="font-size:0.7rem; color:#94a3b8;">Device RAM</div>
+                <div style="font-size:0.95rem; font-weight:800; color:#e2e8f0; margin-top:2px;">${mem}</div>
+              </div>
+              <div style="background:rgba(15,23,42,0.85); border:1px solid #1e293b; border-radius:10px; padding:10px;">
+                <div style="font-size:0.7rem; color:#94a3b8;">Display</div>
+                <div style="font-size:0.95rem; font-weight:800; color:#e2e8f0; margin-top:2px;">${screenRes}</div>
+              </div>
+              <div style="background:rgba(15,23,42,0.85); border:1px solid #1e293b; border-radius:10px; padding:10px;">
+                <div style="font-size:0.7rem; color:#94a3b8;">Platform / Locale</div>
+                <div style="font-size:0.95rem; font-weight:800; color:#e2e8f0; margin-top:2px;">${platform} (${lang})</div>
+              </div>
+            </div>
+
+            <div id="real-bat-note" style="margin-top:14px; font-size:0.78rem; color:#94a3b8; line-height:1.45;"></div>
+          </div>
+        `;
+
+        const formatSeconds = (sec) => {
+          if (!Number.isFinite(sec) || sec <= 0) return 'Calculating...';
+          const h = Math.floor(sec / 3600);
+          const m = Math.round((sec % 3600) / 60);
+          return h > 0 ? `${h}h ${m}m` : `${m}m`;
+        };
+
+        const updateNetwork = () => {
+          const netEl = document.getElementById('real-net-status');
+          if (!netEl) return;
+          const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+          if (!navigator.onLine) {
+            netEl.textContent = 'Offline';
+            netEl.style.color = '#f87171';
+          } else if (conn && conn.effectiveType) {
+            netEl.textContent = `Online (${conn.effectiveType.toUpperCase()}${conn.downlink ? ' • ' + conn.downlink + ' Mbps' : ''})`;
+            netEl.style.color = '#4ade80';
+          } else {
+            netEl.textContent = 'Online';
+            netEl.style.color = '#4ade80';
+          }
+        };
+
+        updateNetwork();
+        window.addEventListener('online', updateNetwork);
+        window.addEventListener('offline', updateNetwork);
+
+        if (typeof navigator.getBattery === 'function') {
+          navigator.getBattery().then((battery) => {
+            const syncBatteryUI = () => {
+              const pctEl = document.getElementById('real-bat-pct');
+              const fillEl = document.getElementById('real-bat-fill');
+              const chgEl = document.getElementById('real-bat-charging');
+              const timeEl = document.getElementById('real-bat-time');
+              const statusTextEl = document.getElementById('real-bat-status-text');
+              const badgeEl = document.getElementById('real-bat-badge');
+              const noteEl = document.getElementById('real-bat-note');
+              if (!pctEl) return;
+
+              const pct = Math.round(battery.level * 100);
+              pctEl.textContent = `${pct}%`;
+              fillEl.style.width = `${pct}%`;
+
+              if (battery.charging) {
+                fillEl.style.background = 'linear-gradient(90deg, #0284c7, #38bdf8)';
+                chgEl.textContent = '⚡ Charging (AC Power)';
+                chgEl.style.color = '#38bdf8';
+                timeEl.textContent = pct === 100 ? 'Fully Charged' : `${formatSeconds(battery.chargingTime)} to full`;
+                statusTextEl.textContent = 'Connected to external power source';
+                badgeEl.textContent = '⚡ CHARGING';
+                badgeEl.style.color = '#7dd3fc';
+                badgeEl.style.borderColor = 'rgba(56,189,248,0.5)';
+              } else {
+                const isLow = pct <= 20;
+                fillEl.style.background = isLow
+                  ? 'linear-gradient(90deg, #dc2626, #f97316)'
+                  : 'linear-gradient(90deg, #16a34a, #4ade80)';
+                chgEl.textContent = '🔋 On Battery Power';
+                chgEl.style.color = isLow ? '#f87171' : '#4ade80';
+                timeEl.textContent = `${formatSeconds(battery.dischargingTime)} remaining`;
+                statusTextEl.textContent = isLow ? 'Low battery level detected' : 'Running on internal battery';
+                badgeEl.textContent = isLow ? 'LOW BATTERY' : 'ON BATTERY';
+                badgeEl.style.color = isLow ? '#fca5a5' : '#86efac';
+                badgeEl.style.borderColor = isLow ? 'rgba(239,68,68,0.5)' : 'rgba(74,222,128,0.45)';
+              }
+
+              if (noteEl) {
+                noteEl.textContent = 'Live hardware readout via W3C Battery Status API (navigator.getBattery). Updates automatically whenever your charge level or power cable changes.';
+              }
+            };
+
+            syncBatteryUI();
+            battery.addEventListener('levelchange', syncBatteryUI);
+            battery.addEventListener('chargingchange', syncBatteryUI);
+            battery.addEventListener('chargingtimechange', syncBatteryUI);
+            battery.addEventListener('dischargingtimechange', syncBatteryUI);
+          }).catch(() => {
+            const noteEl = document.getElementById('real-bat-note');
+            if (noteEl) noteEl.textContent = 'Battery sensor access was blocked by browser permissions.';
+          });
+        } else {
+          const pctEl = document.getElementById('real-bat-pct');
+          const fillEl = document.getElementById('real-bat-fill');
+          const chgEl = document.getElementById('real-bat-charging');
+          const timeEl = document.getElementById('real-bat-time');
+          const statusTextEl = document.getElementById('real-bat-status-text');
+          const badgeEl = document.getElementById('real-bat-badge');
+          const noteEl = document.getElementById('real-bat-note');
+
+          if (pctEl) pctEl.textContent = 'AC / N/A';
+          if (fillEl) {
+            fillEl.style.width = '100%';
+            fillEl.style.background = 'linear-gradient(90deg, #475569, #64748b)';
+          }
+          if (chgEl) chgEl.textContent = 'Sensor Unavailable';
+          if (timeEl) timeEl.textContent = 'Not exposed by browser';
+          if (statusTextEl) statusTextEl.textContent = 'Desktop / Safari / Firefox privacy mode';
+          if (badgeEl) {
+            badgeEl.textContent = 'BROWSER RESTRICTED';
+            badgeEl.style.color = '#fcd34d';
+            badgeEl.style.borderColor = 'rgba(245,158,11,0.45)';
+          }
+          if (noteEl) {
+            noteEl.textContent = 'Your current browser (such as Safari or Firefox) hides navigator.getBattery() for anti-fingerprinting privacy. Open this page in Chrome, Edge, or Brave on a laptop/phone to view live hardware battery percentage.';
+          }
+        }
+      }
+
+      function mountSingleWidgetApp(widgetApp) {
+        if (!window.LiquidGlassWidgets || typeof window.LiquidGlassWidgets.mount !== 'function') {
+          showMissingScriptNotice('edu Games/widgets.js');
+          return;
+        }
+
+        // Mount LiquidGlassWidgets into an isolated stage and highlight/focus the requested widget card
+        activeGameMount.innerHTML = `
+          <div class="widget-stage-box">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:16px;">
+              <div>
+                <span style="font-size:0.72rem; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:0.06em;">Standalone Widget App</span>
+                <h2 style="margin:4px 0 0; font-size:1.4rem;">${widgetApp.title}</h2>
+              </div>
+              <button id="open-full-widget-hub-btn" class="back-btn" style="background:rgba(56,189,248,0.16); border-color:rgba(56,189,248,0.45); color:#bae6fd;">
+                Open Full Liquid Glass Hub →
+              </button>
+            </div>
+            <div id="single-widget-host"></div>
+          </div>
+        `;
+
+        document.getElementById('open-full-widget-hub-btn').addEventListener('click', () => {
+          window.location.hash = '#/play/liquid-glass-widgets';
+        });
+
+        const host = document.getElementById('single-widget-host');
+
+        if (widgetApp.widgetKey === 'battery') {
+          renderRealBatteryWidget(host);
+          return;
+        }
+
+        window.LiquidGlassWidgets.mount(host);
+
+        // Filter the mounted hub so only the selected widget card is shown full-width
+        requestAnimationFrame(() => {
+          const allCards = host.querySelectorAll('.lgw-card');
+          const keyMap = {
+            weather: 'weather',
+            clock: 'clock',
+            battery: 'battery',
+            focus: 'focus',
+            notes: 'notes',
+            games: 'games'
+          };
+          const targetKey = keyMap[widgetApp.widgetKey];
+          let matched = false;
+          allCards.forEach((card) => {
+            const text = (card.textContent || '').toLowerCase();
+            const isMatch =
+              (targetKey === 'weather' && (text.includes('weather') || text.includes('forecast') || text.includes('°'))) ||
+              (targetKey === 'clock' && (text.includes('clock') || text.includes('am') || text.includes('pm') || text.includes(':'))) ||
+              (targetKey === 'battery' && (text.includes('battery') || text.includes('system') || text.includes('cpu'))) ||
+              (targetKey === 'focus' && (text.includes('focus') || text.includes('25:00') || text.includes('pomodoro'))) ||
+              (targetKey === 'notes' && (text.includes('note') || text.includes('scratchpad') || card.querySelector('textarea'))) ||
+              (targetKey === 'games' && (text.includes('memory') || text.includes('reflex') || text.includes('game')));
+            if (isMatch && !matched) {
+              matched = true;
+              card.style.gridColumn = '1 / -1';
+              card.style.maxWidth = '680px';
+              card.style.margin = '0 auto';
+              card.style.width = '100%';
+            } else {
+              card.style.display = 'none';
+            }
+          });
+          const topBar = host.querySelector('.lgw-topbar');
+          if (topBar) topBar.style.display = 'none';
+        });
+      }
+
       function launchPlayableGame(gameId) {
-        const game = GAMES.find((g) => g.id === gameId);
+        const allItems = getAllGames();
+        const game = allItems.find((g) => g.id === gameId) || AVAILABLE_WIDGET_APPS.find((w) => w.id === gameId);
         if (!game) {
           showPortal();
           return;
@@ -876,6 +1546,11 @@
         gameView.style.display = 'block';
         loadedScriptLabel.innerHTML = `Loaded from <code>${game.scriptPath}</code>`;
         window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        if (game.isPlacedWidget) {
+          mountSingleWidgetApp(game);
+          return;
+        }
 
         if (gameId === 'molecule-forge') {
           if (window.MoleculeForge && typeof window.MoleculeForge.mount === 'function') {
@@ -973,21 +1648,50 @@
           } else {
             showMissingScriptNotice('edu Games/radar_radio_sim.js');
           }
-        
-} else if (gameId === 'prism-path') {
-  if (window.PrismPath && typeof window.PrismPath.mount === 'function') {
-    window.PrismPath.mount(activeGameMount);
-  } else {
-    showMissingScriptNotice('edu Games/prism-path.js');
-  }
-} else if (gameId === 'welding-lab') {
-  if (window.WeldingLab && typeof window.WeldingLab.mount === 'function') {
-    window.WeldingLab.mount(activeGameMount);
-  } else {
-    showMissingScriptNotice('edu Games/welding_lab.js');
-  }
-}
-
+        } else if (gameId === 'prism-path') {
+          if (window.PrismPath && typeof window.PrismPath.mount === 'function') {
+            window.PrismPath.mount(activeGameMount);
+          } else {
+            showMissingScriptNotice('edu Games/prism-path.js');
+          }
+        } else if (gameId === 'welding-lab') {
+          if (window.WeldingLab && typeof window.WeldingLab.mount === 'function') {
+            window.WeldingLab.mount(activeGameMount);
+          } else {
+            showMissingScriptNotice('edu Games/welding_lab.js');
+          }
+        } else if (gameId === 'asteroid-impact-simulator') {
+          if (window.AsteroidImpactSimulator && typeof window.AsteroidImpactSimulator.mount === 'function') {
+            window.AsteroidImpactSimulator.mount(activeGameMount);
+          } else {
+            showMissingScriptNotice('edu Games/asteroid_impact_simulator.js');
+          }
+        } else if (gameId === 'liquid-glass-widgets') {
+          if (window.LiquidGlassWidgets && typeof window.LiquidGlassWidgets.mount === 'function') {
+            window.LiquidGlassWidgets.mount(activeGameMount);
+            if (typeof navigator.getBattery === 'function') {
+              navigator.getBattery().then((battery) => {
+                const patchHubBattery = () => {
+                  const pct = Math.round(battery.level * 100);
+                  activeGameMount.querySelectorAll('.lgw-card').forEach((card) => {
+                    const txt = (card.textContent || '').toLowerCase();
+                    if (txt.includes('battery') || txt.includes('power')) {
+                      const pctNode = Array.from(card.querySelectorAll('*')).find((el) => el.children.length === 0 && /^\d+%$/.test(el.textContent.trim()));
+                      if (pctNode) pctNode.textContent = `${pct}%`;
+                      const barFill = card.querySelector('[style*="width"]');
+                      if (barFill && barFill.style.width.endsWith('%')) barFill.style.width = `${pct}%`;
+                    }
+                  });
+                };
+                requestAnimationFrame(patchHubBattery);
+                battery.addEventListener('levelchange', patchHubBattery);
+                battery.addEventListener('chargingchange', patchHubBattery);
+              }).catch(() => {});
+            }
+          } else {
+            showMissingScriptNotice('edu Games/widgets.js');
+          }
+        }
       }
 
       function showPortal() {
@@ -1037,8 +1741,18 @@
       document.getElementById('launch-ore-btn').addEventListener('click', () => { window.location.hash = '#/play/ore-refinery-lab'; });
       document.getElementById('launch-mech-btn').addEventListener('click', () => { window.location.hash = '#/play/mechanics-physics-lab'; });
       document.getElementById('launch-radar-btn').addEventListener('click', () => { window.location.hash = '#/play/radar-radio-lab'; });
-document.getElementById('launch-prism-btn').addEventListener('click', () => { window.location.hash = '#/play/prism-path'; });
-document.getElementById('launch-weld-btn').addEventListener('click', () => { window.location.hash = '#/play/welding-lab'; });
+      document.getElementById('launch-prism-btn').addEventListener('click', () => { window.location.hash = '#/play/prism-path'; });
+      document.getElementById('launch-weld-btn').addEventListener('click', () => { window.location.hash = '#/play/welding-lab'; });
+      document.getElementById('launch-asteroid-btn').addEventListener('click', () => { window.location.hash = '#/play/asteroid-impact-simulator'; });
+      document.getElementById('launch-widgets-btn').addEventListener('click', () => { window.location.hash = '#/play/liquid-glass-widgets'; });
+
+      document.getElementById('open-widget-adder-btn').addEventListener('click', openWidgetAdderModal);
+      document.getElementById('hero-add-widget-btn').addEventListener('click', openWidgetAdderModal);
+      document.getElementById('close-widget-modal-btn').addEventListener('click', closeWidgetAdderModal);
+      document.getElementById('widget-modal-done-btn').addEventListener('click', closeWidgetAdderModal);
+      document.getElementById('widget-adder-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'widget-adder-modal') closeWidgetAdderModal();
+      });
 
       document.getElementById('back-to-portal-btn').addEventListener('click', () => {
         window.location.hash = '#/';
