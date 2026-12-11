@@ -464,21 +464,15 @@
               <stop offset="100%" stop-color="#f59e0b"/>
             </linearGradient>
           </defs>
-          <!-- Outer Emblem Frame -->
           <rect x="3" y="3" width="58" height="58" rx="17" fill="url(#vritShell)" stroke="url(#vritRing)" stroke-width="2.2"/>
-          <!-- Inner Subtle Grid Accent -->
           <circle cx="32" cy="32" r="22" stroke="#38bdf8" stroke-opacity="0.14" stroke-width="1" stroke-dasharray="3 3"/>
-          <!-- Orbital Trajectory -->
           <ellipse cx="32" cy="34" rx="23" ry="9" transform="rotate(-24 32 34)" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.8"/>
           <circle cx="52" cy="25" r="2.6" fill="#38bdf8"/>
           <circle cx="12" cy="43" r="2.2" fill="#f472b6"/>
-          <!-- Main V-Prism Vector -->
           <path d="M16.5 19.5L32 49.5L47.5 19.5" stroke="url(#vritV)" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
           <path d="M16.5 19.5L32 49.5L47.5 19.5" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-          <!-- Vertex Nodes -->
           <circle cx="16.5" cy="19.5" r="3.4" fill="#7dd3fc" stroke="#0f172a" stroke-width="1.2"/>
           <circle cx="47.5" cy="19.5" r="3.4" fill="#a5b4fc" stroke="#0f172a" stroke-width="1.2"/>
-          <!-- Luminous Quantum Core Diamond -->
           <polygon points="32,12 37.5,21 32,30 26.5,21" fill="url(#vritCore)" stroke="#fef9c3" stroke-width="1.2"/>
         </svg>
         <div>
@@ -490,7 +484,7 @@
       <div class="nav-controls" id="catalog-controls">
         <input type="text" id="search-input" class="search-box" placeholder="Search apps &amp; widgets..." />
         <div class="filter-pills">
-          <button type="button" class="pill-btn active" data-cat="ALL" id="pill-all">All (21)</button>
+          <button type="button" class="pill-btn active" data-cat="ALL" id="pill-all">All (22)</button>
           <button type="button" class="pill-btn" data-cat="Science">Science</button>
           <button type="button" class="pill-btn" data-cat="Math">Math</button>
           <button type="button" class="pill-btn" data-cat="Coding">Coding</button>
@@ -510,7 +504,7 @@
         <div>
           <h1>Interactive Browser Apps, Sims &amp; AI Built for Learning</h1>
           <p>
-            Launch <strong>Molecule Forge</strong>, <strong>Circuit Crafter</strong>, <strong>DNA Sequencer</strong>, <strong>GraphLab Studio</strong>, <strong>Puter Study AI</strong>, <strong>Chess Strategy Lab</strong>, or click <strong>+ Add Widget</strong> to run live Liquid Glass widgets right on your home grid alongside your apps.
+            Launch <strong>Molecule Forge</strong>, <strong>Circuit Crafter</strong>, <strong>DNA Sequencer</strong>, <strong>GraphLab Studio</strong>, <strong>Puter Study AI</strong>, <strong>Chess Strategy Lab</strong>, <strong>Wordle Unlimited</strong>, or click <strong>+ Add Widget</strong> to run live Liquid Glass widgets right on your home grid.
           </p>
         </div>
         <div class="hero-actions" id="hero-actions">
@@ -534,6 +528,7 @@
           <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#ea580c,#facc15); color:#0f172a;" id="launch-weld-btn">🔥 Arc Welding Lab</button>
           <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#dc2626,#f97316);" id="launch-asteroid-btn">☄️ Asteroid Launcher</button>
           <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#059669,#0ea5e9);" id="launch-chess-btn">♟️ Chess Strategy Lab</button>
+          <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#16a34a,#eab308);" id="launch-wordle-btn">🟩 Wordle Unlimited</button>
           <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);" id="launch-widgets-btn">💧 Liquid Glass Widgets</button>
           <button type="button" class="hero-cta" style="background:rgba(14,165,233,0.22); border:1px dashed #38bdf8; color:#7dd3fc;" id="hero-add-widget-btn">＋ Pin Live Widget</button>
         </div>
@@ -612,6 +607,7 @@
   <script src="edu-games/welding_lab.js"></script>
   <script src="edu-games/asteroid_impact_simulator.js"></script>
   <script src="edu-games/chess-strategy-lab.js"></script>
+  <script src="edu-games/wordle-unlimited.js"></script>
   <script src="edu-games/widgets.js"></script>
   <script src="edu-games/portal-theme.js"></script>
   <script>
@@ -1097,6 +1093,34 @@
           </svg>`
         },
         {
+          id: 'wordle-unlimited',
+          title: 'Wordle Unlimited',
+          subject: 'Strategy',
+          tag: '5,000+ Words • Endless',
+          accent: '#22c55e',
+          accent2: '#ca8a04',
+          glow: 'rgba(34, 197, 94, 0.38)',
+          status: 'PLAYABLE',
+          progress: 100,
+          scriptPath: 'edu-games/wordle-unlimited.js',
+          globalObj: 'WordleUnlimited',
+          desc: 'Play unlimited 5-letter word puzzles with a 5,000+ English dictionary, instant Next Word rounds, smart letter hints, and persistent win streak tracking.',
+          svg: `<svg width="160" height="120" viewBox="0 0 160 120" fill="none">
+            <rect x="24" y="24" width="32" height="32" rx="6" fill="#16a34a" stroke="#4ade80" stroke-width="2"/>
+            <rect x="64" y="24" width="32" height="32" rx="6" fill="#ca8a04" stroke="#facc15" stroke-width="2"/>
+            <rect x="104" y="24" width="32" height="32" rx="6" fill="#1e293b" stroke="#475569" stroke-width="2"/>
+            <rect x="24" y="64" width="32" height="32" rx="6" fill="#16a34a" stroke="#4ade80" stroke-width="2"/>
+            <rect x="64" y="64" width="32" height="32" rx="6" fill="#16a34a" stroke="#4ade80" stroke-width="2"/>
+            <rect x="104" y="64" width="32" height="32" rx="6" fill="#16a34a" stroke="#4ade80" stroke-width="2"/>
+            <text x="40" y="46" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">W</text>
+            <text x="80" y="46" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">O</text>
+            <text x="120" y="46" text-anchor="middle" fill="#94a3b8" font-size="16" font-weight="900">R</text>
+            <text x="40" y="86" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">D</text>
+            <text x="80" y="86" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">L</text>
+            <text x="120" y="86" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">E</text>
+          </svg>`
+        },
+        {
           id: 'liquid-glass-widgets',
           title: 'Liquid Glass Widgets',
           subject: 'Widgets',
@@ -1151,6 +1175,7 @@
         'launch-weld-btn': 'welding-lab',
         'launch-asteroid-btn': 'asteroid-impact-simulator',
         'launch-chess-btn': 'chess-strategy-lab',
+        'launch-wordle-btn': 'wordle-unlimited',
         'launch-widgets-btn': 'liquid-glass-widgets'
       };
 
