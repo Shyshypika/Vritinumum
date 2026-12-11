@@ -1,7 +1,9 @@
 /**
  * widgets.js
  * Liquid Glass OS-Style Widget Hub (Open-Meteo Weather, Clock, Battery, Focus Timer, Notes, Mini-Games)
- * Usage: window.LiquidGlassWidgets.mount(document.getElementById('your-container'), { theme: 'dark', blur: 18, opacity: 0.16 });
+ * Usage:
+ *   Full Hub:     window.LiquidGlassWidgets.mount(document.getElementById('your-container'), { theme: 'dark', blur: 18, opacity: 0.16 });
+ *   Single Card:  window.LiquidGlassWidgets.mountSingle(document.getElementById('card-slot'), 'weather');
  */
 (function () {
   const DEFAULT_COORDS = { lat: 39.0912, lng: -84.8500, city: 'Lawrenceburg, IN' };
@@ -588,8 +590,10 @@
 
       // 1. CLOCK & WORLD TIME
       function updateClock() {
+        const clockTimeEl = container.querySelector('#lgw-clock-time');
+        if (!clockTimeEl) return;
         const now = new Date();
-        container.querySelector('#lgw-clock-time').textContent = now.toLocaleTimeString([], {
+        clockTimeEl.textContent = now.toLocaleTimeString([], {
           hour: '2-digit',
           minute: '2-digit',
           second: '2-digit'
@@ -627,6 +631,9 @@
 
       function renderWeather() {
         if (!lastWeatherData) return;
+        const tempEl = container.querySelector('#lgw-weather-temp');
+        if (!tempEl) return;
+
         const cur = lastWeatherData.current;
         const daily = lastWeatherData.daily;
         const isF = state.unit === 'F';
@@ -635,7 +642,7 @@
         const codeInfo = WEATHER_CODES[cur.weather_code] || { label: 'Clear', icon: '🌤️' };
 
         container.querySelector('#lgw-weather-city').textContent = state.coords.city;
-        container.querySelector('#lgw-weather-temp').textContent = `${toDispTemp(cur.temperature_2m)}°${state.unit}`;
+        tempEl.textContent = `${toDispTemp(cur.temperature_2m)}°${state.unit}`;
         container.querySelector('#lgw-weather-desc').textContent = `${codeInfo.label} • Feels ${toDispTemp(cur.apparent_temperature)}°`;
         container.querySelector('#lgw-weather-icon').textContent = codeInfo.icon;
 
@@ -670,14 +677,15 @@
 
       async function fetchOpenMeteo(lat, lng, cityLabel) {
         state.coords = { lat, lng, city: cityLabel || state.coords.city };
-        container.querySelector('#lgw-weather-desc').textContent = 'Updating Open-Meteo...';
+        const descEl = container.querySelector('#lgw-weather-desc');
+        if (descEl) descEl.textContent = 'Updating Open-Meteo...';
         try {
           const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto`;
           const res = await fetch(url);
           lastWeatherData = await res.json();
           renderWeather();
         } catch (err) {
-          container.querySelector('#lgw-weather-desc').textContent = 'Weather offline — check connection';
+          if (descEl) descEl.textContent = 'Weather offline — check connection';
         }
       }
 
@@ -719,6 +727,7 @@
         const subEl = container.querySelector('#lgw-bat-sub');
 
         function applyBattery(levelPct, charging, dischargingTime) {
+          if (!ring || !pctEl) return;
           ring.style.setProperty('--pct', levelPct);
           const color = charging ? '#38bdf8' : levelPct <= 20 ? '#f87171' : '#4ade80';
           ring.style.background = `conic-gradient(${color} ${levelPct}%, rgba(255,255,255,0.14) 0)`;
@@ -746,21 +755,24 @@
           }
         } else {
           applyBattery(100, true, 0);
-          subEl.textContent = 'AC Desktop / Browser Sandbox';
+          if (subEl) subEl.textContent = 'AC Desktop / Browser Sandbox';
         }
 
         const cores = navigator.hardwareConcurrency || '—';
         const mem = navigator.deviceMemory ? `${navigator.deviceMemory} GB RAM` : 'Web Engine';
         const resStr = `${window.screen.width}×${window.screen.height}`;
-        container.querySelector('#lgw-device-pills').innerHTML = `
-          <span class="lgw-stat-chip">🧠 ${cores} Cores</span>
-          <span class="lgw-stat-chip">💾 ${mem}</span>
-          <span class="lgw-stat-chip">🖥️ ${resStr}</span>
-        `;
+        const devPills = container.querySelector('#lgw-device-pills');
+        if (devPills) {
+          devPills.innerHTML = `
+            <span class="lgw-stat-chip">🧠 ${cores} Cores</span>
+            <span class="lgw-stat-chip">💾 ${mem}</span>
+            <span class="lgw-stat-chip">🖥️ ${resStr}</span>
+          `;
+        }
 
         const updateNet = () => {
           const el = container.querySelector('#lgw-net-status');
-          el.textContent = navigator.onLine ? '● Online' : '○ Offline';
+          if (el) el.textContent = navigator.onLine ? '● Online' : '○ Offline';
         };
         window.addEventListener('online', updateNet);
         window.addEventListener('offline', updateNet);
@@ -773,6 +785,7 @@
       let timerInterval = null;
 
       function renderTimer() {
+        if (!timerDisplay) return;
         const m = Math.floor(state.timerSec / 60);
         const s = state.timerSec % 60;
         timerDisplay.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
@@ -821,8 +834,10 @@
 
       // 5. MINI-GAMES ARCADE
       const gameStage = container.querySelector('#lgw-game-stage');
+      let activeOrbTimer = null;
 
       function loadReactionGame() {
+        clearInterval(activeOrbTimer);
         let phase = 'idle'; // idle | wait | go
         let startTs = 0;
         let waitTimeout = null;
@@ -869,13 +884,14 @@
       }
 
       function loadTicTacToe() {
+        clearInterval(activeOrbTimer);
         let board = Array(9).fill('');
         let turn = 'X';
         let over = false;
         const wins = [
-          [0,1,2],[3,4,5],[6,7,8],
-          [0,3,6],[1,4,7],[2,5,8],
-          [0,4,8],[2,4,6]
+          [0, 1, 2], [3, 4, 5], [6, 7, 8],
+          [0, 3, 6], [1, 4, 7], [2, 5, 8],
+          [0, 4, 8], [2, 4, 6]
         ];
 
         function checkWinner(b) {
@@ -905,7 +921,6 @@
               if (over || board[i]) return;
               board[i] = turn;
               if (!checkWinner(board)) {
-                // Quick smart AI response for O
                 const empty = board.map((val, idx) => (val === '' ? idx : -1)).filter((idx) => idx !== -1);
                 if (empty.length > 0) {
                   const pick = empty[Math.floor(Math.random() * empty.length)];
@@ -927,6 +942,7 @@
       }
 
       function loadOrbPopGame() {
+        clearInterval(activeOrbTimer);
         let score = 0;
         let timeLeft = 15;
         gameStage.innerHTML = `
@@ -941,7 +957,7 @@
         const timeEl = gameStage.querySelector('#lgw-orb-time');
 
         function spawnOrb() {
-          if (timeLeft <= 0) return;
+          if (timeLeft <= 0 || !arena) return;
           arena.innerHTML = '';
           const orb = document.createElement('button');
           orb.type = 'button';
@@ -967,14 +983,14 @@
         }
 
         spawnOrb();
-        const orbTimer = setInterval(() => {
+        activeOrbTimer = setInterval(() => {
           timeLeft--;
           if (timeLeft <= 0) {
-            clearInterval(orbTimer);
-            timeEl.textContent = 'Done!';
-            arena.innerHTML = `<div style="height:100%; display:grid; place-items:center; font-weight:800;">🫧 Final Score: ${score}</div>`;
+            clearInterval(activeOrbTimer);
+            if (timeEl) timeEl.textContent = 'Done!';
+            if (arena) arena.innerHTML = `<div style="height:100%; display:grid; place-items:center; font-weight:800;">🫧 Final Score: ${score}</div>`;
           } else {
-            timeEl.textContent = `${timeLeft}s`;
+            if (timeEl) timeEl.textContent = `${timeLeft}s`;
           }
         }, 1000);
       }
@@ -1018,9 +1034,61 @@
         destroy() {
           clearInterval(clockInterval);
           clearInterval(timerInterval);
+          clearInterval(activeOrbTimer);
           container.innerHTML = '';
         }
       };
+    },
+
+    /**
+     * Mounts a single live widget card directly inside a grid slot without the full hub dock.
+     * widgetKey: 'clock' | 'weather' | 'battery' | 'focus' | 'games' | 'notes'
+     */
+    mountSingle(container, widgetKey, options = {}) {
+      if (!container) return;
+      const temp = document.createElement('div');
+      temp.style.height = '100%';
+      const instance = this.mount(temp, options);
+
+      const hub = temp.querySelector('#lgw-hub');
+      if (hub) {
+        hub.style.padding = '0';
+        hub.style.height = '100%';
+      }
+
+      const dock = temp.querySelector('.lgw-dock');
+      if (dock) dock.remove();
+
+      const grid = temp.querySelector('.lgw-grid');
+      const cards = Array.from(temp.querySelectorAll('.lgw-card'));
+      const indexMap = {
+        clock: 0,
+        weather: 1,
+        battery: 2,
+        focus: 3,
+        games: 4,
+        notes: 5
+      };
+
+      const targetIdx = indexMap[widgetKey] ?? 0;
+      cards.forEach((card, idx) => {
+        if (idx !== targetIdx) {
+          card.remove();
+        } else {
+          card.style.minHeight = '310px';
+          card.style.height = '100%';
+          card.style.borderRadius = '16px';
+        }
+      });
+
+      if (grid) {
+        grid.style.display = 'block';
+        grid.style.height = '100%';
+      }
+
+      container.innerHTML = '';
+      container.appendChild(temp);
+      return instance;
     }
   };
 })();
