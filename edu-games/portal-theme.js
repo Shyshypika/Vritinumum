@@ -1,0 +1,845 @@
+// Centralized CDN Loader, Liquid Logic Button Physics & Typography Studio
+// File: edu Games/portal-theme.js
+
+(function () {
+  if (window.__vritinmumThemeLoaded) return;
+  window.__vritinmumThemeLoaded = true;
+
+  // =========================================================================
+  // 1. CENTRALIZED CDN LOADER (Zero unpkg — jsDelivr + cdnjs fallback)
+  // =========================================================================
+  function ensureHeadAsset(id, tagName, attrs, fallbackAttrs) {
+    if (document.getElementById(id)) return;
+    const el = document.createElement(tagName);
+    el.id = id;
+    Object.entries(attrs).forEach(([k, v]) => {
+      if (k === 'textContent') el.textContent = v;
+      else el.setAttribute(k, v);
+    });
+    if (fallbackAttrs) {
+      el.onerror = function () {
+        const fb = document.createElement(tagName);
+        fb.id = id + '-fallback';
+        Object.entries(fallbackAttrs).forEach(([fk, fv]) => fb.setAttribute(fk, fv));
+        document.head.appendChild(fb);
+      };
+    }
+    document.head.appendChild(el);
+  }
+
+  if (!window.tailwind) {
+    ensureHeadAsset('pwr-tailwind-cdn', 'script', {
+      src: 'https://cdn.tailwindcss.com'
+    });
+  }
+
+  // Load 6 full font families for the Typography Studio
+  ensureHeadAsset('pwr-google-fonts', 'link', {
+    rel: 'stylesheet',
+    href: 'https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Merriweather:wght@400;700;900&family=Outfit:wght@400;600;700;800;900&family=Space+Grotesk:wght@400;600;700&display=swap'
+  });
+
+  ensureHeadAsset(
+    'vrit-lucide-cdn',
+    'script',
+    { src: 'https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js' },
+    { src: 'https://cdnjs.cloudflare.com/ajax/libs/lucide/0.469.0/umd/lucide.min.js' }
+  );
+
+  // =========================================================================
+  // 2. THEMES, FONTS & PERSISTENT SETTINGS
+  // =========================================================================
+  const STORAGE_KEY = 'vritinmum_ui_settings_v2';
+
+  const FONTS = {
+    inter: {
+      name: 'Inter (Clean UI)',
+      stack: "'Inter', system-ui, -apple-system, sans-serif"
+    },
+    space: {
+      name: 'Space Grotesk (Sci-Fi)',
+      stack: "'Space Grotesk', 'Inter', sans-serif"
+    },
+    outfit: {
+      name: 'Outfit (Modern Geometric)',
+      stack: "'Outfit', 'Inter', sans-serif"
+    },
+    jetbrains: {
+      name: 'JetBrains Mono (Code)',
+      stack: "'JetBrains Mono', monospace"
+    },
+    fira: {
+      name: 'Fira Code (Terminal)',
+      stack: "'Fira Code', monospace"
+    },
+    merriweather: {
+      name: 'Merriweather (Editorial)',
+      stack: "'Merriweather', Georgia, serif"
+    }
+  };
+
+  const THEMES = {
+    liquid_glass: {
+      name: 'Liquid Logic Glass',
+      badge: 'LIQUID',
+      bg: '#060a14',
+      bgGrad: 'radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.26) 0%, transparent 45%), radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.26) 0%, transparent 45%), radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.2) 0%, transparent 50%), #050811',
+      surface: 'rgba(18, 27, 46, 0.46)',
+      surface2: 'rgba(30, 44, 72, 0.54)',
+      headerBg: 'rgba(10, 16, 30, 0.52)',
+      border: 'rgba(255, 255, 255, 0.2)',
+      text: '#f8fafc',
+      muted: '#cbd5e1',
+      accent: '#38bdf8',
+      accent2: '#c084fc',
+      forceGlass: true
+    },
+    midnight: {
+      name: 'Midnight Cyber',
+      badge: 'DARK',
+      bg: '#070b14',
+      bgGrad: 'radial-gradient(circle at top, #0f172a 0%, #070b14 60%)',
+      surface: '#0f172a',
+      surface2: '#1e293b',
+      headerBg: 'rgba(7, 11, 20, 0.88)',
+      border: '#334155',
+      text: '#f8fafc',
+      muted: '#94a3b8',
+      accent: '#38bdf8',
+      accent2: '#818cf8',
+      forceGlass: false
+    },
+    daylight_glass: {
+      name: 'Frosted Daylight',
+      badge: 'LIGHT',
+      bg: '#e2e8f0',
+      bgGrad: 'radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.35) 0%, transparent 48%), radial-gradient(circle at 88% 22%, rgba(236, 72, 153, 0.24) 0%, transparent 48%), linear-gradient(135deg, #f1f5f9 0%, #dbeafe 100%)',
+      surface: 'rgba(255, 255, 255, 0.65)',
+      surface2: 'rgba(241, 245, 249, 0.82)',
+      headerBg: 'rgba(255, 255, 255, 0.72)',
+      border: 'rgba(15, 23, 42, 0.16)',
+      text: '#0f172a',
+      muted: '#475569',
+      accent: '#0284c7',
+      accent2: '#7c3aed',
+      forceGlass: true
+    },
+    emerald_matrix: {
+      name: 'Emerald Bio-Lab',
+      badge: 'BIO',
+      bg: '#030b08',
+      bgGrad: 'radial-gradient(circle at top, #062419 0%, #030b08 65%)',
+      surface: '#071912',
+      surface2: '#0d2b20',
+      headerBg: 'rgba(3, 11, 8, 0.88)',
+      border: '#134e3a',
+      text: '#ecfdf5',
+      muted: '#6ee7b7',
+      accent: '#10b981',
+      accent2: '#2dd4bf',
+      forceGlass: false
+    },
+    solar_amber: {
+      name: 'Solar Foundry Gold',
+      badge: 'WARM',
+      bg: '#0e0905',
+      bgGrad: 'radial-gradient(circle at top, #271508 0%, #0e0905 65%)',
+      surface: '#191009',
+      surface2: '#291a0e',
+      headerBg: 'rgba(14, 9, 5, 0.88)',
+      border: '#573419',
+      text: '#fffbeb',
+      muted: '#fcd34d',
+      accent: '#f59e0b',
+      accent2: '#fb7185',
+      forceGlass: false
+    },
+    oled_pitch: {
+      name: 'OLED Pitch Black',
+      badge: 'OLED',
+      bg: '#000000',
+      bgGrad: '#000000',
+      surface: '#09090b',
+      surface2: '#18181b',
+      headerBg: 'rgba(0, 0, 0, 0.92)',
+      border: '#27272a',
+      text: '#fafafa',
+      muted: '#a1a1aa',
+      accent: '#38bdf8',
+      accent2: '#a855f7',
+      forceGlass: false
+    }
+  };
+
+  const DEFAULT_SETTINGS = {
+    theme: 'liquid_glass',
+    liquidLogic: true,
+    glassBlur: 22,
+    specularSheen: true,
+    ambientOrbs: true,
+    fontFamily: 'inter',
+    customTextColor: '',
+    customMutedColor: '',
+    fontWeightBoldness: '800',
+    uiScale: 100,
+    compactCards: false
+  };
+
+  let settings = { ...DEFAULT_SETTINGS };
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && typeof saved === 'object') {
+      settings = { ...DEFAULT_SETTINGS, ...saved };
+    }
+  } catch (e) {}
+
+  function saveSettings() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+    } catch (e) {}
+  }
+
+  // =========================================================================
+  // 3. LIQUID LOGIC BUTTON PHYSICS & TYPOGRAPHY CSS ENGINE
+  // =========================================================================
+  ensureHeadAsset('vrit-theme-engine-styles', 'style', {
+    textContent: `
+      :root {
+        --glass-blur: 22px;
+        --glass-highlight: rgba(255, 255, 255, 0.28);
+        --glass-shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
+        --vrit-font-stack: 'Inter', system-ui, -apple-system, sans-serif;
+        --vrit-heading-weight: 800;
+      }
+
+      body, button, input, select, textarea,
+      .rr-root, .weld-root, .pp-root {
+        font-family: var(--vrit-font-stack) !important;
+        color: var(--text);
+      }
+
+      h1, h2, h3, .card-title, .logo-title {
+        font-weight: var(--vrit-heading-weight) !important;
+      }
+
+      #vrit-ambient-orbs {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+        transition: opacity 0.35s ease;
+      }
+      .vrit-orb {
+        position: absolute;
+        border-radius: 9999px;
+        filter: blur(85px);
+        opacity: 0.44;
+        animation: vritFloatOrb 18s ease-in-out infinite alternate;
+      }
+      .vrit-orb.one {
+        width: 420px; height: 420px;
+        background: #0ea5e9;
+        top: -80px; left: -60px;
+      }
+      .vrit-orb.two {
+        width: 460px; height: 460px;
+        background: #8b5cf6;
+        top: 22%; right: -90px;
+        animation-delay: -6s;
+      }
+      .vrit-orb.three {
+        width: 380px; height: 380px;
+        background: #10b981;
+        bottom: -90px; left: 28%;
+        animation-delay: -12s;
+      }
+      @keyframes vritFloatOrb {
+        0% { transform: translate(0px, 0px) scale(1); }
+        100% { transform: translate(36px, -28px) scale(1.12); }
+      }
+
+      /* LIQUID LOGIC SURFACES */
+      body.vrit-liquid-logic header,
+      body.vrit-liquid-logic .hero,
+      body.vrit-liquid-logic .game-card,
+      body.vrit-liquid-logic .modal-box,
+      body.vrit-liquid-logic .search-box,
+      body.vrit-liquid-logic .panel-bezel {
+        backdrop-filter: blur(var(--glass-blur)) saturate(180%) !important;
+        -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%) !important;
+      }
+
+      body.vrit-liquid-logic.vrit-specular .hero,
+      body.vrit-liquid-logic.vrit-specular .game-card,
+      body.vrit-liquid-logic.vrit-specular .modal-box,
+      body.vrit-liquid-logic.vrit-specular .panel-bezel {
+        box-shadow:
+          inset 0 1.5px 1px rgba(255, 255, 255, 0.34),
+          inset 0 -1px 1px rgba(255, 255, 255, 0.08),
+          var(--glass-shadow) !important;
+        border: 1px solid var(--glass-highlight) !important;
+      }
+
+      /* LIQUID LOGIC INTERACTIVE BUTTONS (Cursor-Reactive Specular Sheen + Spring Physics) */
+      body.vrit-liquid-logic button,
+      body.vrit-liquid-logic .hero-cta,
+      body.vrit-liquid-logic .pill-btn,
+      body.vrit-liquid-logic .card-btn,
+      body.vrit-liquid-logic .back-btn,
+      body.vrit-liquid-logic .bm-btn,
+      body.vrit-liquid-logic .ctrl-btn,
+      body.vrit-liquid-logic .vrit-settings-btn {
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: blur(calc(var(--glass-blur) * 0.75)) saturate(190%) !important;
+        -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.75)) saturate(190%) !important;
+        border: 1px solid rgba(255, 255, 255, 0.28) !important;
+        box-shadow:
+          inset 0 1px 1px rgba(255, 255, 255, 0.42),
+          inset 0 -2px 4px rgba(0, 0, 0, 0.22),
+          0 6px 16px rgba(0, 0, 0, 0.25) !important;
+        transition:
+          transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+          box-shadow 0.22s ease,
+          border-color 0.22s ease,
+          filter 0.22s ease !important;
+      }
+
+      body.vrit-liquid-logic button::after,
+      body.vrit-liquid-logic .hero-cta::after,
+      body.vrit-liquid-logic .pill-btn::after,
+      body.vrit-liquid-logic .card-btn::after,
+      body.vrit-liquid-logic .back-btn::after,
+      body.vrit-liquid-logic .ctrl-btn::after,
+      body.vrit-liquid-logic .vrit-settings-btn::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+          circle 64px at var(--mx, 50%) var(--my, 20%),
+          rgba(255, 255, 255, 0.36),
+          rgba(255, 255, 255, 0.08) 45%,
+          transparent 75%
+        );
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+
+      body.vrit-liquid-logic button:hover::after,
+      body.vrit-liquid-logic .hero-cta:hover::after,
+      body.vrit-liquid-logic .pill-btn:hover::after,
+      body.vrit-liquid-logic .card-btn:hover::after,
+      body.vrit-liquid-logic .back-btn:hover::after,
+      body.vrit-liquid-logic .ctrl-btn:hover::after,
+      body.vrit-liquid-logic .vrit-settings-btn:hover::after {
+        opacity: 1;
+      }
+
+      body.vrit-liquid-logic button:hover,
+      body.vrit-liquid-logic .hero-cta:hover,
+      body.vrit-liquid-logic .pill-btn:hover,
+      body.vrit-liquid-logic .card-btn:hover,
+      body.vrit-liquid-logic .back-btn:hover,
+      body.vrit-liquid-logic .ctrl-btn:hover,
+      body.vrit-liquid-logic .vrit-settings-btn:hover {
+        transform: translateY(-2px) scale(1.025) !important;
+        border-color: rgba(255, 255, 255, 0.52) !important;
+        box-shadow:
+          inset 0 1.5px 2px rgba(255, 255, 255, 0.58),
+          0 10px 24px rgba(0, 0, 0, 0.36),
+          0 0 16px rgba(56, 189, 248, 0.28) !important;
+      }
+
+      body.vrit-liquid-logic button:active,
+      body.vrit-liquid-logic .hero-cta:active,
+      body.vrit-liquid-logic .pill-btn:active,
+      body.vrit-liquid-logic .card-btn:active,
+      body.vrit-liquid-logic .back-btn:active,
+      body.vrit-liquid-logic .ctrl-btn:active,
+      body.vrit-liquid-logic .vrit-settings-btn:active {
+        transform: translateY(1px) scale(0.965) !important;
+        filter: brightness(1.12);
+      }
+
+      body.vrit-liquid-logic .thumb-wrap {
+        background: rgba(8, 13, 26, 0.36) !important;
+      }
+
+      body.vrit-compact .games-grid {
+        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important;
+        gap: 14px !important;
+      }
+      body.vrit-compact .thumb-wrap {
+        height: 118px !important;
+      }
+
+      .vrit-settings-btn {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        color: var(--text);
+        padding: 8px 13px;
+        border-radius: 11px;
+        font-size: 0.82rem;
+        font-weight: 800;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      #vrit-settings-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.65);
+        backdrop-filter: blur(6px);
+        z-index: 80;
+        display: none;
+        justify-content: flex-end;
+      }
+      #vrit-settings-backdrop.open {
+        display: flex;
+      }
+
+      #vrit-settings-drawer {
+        width: 100%;
+        max-width: 410px;
+        height: 100%;
+        background: rgba(12, 19, 34, 0.88);
+        backdrop-filter: blur(28px) saturate(185%);
+        -webkit-backdrop-filter: blur(28px) saturate(185%);
+        border-left: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow: -16px 0 48px rgba(0, 0, 0, 0.55);
+        color: #f8fafc;
+        padding: 20px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .vrit-theme-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .vrit-theme-card {
+        background: rgba(30, 41, 59, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 12px;
+        padding: 9px 10px;
+        text-align: left;
+        color: #f8fafc;
+        cursor: pointer;
+      }
+      .vrit-theme-card.active {
+        border-color: #38bdf8 !important;
+        background: rgba(37, 99, 235, 0.35) !important;
+      }
+
+      .vrit-toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 12px;
+        background: rgba(15, 23, 42, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #f8fafc;
+      }
+    `
+  });
+
+  // Track cursor coordinates across any button for Liquid Logic specular refraction
+  document.addEventListener('pointermove', (e) => {
+    if (!settings.liquidLogic) return;
+    const btn = e.target.closest('button, .hero-cta, .pill-btn, .card-btn, .back-btn, .ctrl-btn, .vrit-settings-btn');
+    if (!btn) return;
+    const rect = btn.getBoundingClientRect();
+    btn.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    btn.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  });
+
+  function applyThemeAndSettings() {
+    const t = THEMES[settings.theme] || THEMES.liquid_glass;
+    const f = FONTS[settings.fontFamily] || FONTS.inter;
+    const root = document.documentElement;
+
+    const activeText = settings.customTextColor || t.text;
+    const activeMuted = settings.customMutedColor || t.muted;
+
+    root.style.setProperty('--bg', t.bg);
+    root.style.setProperty('--surface', t.surface);
+    root.style.setProperty('--surface-2', t.surface2);
+    root.style.setProperty('--border', t.border);
+    root.style.setProperty('--text', activeText);
+    root.style.setProperty('--muted', activeMuted);
+    root.style.setProperty('--accent', t.accent);
+    root.style.setProperty('--accent-2', t.accent2);
+    root.style.setProperty('--glass-blur', `${settings.glassBlur}px`);
+    root.style.setProperty('--vrit-font-stack', f.stack);
+    root.style.setProperty('--vrit-heading-weight', settings.fontWeightBoldness || '800');
+
+    document.body.style.background = t.bgGrad;
+    document.body.style.color = activeText;
+    document.documentElement.style.fontSize = `${settings.uiScale}%`;
+
+    const headerEl = document.querySelector('header');
+    if (headerEl) {
+      headerEl.style.background = t.headerBg;
+      headerEl.style.borderBottomColor = t.border;
+    }
+
+    document.body.classList.toggle('vrit-liquid-logic', Boolean(settings.liquidLogic));
+    document.body.classList.toggle('vrit-specular', Boolean(settings.specularSheen));
+    document.body.classList.toggle('vrit-compact', Boolean(settings.compactCards));
+
+    const orbsEl = document.getElementById('vrit-ambient-orbs');
+    if (orbsEl) {
+      orbsEl.style.opacity = settings.ambientOrbs && settings.liquidLogic ? '1' : '0';
+    }
+
+    saveSettings();
+    syncSettingsDrawerUI();
+  }
+
+  // =========================================================================
+  // 4. SETTINGS DRAWER & HEADER CONTROLS INJECTION
+  // =========================================================================
+  function injectAmbientOrbs() {
+    if (document.getElementById('vrit-ambient-orbs')) return;
+    const orbs = document.createElement('div');
+    orbs.id = 'vrit-ambient-orbs';
+    orbs.innerHTML = `
+      <div class="vrit-orb one"></div>
+      <div class="vrit-orb two"></div>
+      <div class="vrit-orb three"></div>
+    `;
+    document.body.prepend(orbs);
+
+    const mainEl = document.querySelector('main');
+    if (mainEl) {
+      mainEl.style.position = 'relative';
+      mainEl.style.zIndex = '1';
+    }
+  }
+
+  function injectHeaderSettingsButton() {
+    const navInner = document.querySelector('.nav-inner');
+    if (!navInner || document.getElementById('vrit-open-settings-btn')) return;
+
+    const btn = document.createElement('button');
+    btn.id = 'vrit-open-settings-btn';
+    btn.className = 'vrit-settings-btn';
+    btn.innerHTML = `<span>🫧</span><span>Liquid Logic &amp; Fonts</span>`;
+    btn.addEventListener('click', () => {
+      document.getElementById('vrit-settings-backdrop').classList.add('open');
+    });
+    navInner.appendChild(btn);
+  }
+
+  function injectSettingsDrawer() {
+    if (document.getElementById('vrit-settings-backdrop')) return;
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'vrit-settings-backdrop';
+    backdrop.innerHTML = `
+      <aside id="vrit-settings-drawer" aria-label="Liquid Logic & Font Settings">
+        <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.14); padding-bottom:12px;">
+          <div>
+            <div style="font-size:0.7rem; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:0.06em;">vritinmum Portal Studio</div>
+            <h2 style="margin:2px 0 0; font-size:1.12rem; font-weight:900; color:#fff;">Liquid Logic, Themes &amp; Fonts</h2>
+          </div>
+          <button id="vrit-close-settings-btn" style="background:rgba(30,41,59,0.7); border:1px solid rgba(255,255,255,0.2); color:#fff; width:34px; height:34px; border-radius:10px; font-size:1.2rem; cursor:pointer;">&times;</button>
+        </div>
+
+        <!-- 1. LIQUID LOGIC & BUTTON PHYSICS -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:0.74rem; font-weight:800; color:#38bdf8; text-transform:uppercase;">1. Liquid Logic &amp; Button Refraction</div>
+
+          <label class="vrit-toggle-row" style="cursor:pointer;">
+            <span>🫧 Liquid Logic (All Buttons + Glass)</span>
+            <input type="checkbox" id="vrit-chk-liquid" style="width:18px; height:18px; accent-color:#38bdf8;" />
+          </label>
+
+          <div class="vrit-toggle-row" style="flex-direction:column; align-items:stretch; gap:6px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+              <span>Backdrop Refraction Blur</span>
+              <span id="vrit-blur-val" style="color:#38bdf8; font-weight:800;">22px</span>
+            </div>
+            <input type="range" id="vrit-rng-blur" min="4" max="42" step="2" value="22" style="width:100%; accent-color:#38bdf8;" />
+          </div>
+
+          <label class="vrit-toggle-row" style="cursor:pointer;">
+            <span>✨ Specular Rim &amp; Cursor Sheen</span>
+            <input type="checkbox" id="vrit-chk-specular" style="width:18px; height:18px; accent-color:#38bdf8;" />
+          </label>
+
+          <label class="vrit-toggle-row" style="cursor:pointer;">
+            <span>🌈 Ambient Floating Color Orbs</span>
+            <input type="checkbox" id="vrit-chk-orbs" style="width:18px; height:18px; accent-color:#38bdf8;" />
+          </label>
+        </div>
+
+        <!-- 2. TYPOGRAPHY & FONT COLOR STUDIO -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:0.74rem; font-weight:800; color:#c084fc; text-transform:uppercase;">2. Font Family &amp; Text Colors</div>
+
+          <div class="vrit-toggle-row" style="flex-direction:column; align-items:stretch; gap:6px;">
+            <span style="font-size:0.78rem; color:#cbd5e1;">Active Portal &amp; Lab Font</span>
+            <select id="vrit-sel-font" style="background:#0f172a; border:1px solid rgba(255,255,255,0.22); color:#fff; border-radius:8px; padding:7px 10px; font-size:0.82rem; font-weight:700;">
+              ${Object.entries(FONTS)
+                .map(([key, fo]) => `<option value="${key}">${fo.name}</option>`)
+                .join('')}
+            </select>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <label class="vrit-toggle-row" style="cursor:pointer; padding:8px 10px;">
+              <span style="font-size:0.78rem;">Primary Text</span>
+              <input type="color" id="vrit-col-text" value="#f8fafc" style="width:28px; height:24px; border:none; background:transparent; cursor:pointer;" />
+            </label>
+            <label class="vrit-toggle-row" style="cursor:pointer; padding:8px 10px;">
+              <span style="font-size:0.78rem;">Muted Text</span>
+              <input type="color" id="vrit-col-muted" value="#cbd5e1" style="width:28px; height:24px; border:none; background:transparent; cursor:pointer;" />
+            </label>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="vrit-toggle-row" style="flex-direction:column; align-items:stretch; gap:4px; padding:8px 10px;">
+              <span style="font-size:0.74rem; color:#cbd5e1;">Heading Weight</span>
+              <select id="vrit-sel-weight" style="background:#0f172a; border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:6px; padding:4px 6px; font-size:0.78rem;">
+                <option value="600">Semi-Bold (600)</option>
+                <option value="700">Bold (700)</option>
+                <option value="800" selected>Extra-Bold (800)</option>
+                <option value="900">Heavy Black (900)</option>
+              </select>
+            </div>
+            <button id="vrit-reset-fontcol-btn" style="background:rgba(30,41,59,0.75); border:1px solid rgba(255,255,255,0.18); color:#e2e8f0; border-radius:10px; font-size:0.75rem; font-weight:700; cursor:pointer; padding:8px;">
+              ↺ Theme Font Colors
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. COLOR THEME PRESETS -->
+        <div>
+          <div style="font-size:0.74rem; font-weight:800; color:#94a3b8; text-transform:uppercase; margin-bottom:8px;">3. Color Theme Preset</div>
+          <div class="vrit-theme-grid" id="vrit-theme-cards">
+            ${Object.entries(THEMES)
+              .map(
+                ([key, th]) => `
+              <button class="vrit-theme-card" data-vrittheme="${key}">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;">
+                  <span style="display:inline-flex; gap:4px;">
+                    <span style="width:10px; height:10px; border-radius:99px; background:${th.accent};"></span>
+                    <span style="width:10px; height:10px; border-radius:99px; background:${th.accent2};"></span>
+                  </span>
+                  <span style="font-size:0.6rem; font-weight:800; padding:2px 6px; border-radius:99px; background:rgba(255,255,255,0.12);">${th.badge}</span>
+                </div>
+                <div style="font-size:0.78rem; font-weight:800; color:#fff;">${th.name}</div>
+              </button>
+            `
+              )
+              .join('')}
+          </div>
+        </div>
+
+        <!-- 4. LAYOUT & SCALE -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:0.74rem; font-weight:800; color:#94a3b8; text-transform:uppercase;">4. Scale &amp; Card Density</div>
+
+          <div class="vrit-toggle-row" style="flex-direction:column; align-items:stretch; gap:6px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
+              <span>Global Font &amp; UI Scale</span>
+              <span id="vrit-scale-val" style="color:#38bdf8; font-weight:800;">100%</span>
+            </div>
+            <input type="range" id="vrit-rng-scale" min="85" max="115" step="5" value="100" style="width:100%; accent-color:#38bdf8;" />
+          </div>
+
+          <label class="vrit-toggle-row" style="cursor:pointer;">
+            <span>📐 Compact App Grid Cards</span>
+            <input type="checkbox" id="vrit-chk-compact" style="width:18px; height:18px; accent-color:#38bdf8;" />
+          </label>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:auto; padding-top:12px; border-top:1px solid rgba(255,255,255,0.14);">
+          <button id="vrit-reset-ui-btn" style="background:rgba(30,41,59,0.8); border:1px solid rgba(255,255,255,0.18); color:#e2e8f0; padding:9px; border-radius:10px; font-weight:700; font-size:0.78rem; cursor:pointer;">
+            🔄 Reset All Defaults
+          </button>
+          <button id="vrit-clear-bm-btn" style="background:rgba(127,29,29,0.55); border:1px solid rgba(248,113,113,0.4); color:#fecaca; padding:9px; border-radius:10px; font-weight:700; font-size:0.78rem; cursor:pointer;">
+            ★ Clear Bookmarks
+          </button>
+        </div>
+      </aside>
+    `;
+
+    document.body.appendChild(backdrop);
+
+    backdrop.addEventListener('click', (e) => {
+      if (e.target.id === 'vrit-settings-backdrop') backdrop.classList.remove('open');
+    });
+    document.getElementById('vrit-close-settings-btn').addEventListener('click', () => {
+      backdrop.classList.remove('open');
+    });
+
+    backdrop.querySelectorAll('[data-vrittheme]').forEach((card) => {
+      card.addEventListener('click', () => {
+        const key = card.getAttribute('data-vrittheme');
+        settings.theme = key;
+        settings.customTextColor = '';
+        settings.customMutedColor = '';
+        if (THEMES[key] && THEMES[key].forceGlass) {
+          settings.liquidLogic = true;
+        }
+        applyThemeAndSettings();
+      });
+    });
+
+    document.getElementById('vrit-chk-liquid').addEventListener('change', (e) => {
+      settings.liquidLogic = e.target.checked;
+      applyThemeAndSettings();
+    });
+
+    document.getElementById('vrit-rng-blur').addEventListener('input', (e) => {
+      settings.glassBlur = Number(e.target.value);
+      applyThemeAndSettings();
+    });
+
+    document.getElementById('vrit-chk-specular').addEventListener('change', (e) => {
+      settings.specularSheen = e.target.checked;
+      applyThemeAndSettings();
+    });
+
+    document.getElementById('vrit-chk-orbs').addEventListener('change', (e) => {
+      settings.ambientOrbs = e.target.checked;
+      applyThemeAndSettings();
+    });
+
+    document.getElementById('vrit-sel-font').addEventListener('change', (e) => {
+      settings.fontFamily = e.target.value;
+      applyThemeAndSettings();
+    });
+
+    document.getElementById('vrit-col-text').addEventListener('input', (e) => {
+      settings.customTextColor = e.target.value;
+      applyThemeAndSettings();
+    });
+
+    document.getElementById('vrit-col-muted').addEventListener('input', (e) => {
+      settings.customMutedColor = e.target.value;
+      applyThemeAndSettings();
+    });
+
+    document.getElementById('vrit-sel-weight').addEventListener('change', (e) => {
+      settings.fontWeightBoldness = e.target.value;
+      applyThemeAndSettings();
+    });
+
+    document.getElementById('vrit-reset-fontcol-btn').addEventListener('click', () => {
+      settings.customTextColor = '';
+      settings.customMutedColor = '';
+      applyThemeAndSettings();
+    });
+
+    document.getElementById('vrit-rng-scale').addEventListener('input', (e) => {
+      settings.uiScale = Number(e.target.value);
+      applyThemeAndSettings();
+    });
+
+    document.getElementById('vrit-chk-compact').addEventListener('change', (e) => {
+      settings.compactCards = e.target.checked;
+      applyThemeAndSettings();
+    });
+
+    document.getElementById('vrit-reset-ui-btn').addEventListener('click', () => {
+      settings = { ...DEFAULT_SETTINGS };
+      applyThemeAndSettings();
+    });
+
+    document.getElementById('vrit-clear-bm-btn').addEventListener('click', () => {
+      localStorage.removeItem('vritinmum_bookmarks_v1');
+      window.location.reload();
+    });
+  }
+
+  function syncSettingsDrawerUI() {
+    const backdrop = document.getElementById('vrit-settings-backdrop');
+    if (!backdrop) return;
+    const t = THEMES[settings.theme] || THEMES.liquid_glass;
+
+    backdrop.querySelectorAll('[data-vrittheme]').forEach((card) => {
+      card.classList.toggle('active', card.getAttribute('data-vrittheme') === settings.theme);
+    });
+
+    const chkLiquid = document.getElementById('vrit-chk-liquid');
+    const rngBlur = document.getElementById('vrit-rng-blur');
+    const blurVal = document.getElementById('vrit-blur-val');
+    const chkSpec = document.getElementById('vrit-chk-specular');
+    const chkOrbs = document.getElementById('vrit-chk-orbs');
+    const selFont = document.getElementById('vrit-sel-font');
+    const colText = document.getElementById('vrit-col-text');
+    const colMuted = document.getElementById('vrit-col-muted');
+    const selWeight = document.getElementById('vrit-sel-weight');
+    const rngScale = document.getElementById('vrit-rng-scale');
+    const scaleVal = document.getElementById('vrit-scale-val');
+    const chkCompact = document.getElementById('vrit-chk-compact');
+
+    if (chkLiquid) chkLiquid.checked = Boolean(settings.liquidLogic);
+    if (rngBlur) rngBlur.value = settings.glassBlur;
+    if (blurVal) blurVal.textContent = `${settings.glassBlur}px`;
+    if (chkSpec) chkSpec.checked = Boolean(settings.specularSheen);
+    if (chkOrbs) chkOrbs.checked = Boolean(settings.ambientOrbs);
+    if (selFont) selFont.value = settings.fontFamily;
+    if (colText) colText.value = settings.customTextColor || t.text;
+    if (colMuted) colMuted.value = settings.customMutedColor || t.muted;
+    if (selWeight) selWeight.value = settings.fontWeightBoldness || '800';
+    if (rngScale) rngScale.value = settings.uiScale;
+    if (scaleVal) scaleVal.textContent = `${settings.uiScale}%`;
+    if (chkCompact) chkCompact.checked = Boolean(settings.compactCards);
+  }
+
+  function initPortalThemeSystem() {
+    injectAmbientOrbs();
+    injectHeaderSettingsButton();
+    injectSettingsDrawer();
+    applyThemeAndSettings();
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPortalThemeSystem);
+  } else {
+    initPortalThemeSystem();
+  }
+
+  window.VritinmumTheme = {
+    setTheme(key) {
+      if (THEMES[key]) {
+        settings.theme = key;
+        applyThemeAndSettings();
+      }
+    },
+    toggleLiquidLogic(enabled) {
+      settings.liquidLogic = typeof enabled === 'boolean' ? enabled : !settings.liquidLogic;
+      applyThemeAndSettings();
+    },
+    setFont(fontKey) {
+      if (FONTS[fontKey]) {
+        settings.fontFamily = fontKey;
+        applyThemeAndSettings();
+      }
+    },
+    openSettings() {
+      const el = document.getElementById('vrit-settings-backdrop');
+      if (el) el.classList.add('open');
+    },
+    getSettings() {
+      return { ...settings };
+    }
+  };
+})();
