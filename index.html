@@ -5,8 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>vritinmum — Educational HTML Games &amp; AI Portal</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Cpath d='M16 18L32 48L48 18' stroke='%2338bdf8' stroke-width='7' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ccircle cx='32' cy='20' r='5' fill='%23f59e0b'/%3E%3C/svg%3E" />
-  <!-- Puter.js v2 SDK for Free Serverless AI Models -->
-  <script src="https://js.puter.com/v2/"></script>
+  <script src="https://js.puter.com/v2/" defer></script>
   <style>
     :root {
       --bg: #070b14;
@@ -197,9 +196,7 @@
 
     .game-card:hover { transform: translateY(-4px); border-color: #38bdf8; }
     .game-card.playable { border-color: rgba(34, 197, 94, 0.55); box-shadow: 0 12px 30px rgba(34, 197, 94, 0.12); }
-    .game-card.custom-widget-card { border-color: rgba(56, 189, 248, 0.6); box-shadow: 0 12px 30px rgba(56, 189, 248, 0.14); }
 
-    /* Live inline widget cards running directly in the grid */
     .inline-widget-card {
       position: relative;
       border-radius: 16px;
@@ -295,7 +292,6 @@
 
     .badge.wip { background: rgba(245, 158, 11, 0.2); border: 1px solid rgba(245, 158, 11, 0.55); color: #fcd34d; }
     .badge.live { background: rgba(34, 197, 94, 0.22); border: 1px solid rgba(34, 197, 94, 0.65); color: #86efac; }
-    .badge.widget { background: rgba(56, 189, 248, 0.22); border: 1px solid rgba(56, 189, 248, 0.65); color: #7dd3fc; }
 
     .bm-btn {
       position: absolute;
@@ -311,10 +307,11 @@
     }
 
     .bm-btn.saved { color: #fbbf24; border-color: #fbbf24; }
-    .bm-btn.remove-widget:hover { color: #f87171; border-color: #ef4444; }
 
     .card-body { padding: 16px; flex: 1; display: flex; flex-direction: column; }
-    .card-subject { font-size: 0.74rem; font-weight: 700; color: var(--accent); text-transform: uppercase; margin-bottom: 4px; }
+    .card-meta-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .card-subject { font-size: 0.74rem; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+    .card-tag { font-size: 0.68rem; font-weight: 700; color: #94a3b8; background: rgba(255,255,255,0.06); padding: 2px 7px; border-radius: 999px; }
     .card-title { margin: 0 0 8px; font-size: 1.12rem; font-weight: 800; }
     .card-desc { margin: 0 0 14px; font-size: 0.85rem; color: var(--muted); line-height: 1.45; flex: 1; }
 
@@ -323,7 +320,6 @@
       cursor: pointer; border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
     }
     .card-btn.play-live { background: linear-gradient(135deg, #16a34a, #0ea5e9); border: none; color: #fff; }
-    .card-btn.play-widget { background: linear-gradient(135deg, #0284c7, #6366f1); border: none; color: #fff; }
 
     .game-view-header {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px;
@@ -387,14 +383,6 @@
       color: #86efac;
     }
 
-    .widget-stage-box {
-      background: radial-gradient(circle at top left, rgba(14, 165, 233, 0.18), rgba(15, 23, 42, 0.92));
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    }
-
     footer { border-top: 1px solid #1e293b; padding: 22px 20px; text-align: center; color: var(--muted); font-size: 0.82rem; }
   </style>
 </head>
@@ -424,13 +412,13 @@
       <div class="nav-controls" id="catalog-controls">
         <input type="text" id="search-input" class="search-box" placeholder="Search apps &amp; widgets..." />
         <div class="filter-pills">
-          <button class="pill-btn active" data-cat="ALL" id="pill-all">All (21)</button>
-          <button class="pill-btn" data-cat="Science">Science</button>
-          <button class="pill-btn" data-cat="Math">Math</button>
-          <button class="pill-btn" data-cat="Coding">Coding</button>
-          <button class="pill-btn" data-cat="Strategy">Strategy</button>
-          <button class="pill-btn" data-cat="Widgets" id="pill-widgets">Widgets</button>
-          <button class="add-widget-nav-btn" id="open-widget-adder-btn" title="Pin a Live Widget onto your Home Grid">
+          <button type="button" class="pill-btn active" data-cat="ALL" id="pill-all">All (21)</button>
+          <button type="button" class="pill-btn" data-cat="Science">Science</button>
+          <button type="button" class="pill-btn" data-cat="Math">Math</button>
+          <button type="button" class="pill-btn" data-cat="Coding">Coding</button>
+          <button type="button" class="pill-btn" data-cat="Strategy">Strategy</button>
+          <button type="button" class="pill-btn" data-cat="Widgets" id="pill-widgets">Widgets</button>
+          <button type="button" class="add-widget-nav-btn" id="open-widget-adder-btn" title="Pin a Live Widget onto your Home Grid">
             <span style="font-size:1.05rem; line-height:1;">+</span> Add Widget
           </button>
         </div>
@@ -448,28 +436,28 @@
           </p>
         </div>
         <div class="hero-actions" id="hero-actions">
-          <button class="hero-cta" id="launch-mf-btn">⚗️ Molecule Forge</button>
-          <button class="hero-cta green" id="launch-cc-btn">⚡ Circuit Crafter</button>
-          <button class="hero-cta purple" id="launch-dna-btn">🧬 DNA Sequencer</button>
-          <button class="hero-cta indigo" id="launch-gl-btn">📈 GraphLab Studio</button>
-          <button class="hero-cta ai" id="launch-ai-btn">🤖 Puter Study AI</button>
-          <button class="hero-cta cyan" id="launch-pwr-btn">⚛ PWR Control Room</button>
-          <button class="hero-cta teal" id="launch-fluid-btn">💧 Fluid Physics Lab</button>
-          <button class="hero-cta violet" id="launch-osc-btn">〰️ Oscillator Lab</button>
-          <button class="hero-cta" style="background:linear-gradient(135deg,#ea580c,#f59e0b);" id="launch-temp-btn">🌡️ Temperature Lab</button>
-          <button class="hero-cta" style="background:linear-gradient(135deg,#e11d48,#f97316);" id="launch-cloth-btn">🧵 Cloth &amp; Fire Lab</button>
-          <button class="hero-cta" style="background:linear-gradient(135deg,#d97706,#f59e0b);" id="launch-sf-btn">🧠 Silicon Foundry</button>
-          <button class="hero-cta" style="background:linear-gradient(135deg,#0d9488,#0284c7);" id="launch-astro-btn">☄️ Space Rock Lab</button>
-          <button class="hero-cta" style="background:linear-gradient(135deg,#059669,#0284c7);" id="launch-stock-btn">📊 Stock Market Lab</button>
-          <button class="hero-cta" style="background:linear-gradient(135deg,#d97706,#dc2626);" id="launch-ore-btn">⛏️ Ore &amp; Metal Lab</button>
-          <button class="hero-cta" style="background:linear-gradient(135deg,#2563eb,#7c3aed);" id="launch-mech-btn">🪐 Gravity &amp; Machine Lab</button>
-          <button class="hero-cta" style="background:linear-gradient(135deg,#059669,#0ea5e9);" id="launch-radar-btn">📡 Radar &amp; Radio Lab</button>
-          <button class="hero-cta" style="background:linear-gradient(135deg,#0284c7,#ec4899);" id="launch-prism-btn">🔺 Prism Path</button>
-          <button class="hero-cta" style="background:linear-gradient(135deg,#ea580c,#facc15); color:#0f172a;" id="launch-weld-btn">🔥 Arc Welding Lab</button>
-          <button class="hero-cta" style="background:linear-gradient(135deg,#dc2626,#f97316);" id="launch-asteroid-btn">☄️ Asteroid Launcher</button>
-          <button class="hero-cta" style="background:linear-gradient(135deg,#059669,#0ea5e9);" id="launch-chess-btn">♟️ Chess Strategy Lab</button>
-          <button class="hero-cta" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);" id="launch-widgets-btn">💧 Liquid Glass Widgets</button>
-          <button class="hero-cta" style="background:rgba(14,165,233,0.22); border:1px dashed #38bdf8; color:#7dd3fc;" id="hero-add-widget-btn">＋ Pin Live Widget</button>
+          <button type="button" class="hero-cta" id="launch-mf-btn">⚗️ Molecule Forge</button>
+          <button type="button" class="hero-cta green" id="launch-cc-btn">⚡ Circuit Crafter</button>
+          <button type="button" class="hero-cta purple" id="launch-dna-btn">🧬 DNA Sequencer</button>
+          <button type="button" class="hero-cta indigo" id="launch-gl-btn">📈 GraphLab Studio</button>
+          <button type="button" class="hero-cta ai" id="launch-ai-btn">🤖 Puter Study AI</button>
+          <button type="button" class="hero-cta cyan" id="launch-pwr-btn">⚛ PWR Control Room</button>
+          <button type="button" class="hero-cta teal" id="launch-fluid-btn">💧 Fluid Physics Lab</button>
+          <button type="button" class="hero-cta violet" id="launch-osc-btn">〰️ Oscillator Lab</button>
+          <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#ea580c,#f59e0b);" id="launch-temp-btn">🌡️ Temperature Lab</button>
+          <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#e11d48,#f97316);" id="launch-cloth-btn">🧵 Cloth &amp; Fire Lab</button>
+          <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#d97706,#f59e0b);" id="launch-sf-btn">🧠 Silicon Foundry</button>
+          <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#0d9488,#0284c7);" id="launch-astro-btn">☄️ Space Rock Lab</button>
+          <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#059669,#0284c7);" id="launch-stock-btn">📊 Stock Market Lab</button>
+          <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#d97706,#dc2626);" id="launch-ore-btn">⛏️ Ore &amp; Metal Lab</button>
+          <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#2563eb,#7c3aed);" id="launch-mech-btn">🪐 Gravity &amp; Machine Lab</button>
+          <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#059669,#0ea5e9);" id="launch-radar-btn">📡 Radar &amp; Radio Lab</button>
+          <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#0284c7,#ec4899);" id="launch-prism-btn">🔺 Prism Path</button>
+          <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#ea580c,#facc15); color:#0f172a;" id="launch-weld-btn">🔥 Arc Welding Lab</button>
+          <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#dc2626,#f97316);" id="launch-asteroid-btn">☄️ Asteroid Launcher</button>
+          <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#059669,#0ea5e9);" id="launch-chess-btn">♟️ Chess Strategy Lab</button>
+          <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);" id="launch-widgets-btn">💧 Liquid Glass Widgets</button>
+          <button type="button" class="hero-cta" style="background:rgba(14,165,233,0.22); border:1px dashed #38bdf8; color:#7dd3fc;" id="hero-add-widget-btn">＋ Pin Live Widget</button>
         </div>
       </div>
 
@@ -478,7 +466,7 @@
 
     <section id="game-view" style="display:none;">
       <div class="game-view-header">
-        <button class="back-btn" id="back-to-portal-btn">← Back to vritinmum Portal</button>
+        <button type="button" class="back-btn" id="back-to-portal-btn">← Back to vritinmum Portal</button>
         <div id="loaded-script-label" style="font-size:0.85rem; color:#94a3b8;"></div>
       </div>
       <div id="active-game-mount"></div>
@@ -490,14 +478,14 @@
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <span style="font-size:0.75rem; font-weight:800; color:#fcd34d; text-transform:uppercase;">🚧 Work In Progress</span>
-        <button id="close-modal-btn" style="background:none; border:none; color:#94a3b8; font-size:1.3rem; cursor:pointer;">&times;</button>
+        <button type="button" id="close-modal-btn" style="background:none; border:none; color:#94a3b8; font-size:1.3rem; cursor:pointer;">&times;</button>
       </div>
       <h3 id="modal-title" style="margin:0 0 8px;">Game Title</h3>
       <p id="modal-desc" style="color:#94a3b8; font-size:0.9rem; line-height:1.5;"></p>
       <div style="font-size:0.8rem; font-weight:700; color:#38bdf8; margin-top:12px;">Planned Development Milestones:</div>
       <ul class="roadmap-list" id="modal-roadmap"></ul>
       <div style="margin-top:18px; text-align:right;">
-        <button class="back-btn" id="modal-done-btn">Got It</button>
+        <button type="button" class="back-btn" id="modal-done-btn">Got It</button>
       </div>
     </div>
   </div>
@@ -507,7 +495,7 @@
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
         <span style="font-size:0.75rem; font-weight:800; color:#38bdf8; text-transform:uppercase;">＋ Pin Live Widget to Home Grid</span>
-        <button id="close-widget-modal-btn" style="background:none; border:none; color:#94a3b8; font-size:1.4rem; cursor:pointer;">&times;</button>
+        <button type="button" id="close-widget-modal-btn" style="background:none; border:none; color:#94a3b8; font-size:1.4rem; cursor:pointer;">&times;</button>
       </div>
       <h3 style="margin:0 0 6px;">Add Live Liquid Glass Widgets</h3>
       <p style="color:#94a3b8; font-size:0.88rem; margin:0 0 12px; line-height:1.45;">
@@ -516,7 +504,7 @@
       <div class="widget-picker-grid" id="widget-picker-grid"></div>
       <div style="margin-top:18px; display:flex; justify-content:space-between; align-items:center; gap:10px;">
         <span id="widget-count-status" style="font-size:0.8rem; color:#94a3b8;"></span>
-        <button class="back-btn" id="widget-modal-done-btn">Done</button>
+        <button type="button" class="back-btn" id="widget-modal-done-btn">Done</button>
       </div>
     </div>
   </div>
@@ -525,30 +513,29 @@
     <strong>vritinmum</strong> &bull; Portable HTML5 Educational Games &amp; AI Portal &bull; Compatible with GitHub Pages
   </footer>
 
-  <!-- External App Scripts inside "edu Games" folder -->
-  <script src="edu Games/molecule-forge.js"></script>
-  <script src="edu Games/circuit-crafter.js"></script>
-  <script src="edu Games/dna-sequencer.js"></script>
-  <script src="edu Games/graph-lab.js"></script>
-  <script src="edu Games/puter-ai-tutor.js"></script>
-  <script src="edu Games/pwr_simulator.js"></script>
-  <script src="edu Games/fluid_physics_lab.js"></script>
-  <script src="edu Games/oscillator_lab.js"></script>
-  <script src="edu Games/temperature_lab.js"></script>
-  <script src="edu Games/cloth_physics_lab.js"></script>
-  <script src="edu Games/silicon_foundry.js"></script>
-  <script src="edu Games/astro_petrology_lab.js"></script>
-  <script src="edu Games/stock_market_lab.js"></script>
-  <script src="edu Games/ore_refinery_lab.js"></script>
-  <script src="edu Games/mechanics_physics_lab.js"></script>
-  <script src="edu Games/radar_radio_sim.js"></script>
-  <script src="edu Games/prism-path.js"></script>
-  <script src="edu Games/welding_lab.js"></script>
-  <script src="edu Games/asteroid_impact_simulator.js"></script>
-  <script src="edu Games/chess-strategy-lab.js"></script>
-  <script src="edu Games/widgets.js"></script>
-  <!-- Centralized Theme, Liquid Glass UI & Shared CDN Loader -->
-  <script src="edu Games/portal-theme.js"></script>
+  <!-- External App Scripts inside "edu-games" folder -->
+  <script src="edu-games/molecule-forge.js"></script>
+  <script src="edu-games/circuit-crafter.js"></script>
+  <script src="edu-games/dna-sequencer.js"></script>
+  <script src="edu-games/graph-lab.js"></script>
+  <script src="edu-games/puter-ai-tutor.js"></script>
+  <script src="edu-games/pwr_simulator.js"></script>
+  <script src="edu-games/fluid_physics_lab.js"></script>
+  <script src="edu-games/oscillator_lab.js"></script>
+  <script src="edu-games/temperature_lab.js"></script>
+  <script src="edu-games/cloth_physics_lab.js"></script>
+  <script src="edu-games/silicon_foundry.js"></script>
+  <script src="edu-games/astro_petrology_lab.js"></script>
+  <script src="edu-games/stock_market_lab.js"></script>
+  <script src="edu-games/ore_refinery_lab.js"></script>
+  <script src="edu-games/mechanics_physics_lab.js"></script>
+  <script src="edu-games/radar_radio_sim.js"></script>
+  <script src="edu-games/prism-path.js"></script>
+  <script src="edu-games/welding_lab.js"></script>
+  <script src="edu-games/asteroid_impact_simulator.js"></script>
+  <script src="edu-games/chess-strategy-lab.js"></script>
+  <script src="edu-games/widgets.js"></script>
+  <script src="edu-games/portal-theme.js"></script>
   <script>
     (function () {
       const BASE_GAMES = [
@@ -562,22 +549,10 @@
           glow: 'rgba(56, 189, 248, 0.35)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/molecule-forge.js',
+          scriptPath: 'edu-games/molecule-forge.js',
+          globalObj: 'MoleculeForge',
           desc: 'Drag atoms onto each other to form chemical bonds, apply Heat, Arc Spark, and Pressure tools directly onto clusters, unlock elements with RP, and search a 1,500-molecule historical index.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <defs>
-              <radialGradient id="mfO" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0284c7"/></radialGradient>
-              <radialGradient id="mfH1" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#fca5a5"/><stop offset="100%" stop-color="#dc2626"/></radialGradient>
-              <radialGradient id="mfH2" cx="35%" cy="35%" r="65%"><stop offset="0%" stop-color="#86efac"/><stop offset="100%" stop-color="#16a34a"/></radialGradient>
-            </defs>
-            <circle cx="66" cy="52" r="36" stroke="#38bdf8" stroke-opacity="0.2" stroke-width="1.5" stroke-dasharray="4 4"/>
-            <line x1="66" y1="26" x2="40" y2="72" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
-            <line x1="66" y1="26" x2="92" y2="72" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
-            <line x1="40" y1="72" x2="92" y2="72" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="3 3"/>
-            <circle cx="66" cy="26" r="14" fill="url(#mfO)" stroke="#bae6fd" stroke-width="1.5"/>
-            <circle cx="40" cy="72" r="12" fill="url(#mfH1)" stroke="#fecaca" stroke-width="1.5"/>
-            <circle cx="92" cy="72" r="12" fill="url(#mfH2)" stroke="#bbf7d0" stroke-width="1.5"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><circle cx="66" cy="52" r="36" stroke="#38bdf8" stroke-opacity="0.2" stroke-width="1.5" stroke-dasharray="4 4"/><line x1="66" y1="26" x2="40" y2="72" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/><line x1="66" y1="26" x2="92" y2="72" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/><circle cx="66" cy="26" r="14" fill="#0284c7"/><circle cx="40" cy="72" r="12" fill="#dc2626"/><circle cx="92" cy="72" r="12" fill="#16a34a"/></svg>`
         },
         {
           id: 'circuit-crafter',
@@ -589,16 +564,10 @@
           glow: 'rgba(34, 197, 94, 0.35)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/circuit-crafter.js',
+          scriptPath: 'edu-games/circuit-crafter.js',
+          globalObj: 'CircuitCrafter',
           desc: 'Build closed-loop DC circuits with animated electrons, Ohm’s Law resistance, live multimeter probes, buzzers, LEDs, and AND/OR/NOT logic gates.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <rect x="22" y="24" width="88" height="56" rx="10" stroke="#1e293b" stroke-width="2" fill="rgba(15,23,42,0.5)"/>
-            <path d="M22 52H40L47 35L56 69L65 35L74 69L81 52H110" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="22" cy="52" r="5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
-            <circle cx="110" cy="52" r="5" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
-            <circle cx="65" cy="35" r="3" fill="#fde047"/>
-            <circle cx="56" cy="69" r="3" fill="#fde047"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><rect x="22" y="24" width="88" height="56" rx="10" stroke="#1e293b" stroke-width="2" fill="rgba(15,23,42,0.5)"/><path d="M22 52H40L47 35L56 69L65 35L74 69L81 52H110" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
         },
         {
           id: 'dna-sequencer',
@@ -610,17 +579,10 @@
           glow: 'rgba(192, 132, 252, 0.35)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/dna-sequencer.js',
+          scriptPath: 'edu-games/dna-sequencer.js',
+          globalObj: 'DNASequencer',
           desc: 'Type complementary A, T, C, and G bases on your keyboard, trigger real point mutations, and enter or browse DNA sequences for 1,000 real-world biological traits.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <line x1="46" y1="24" x2="86" y2="24" stroke="#4ade80" stroke-width="3.5" stroke-linecap="round"/>
-            <line x1="54" y1="38" x2="78" y2="38" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
-            <line x1="56" y1="52" x2="76" y2="52" stroke="#fbbf24" stroke-width="3.5" stroke-linecap="round"/>
-            <line x1="54" y1="66" x2="78" y2="66" stroke="#f87171" stroke-width="3.5" stroke-linecap="round"/>
-            <line x1="46" y1="80" x2="86" y2="80" stroke="#4ade80" stroke-width="3.5" stroke-linecap="round"/>
-            <path d="M40 16C68 34 68 70 40 88" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
-            <path d="M92 16C64 34 64 70 92 88" stroke="#c084fc" stroke-width="4.5" stroke-linecap="round"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><path d="M40 16C68 34 68 70 40 88" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/><path d="M92 16C64 34 64 70 92 88" stroke="#c084fc" stroke-width="4.5" stroke-linecap="round"/></svg>`
         },
         {
           id: 'pwr-simulator',
@@ -632,17 +594,10 @@
           glow: 'rgba(14, 165, 233, 0.38)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/pwr_simulator.js',
+          scriptPath: 'edu-games/pwr_simulator.js',
+          globalObj: 'PWRSimulator',
           desc: 'Operate a 4-Loop Pressurized Water Reactor with 6-group point kinetics, control rod banks, soluble Boron-10, Xenon-135 transients, pressurizer control, and interactive P&ID inspection.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <circle cx="66" cy="52" r="14" fill="rgba(56,189,248,0.22)"/>
-            <circle cx="66" cy="52" r="8" fill="#38bdf8" stroke="#e0f2fe" stroke-width="1.5"/>
-            <ellipse cx="66" cy="52" rx="42" ry="15" stroke="#0ea5e9" stroke-width="2.5"/>
-            <ellipse cx="66" cy="52" rx="42" ry="15" transform="rotate(60 66 52)" stroke="#38bdf8" stroke-width="2.5"/>
-            <ellipse cx="66" cy="52" rx="42" ry="15" transform="rotate(120 66 52)" stroke="#818cf8" stroke-width="2.5"/>
-            <circle cx="105" cy="52" r="3.5" fill="#fde047"/>
-            <circle cx="46" cy="20" r="3.5" fill="#34d399"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><circle cx="66" cy="52" r="8" fill="#38bdf8"/><ellipse cx="66" cy="52" rx="42" ry="15" stroke="#0ea5e9" stroke-width="2.5"/><ellipse cx="66" cy="52" rx="42" ry="15" transform="rotate(60 66 52)" stroke="#38bdf8" stroke-width="2.5"/></svg>`
         },
         {
           id: 'fluid-physics-lab',
@@ -654,16 +609,10 @@
           glow: 'rgba(20, 184, 166, 0.35)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/fluid_physics_lab.js',
+          scriptPath: 'edu-games/fluid_physics_lab.js',
+          globalObj: 'FluidPhysicsLab',
           desc: 'Build custom pipes, pumps, valves, heaters, and chillers, and spawn Water, Light Oil, Mercury, Coolant, and Pressurized Gas with live buoyancy stratification and phase transitions.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <path d="M36 22V70C36 80 45 85 66 85C87 85 96 80 96 70V22" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
-            <path d="M40 66H92V70C92 77 83 81 66 81C49 81 40 77 40 70V66Z" fill="#94a3b8"/>
-            <rect x="40" y="50" width="52" height="16" fill="#0ea5e9"/>
-            <rect x="40" y="37" width="52" height="13" fill="#f59e0b"/>
-            <circle cx="54" cy="58" r="2.5" fill="#bae6fd"/>
-            <circle cx="76" cy="44" r="2" fill="#fef3c7"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><rect x="40" y="50" width="52" height="16" fill="#0ea5e9"/><rect x="40" y="37" width="52" height="13" fill="#f59e0b"/></svg>`
         },
         {
           id: 'oscillator-lab',
@@ -675,14 +624,10 @@
           glow: 'rgba(167, 139, 250, 0.35)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/oscillator_lab.js',
+          scriptPath: 'edu-games/oscillator_lab.js',
+          globalObj: 'OscillatorLab',
           desc: 'Simulate driven & damped mass-spring oscillators, pendulums, coupled normal-mode beats, and RLC waveform circuits with a live oscilloscope and phase-space plot.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <line x1="18" y1="52" x2="114" y2="52" stroke="#334155" stroke-width="1.5" stroke-dasharray="3 3"/>
-            <path d="M18 52 Q 34 14, 50 52 T 82 52 T 114 52" stroke="#a78bfa" stroke-width="4" fill="none" stroke-linecap="round"/>
-            <path d="M18 52 Q 34 82, 50 52 T 82 52 T 114 52" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2" fill="none"/>
-            <circle cx="82" cy="52" r="6" fill="#38bdf8" stroke="#f8fafc" stroke-width="2"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><path d="M18 52 Q 34 14, 50 52 T 82 52 T 114 52" stroke="#a78bfa" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`
         },
         {
           id: 'temperature-lab',
@@ -694,16 +639,10 @@
           glow: 'rgba(249, 115, 22, 0.38)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/temperature_lab.js',
+          scriptPath: 'edu-games/temperature_lab.js',
+          globalObj: 'TemperatureLab',
           desc: 'Heat and cool substances across solid, liquid, and gas phase plateaus, test 1D Fourier thermal conduction, compress an ideal gas piston, and run calorimetry mixtures.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <rect x="57" y="16" width="18" height="54" rx="9" fill="#0f172a" stroke="#fb923c" stroke-width="3"/>
-            <circle cx="66" cy="74" r="14" fill="#ea580c" stroke="#fed7aa" stroke-width="2"/>
-            <rect x="62" y="34" width="8" height="36" rx="4" fill="#f97316"/>
-            <line x1="82" y1="28" x2="92" y2="28" stroke="#f87171" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="82" y1="42" x2="90" y2="42" stroke="#fbbf24" stroke-width="2.5" stroke-linecap="round"/>
-            <line x1="82" y1="56" x2="92" y2="56" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><circle cx="66" cy="74" r="14" fill="#ea580c"/><rect x="62" y="34" width="8" height="36" rx="4" fill="#f97316"/></svg>`
         },
         {
           id: 'cloth-physics-lab',
@@ -715,15 +654,10 @@
           glow: 'rgba(251, 113, 133, 0.38)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/cloth_physics_lab.js',
+          scriptPath: 'edu-games/cloth_physics_lab.js',
+          globalObj: 'ClothPhysicsLab',
           desc: 'Drag, stretch, slice, soak, and ignite a real-time Verlet cloth mesh with wind tunnel forces, tensile tearing thresholds, and spreading thermal combustion.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <path d="M32 22 Q66 36 100 22 L95 76 Q66 62 37 76 Z" fill="rgba(244,63,94,0.22)" stroke="#fb7185" stroke-width="3"/>
-            <path d="M48 26 L45 72 M66 29 L66 69 M84 26 L87 72" stroke="#fda4af" stroke-opacity="0.45" stroke-width="1.5"/>
-            <path d="M35 48 Q66 56 97 48" stroke="#fda4af" stroke-opacity="0.45" stroke-width="1.5"/>
-            <circle cx="32" cy="22" r="4.5" fill="#fbbf24"/>
-            <circle cx="100" cy="22" r="4.5" fill="#fbbf24"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><path d="M32 22 Q66 36 100 22 L95 76 Q66 62 37 76 Z" fill="rgba(244,63,94,0.22)" stroke="#fb7185" stroke-width="3"/></svg>`
         },
         {
           id: 'silicon-foundry',
@@ -735,18 +669,10 @@
           glow: 'rgba(251, 191, 36, 0.35)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/silicon_foundry.js',
+          scriptPath: 'edu-games/silicon_foundry.js',
+          globalObj: 'SiliconFoundry',
           desc: 'Shape metal heatspreaders and substrates, place silicon dies, attach gold pins to CPUs, RAM, SSDs, and GPUs, tune electrical stats, and save your custom hardware designs.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <rect x="40" y="26" width="52" height="52" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="3"/>
-            <rect x="52" y="38" width="28" height="28" rx="4" fill="#0284c7" stroke="#7dd3fc" stroke-width="1.5"/>
-            <line x1="50" y1="17" x2="50" y2="26" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
-            <line x1="66" y1="17" x2="66" y2="26" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
-            <line x1="82" y1="17" x2="82" y2="26" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
-            <line x1="50" y1="78" x2="50" y2="87" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
-            <line x1="66" y1="78" x2="66" y2="87" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
-            <line x1="82" y1="78" x2="82" y2="87" stroke="#fbbf24" stroke-width="3" stroke-linecap="round"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><rect x="40" y="26" width="52" height="52" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="3"/></svg>`
         },
         {
           id: 'astro-petrology-lab',
@@ -758,15 +684,10 @@
           glow: 'rgba(45, 212, 191, 0.35)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/astro_petrology_lab.js',
+          scriptPath: 'edu-games/astro_petrology_lab.js',
+          globalObj: 'AstroPetrologyLab',
           desc: 'Experiment on meteorites, Martian basalts, lunar rocks, and cometary cores with HCl acid tests, UV fluorescence, Gauss magnets, diamond saws, and LIBS laser spectroscopy.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <polygon points="66,20 96,34 102,66 78,84 42,80 28,50 44,28" fill="#1e293b" stroke="#2dd4bf" stroke-width="3"/>
-            <circle cx="56" cy="50" r="7" fill="#a3e635"/>
-            <circle cx="77" cy="62" r="5" fill="#38bdf8"/>
-            <circle cx="64" cy="36" r="3.5" fill="#c084fc"/>
-            <line x1="106" y1="16" x2="72" y2="44" stroke="#fb7185" stroke-width="3" stroke-linecap="round"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><polygon points="66,20 96,34 102,66 78,84 42,80 28,50 44,28" fill="#1e293b" stroke="#2dd4bf" stroke-width="3"/></svg>`
         },
         {
           id: 'stock-market-lab',
@@ -778,16 +699,10 @@
           glow: 'rgba(16, 185, 129, 0.35)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/stock_market_lab.js',
+          scriptPath: 'edu-games/stock_market_lab.js',
+          globalObj: 'StockMarketLab',
           desc: 'Analyze live candlestick & line charts with SMA/RSI indicators, test how economic news moves prices, paper-trade a $10,000 portfolio, and complete interactive investing lessons.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <line x1="22" y1="82" x2="110" y2="82" stroke="#475569" stroke-width="2"/>
-            <rect x="34" y="50" width="9" height="18" rx="1.5" fill="#ef4444"/>
-            <rect x="52" y="42" width="9" height="22" rx="1.5" fill="#22c55e"/>
-            <rect x="70" y="34" width="9" height="20" rx="1.5" fill="#22c55e"/>
-            <rect x="88" y="22" width="9" height="24" rx="1.5" fill="#38bdf8"/>
-            <polyline points="26,68 48,54 66,58 84,36 104,24" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><polyline points="26,68 48,54 66,58 84,36 104,24" fill="none" stroke="#fde047" stroke-width="3" stroke-linecap="round"/></svg>`
         },
         {
           id: 'ore-refinery-lab',
@@ -799,15 +714,10 @@
           glow: 'rgba(245, 158, 11, 0.36)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/ore_refinery_lab.js',
+          scriptPath: 'edu-games/ore_refinery_lab.js',
+          globalObj: 'OreRefineryLab',
           desc: 'Blast & mine raw ores, run 28 real chemical & smelting processes with balanced compound formulas, forge alloys, and explore a searchable 1,000-metal compendium.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <polygon points="34,78 52,36 80,32 98,78" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/>
-            <circle cx="60" cy="56" r="7" fill="#38bdf8"/>
-            <circle cx="77" cy="64" r="6" fill="#f97316"/>
-            <path d="M24 26 L48 48" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
-            <path d="M40 24 L52 36" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><polygon points="34,78 52,36 80,32 98,78" fill="#1e293b" stroke="#f59e0b" stroke-width="3"/></svg>`
         },
         {
           id: 'graph-lab',
@@ -819,15 +729,10 @@
           glow: 'rgba(96, 165, 250, 0.35)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/graph-lab.js',
+          scriptPath: 'edu-games/graph-lab.js',
+          globalObj: 'GraphLab',
           desc: 'Desmos-style interactive graphing & scientific calculator supporting multi-function plotting, animated sliders, derivatives, integrals, polar/parametric curves, inequalities, and statistics.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <line x1="20" y1="52" x2="112" y2="52" stroke="#475569" stroke-width="2"/>
-            <line x1="66" y1="16" x2="66" y2="88" stroke="#475569" stroke-width="2"/>
-            <path d="M22 72 Q 44 16, 66 52 T 110 30" stroke="#38bdf8" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-            <line x1="34" y1="74" x2="98" y2="26" stroke="#f472b6" stroke-width="2" stroke-dasharray="4 3"/>
-            <circle cx="66" cy="52" r="5" fill="#fbbf24" stroke="#0f172a" stroke-width="1.5"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><path d="M22 72 Q 44 16, 66 52 T 110 30" stroke="#38bdf8" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>`
         },
         {
           id: 'puter-ai-tutor',
@@ -839,16 +744,10 @@
           glow: 'rgba(129, 140, 248, 0.38)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/puter-ai-tutor.js',
+          scriptPath: 'edu-games/puter-ai-tutor.js',
+          globalObj: 'PuterAITutor',
           desc: 'AI study companion powered by Puter.js with dedicated Math Mode, Reading Mode, and All-Rounder mode, plus a live model selector across GPT, Claude, Gemini, DeepSeek, and more.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <rect x="30" y="24" width="72" height="54" rx="14" fill="#1e293b" stroke="#818cf8" stroke-width="3"/>
-            <line x1="66" y1="14" x2="66" y2="24" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="66" cy="12" r="4" fill="#38bdf8"/>
-            <circle cx="52" cy="48" r="6" fill="#38bdf8"/>
-            <circle cx="80" cy="48" r="6" fill="#c084fc"/>
-            <path d="M51 64 Q66 72 81 64" stroke="#4ade80" stroke-width="3.5" stroke-linecap="round" fill="none"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><rect x="30" y="24" width="72" height="54" rx="14" fill="#1e293b" stroke="#818cf8" stroke-width="3"/></svg>`
         },
         {
           id: 'mechanics-physics-lab',
@@ -860,14 +759,10 @@
           glow: 'rgba(59, 130, 246, 0.36)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/mechanics_physics_lab.js',
+          scriptPath: 'edu-games/mechanics_physics_lab.js',
+          globalObj: 'MechanicsPhysicsLab',
           desc: 'Build and stress-test 120+ machines, bridges, rovers, and orbital slingshots across Earth, Moon, Mars, Jupiter, and N-body gravity wells with live MPa fracture physics.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <circle cx="66" cy="50" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
-            <ellipse cx="66" cy="50" rx="44" ry="14" transform="rotate(-22 66 50)" stroke="#f59e0b" stroke-width="2.5"/>
-            <circle cx="101" cy="36" r="6" fill="#fb7185" stroke="#ffe4e6" stroke-width="1.5"/>
-            <line x1="26" y1="80" x2="106" y2="80" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><circle cx="66" cy="50" r="18" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/></svg>`
         },
         {
           id: 'radar-radio-lab',
@@ -879,16 +774,10 @@
           glow: 'rgba(52, 211, 153, 0.36)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/radar_radio_sim.js',
+          scriptPath: 'edu-games/radar_radio_sim.js',
+          globalObj: 'RadarRadioLab',
           desc: 'Wire 14 RF modules, transmit 2-way packets with Ground Control AI replies, inspect IQ constellations and FFT spectrums, and track stealth jets on a live PPI radar.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <circle cx="50" cy="52" r="28" fill="#061412" stroke="#10b981" stroke-width="2.5"/>
-            <circle cx="50" cy="52" r="16" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.5"/>
-            <line x1="50" y1="52" x2="70" y2="33" stroke="#34d399" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="64" cy="39" r="4" fill="#34d399"/>
-            <path d="M88 32 Q102 52 88 72" stroke="#38bdf8" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-            <path d="M97 24 Q115 52 97 80" stroke="#38bdf8" stroke-opacity="0.6" stroke-width="2.8" fill="none" stroke-linecap="round"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><circle cx="50" cy="52" r="28" fill="#061412" stroke="#10b981" stroke-width="2.5"/></svg>`
         },
         {
           id: 'welding-lab',
@@ -900,17 +789,10 @@
           glow: 'rgba(249, 115, 22, 0.4)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/welding_lab.js',
+          scriptPath: 'edu-games/welding_lab.js',
+          globalObj: 'WeldingLab',
           desc: 'Strike MIG, TIG, Stick, and Laser arcs on Mild Steel, Stainless, Aluminum, and Titanium, chip slag, run Ultrasonic NDT flaw scans, and test MPa tensile yield strength.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <rect x="24" y="60" width="84" height="18" rx="4" fill="#334155" stroke="#64748b" stroke-width="2"/>
-            <path d="M34 60 Q42 54 50 60 Q58 54 66 60" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" fill="none"/>
-            <line x1="84" y1="22" x2="66" y2="58" stroke="#f97316" stroke-width="6" stroke-linecap="round"/>
-            <circle cx="66" cy="58" r="11" fill="rgba(56,189,248,0.35)"/>
-            <circle cx="66" cy="58" r="6" fill="#fef08a"/>
-            <circle cx="52" cy="42" r="2.5" fill="#fde047"/>
-            <circle cx="80" cy="44" r="2.5" fill="#fb923c"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><rect x="24" y="60" width="84" height="18" rx="4" fill="#334155"/></svg>`
         },
         {
           id: 'asteroid-impact-simulator',
@@ -922,15 +804,10 @@
           glow: 'rgba(239, 68, 68, 0.38)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/asteroid_impact_simulator.js',
+          scriptPath: 'edu-games/asteroid_impact_simulator.js',
+          globalObj: 'AsteroidImpactSimulator',
           desc: 'Drop custom iron, stone, comet, or gold asteroids anywhere on a live Earth map to simulate airbursts, craters, thermal fireballs, shockwaves, and Richter seismic impacts.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <circle cx="66" cy="56" r="28" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
-            <path d="M46 46 Q58 40 68 48 T86 44" stroke="#22c55e" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <path d="M44 64 Q60 72 82 60" stroke="#22c55e" stroke-width="3" fill="none" stroke-linecap="round"/>
-            <line x1="104" y1="18" x2="76" y2="44" stroke="#f97316" stroke-width="6" stroke-linecap="round"/>
-            <circle cx="76" cy="44" r="7" fill="#fef08a" stroke="#ef4444" stroke-width="2"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><circle cx="66" cy="56" r="28" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/></svg>`
         },
         {
           id: 'prism-path',
@@ -942,15 +819,10 @@
           glow: 'rgba(236, 72, 153, 0.36)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/prism-path.js',
+          scriptPath: 'edu-games/prism-path.js',
+          globalObj: 'PrismPath',
           desc: 'Bend, reflect, and split white light beams through refractive prisms, mirrors, and RGB color filters using Snell’s Law.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <line x1="16" y1="58" x2="50" y2="50" stroke="#f8fafc" stroke-width="3.5" stroke-linecap="round"/>
-            <polygon points="66,22 96,76 36,76" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="3" stroke-linejoin="round"/>
-            <line x1="81" y1="50" x2="114" y2="40" stroke="#f87171" stroke-width="3" stroke-linecap="round"/>
-            <line x1="83" y1="54" x2="114" y2="54" stroke="#4ade80" stroke-width="3" stroke-linecap="round"/>
-            <line x1="85" y1="58" x2="114" y2="68" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><polygon points="66,22 96,76 36,76" fill="rgba(56,189,248,0.22)" stroke="#38bdf8" stroke-width="3"/></svg>`
         },
         {
           id: 'chess-strategy-lab',
@@ -962,21 +834,10 @@
           glow: 'rgba(52, 211, 153, 0.38)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/chess-strategy-lab.js',
+          scriptPath: 'edu-games/chess-strategy-lab.js',
+          globalObj: 'ChessStrategyLab',
           desc: 'Play full-rule chess powered by chess.js 0.10.3 against a multi-depth Minimax AI or local opponent, with live legal move indicators, best-move hints, PGN history, and FEN position loading.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <rect x="34" y="20" width="64" height="64" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="2.5"/>
-            <rect x="42" y="28" width="12" height="12" fill="#cbd5e1"/>
-            <rect x="66" y="28" width="12" height="12" fill="#cbd5e1"/>
-            <rect x="54" y="40" width="12" height="12" fill="#cbd5e1"/>
-            <rect x="78" y="40" width="12" height="12" fill="#cbd5e1"/>
-            <rect x="42" y="52" width="12" height="12" fill="#cbd5e1"/>
-            <rect x="66" y="52" width="12" height="12" fill="#cbd5e1"/>
-            <rect x="54" y="64" width="12" height="12" fill="#cbd5e1"/>
-            <rect x="78" y="64" width="12" height="12" fill="#cbd5e1"/>
-            <circle cx="66" cy="52" r="15" fill="rgba(15,23,42,0.82)" stroke="#38bdf8" stroke-width="2"/>
-            <text x="66" y="59" text-anchor="middle" fill="#f8fafc" font-size="20" font-family="serif">♞</text>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><rect x="34" y="20" width="64" height="64" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="2.5"/></svg>`
         },
         {
           id: 'liquid-glass-widgets',
@@ -988,107 +849,45 @@
           glow: 'rgba(56, 189, 248, 0.38)',
           status: 'PLAYABLE',
           progress: 100,
-          scriptPath: 'edu Games/widgets.js',
+          scriptPath: 'edu-games/widgets.js',
+          globalObj: 'LiquidGlassWidgets',
           desc: 'Complete Liquid Glass OS widget hub featuring live Open-Meteo weather forecasts, world clock, battery & hardware telemetry, focus timer, notes, and mini-games.',
-          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none">
-            <rect x="24" y="20" width="40" height="30" rx="9" fill="rgba(56,189,248,0.2)" stroke="#7dd3fc" stroke-width="2"/>
-            <rect x="68" y="20" width="40" height="30" rx="9" fill="rgba(129,140,248,0.2)" stroke="#a5b4fc" stroke-width="2"/>
-            <rect x="24" y="54" width="84" height="30" rx="9" fill="rgba(255,255,255,0.12)" stroke="#bae6fd" stroke-width="2"/>
-            <circle cx="44" cy="35" r="6" fill="#fde047"/>
-            <line x1="78" y1="35" x2="98" y2="35" stroke="#e0f2fe" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="42" cy="69" r="5" fill="#4ade80"/>
-            <line x1="56" y1="69" x2="96" y2="69" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
-          </svg>`
+          svg: `<svg width="132" height="104" viewBox="0 0 132 104" fill="none"><rect x="24" y="20" width="40" height="30" rx="9" fill="rgba(56,189,248,0.2)" stroke="#7dd3fc" stroke-width="2"/></svg>`
         }
       ];
 
-      // Individual live widgets from edu Games/widgets.js that run directly in the home grid
       const AVAILABLE_WIDGET_APPS = [
-        {
-          id: 'widget-weather',
-          widgetKey: 'weather',
-          title: 'Weather & Forecast',
-          subject: 'Widgets',
-          tag: 'Live Open-Meteo',
-          accent: '#38bdf8',
-          accent2: '#0284c7',
-          glow: 'rgba(56, 189, 248, 0.38)',
-          status: 'PLAYABLE',
-          isPlacedWidget: true,
-          scriptPath: 'edu Games/widgets.js',
-          desc: 'Live temperature, condition icon, 4-day forecast, and instant city search powered by Open-Meteo.'
-        },
-        {
-          id: 'widget-clock',
-          widgetKey: 'clock',
-          title: 'World Clock & Calendar',
-          subject: 'Widgets',
-          tag: 'Live Digital Time',
-          accent: '#818cf8',
-          accent2: '#4f46e5',
-          glow: 'rgba(129, 140, 248, 0.38)',
-          status: 'PLAYABLE',
-          isPlacedWidget: true,
-          scriptPath: 'edu Games/widgets.js',
-          desc: 'Real-time precision digital clock with live seconds, full date readout, and world timezones.'
-        },
-        {
-          id: 'widget-battery',
-          widgetKey: 'battery',
-          title: 'Battery & System Stats',
-          subject: 'Widgets',
-          tag: 'Device Telemetry',
-          accent: '#4ade80',
-          accent2: '#16a34a',
-          glow: 'rgba(74, 222, 128, 0.36)',
-          status: 'PLAYABLE',
-          isPlacedWidget: true,
-          scriptPath: 'edu Games/widgets.js',
-          desc: 'Live battery charge meter, charging state, CPU thread count, device memory, and network status.'
-        },
-        {
-          id: 'widget-focus',
-          widgetKey: 'focus',
-          title: 'Pomodoro Focus Timer',
-          subject: 'Widgets',
-          tag: '25-Min Study Ring',
-          accent: '#f472b6',
-          accent2: '#db2777',
-          glow: 'rgba(244, 114, 182, 0.36)',
-          status: 'PLAYABLE',
-          isPlacedWidget: true,
-          scriptPath: 'edu Games/widgets.js',
-          desc: '25-minute countdown timer with Start/Pause/Reset controls and Web Audio completion chime.'
-        },
-        {
-          id: 'widget-notes',
-          widgetKey: 'notes',
-          title: 'Quick Scratchpad Notes',
-          subject: 'Widgets',
-          tag: 'Auto-Saving Notepad',
-          accent: '#fbbf24',
-          accent2: '#d97706',
-          glow: 'rgba(251, 191, 36, 0.36)',
-          status: 'PLAYABLE',
-          isPlacedWidget: true,
-          scriptPath: 'edu Games/widgets.js',
-          desc: 'Instant persistent scratchpad saved automatically to localStorage.'
-        },
-        {
-          id: 'widget-games',
-          widgetKey: 'games',
-          title: 'Mini-Games Arcade',
-          subject: 'Widgets',
-          tag: 'Reflex + Tic-Tac-Toe',
-          accent: '#c084fc',
-          accent2: '#7e22ce',
-          glow: 'rgba(192, 132, 252, 0.36)',
-          status: 'PLAYABLE',
-          isPlacedWidget: true,
-          scriptPath: 'edu Games/widgets.js',
-          desc: 'Play Reflex Reaction Speed, Tic-Tac-Toe, and Orb Pop directly inside a glass card.'
-        }
+        { id: 'widget-weather', widgetKey: 'weather', title: 'Weather & Forecast', subject: 'Widgets', tag: 'Live Open-Meteo', accent: '#38bdf8', accent2: '#0284c7', glow: 'rgba(56, 189, 248, 0.38)', status: 'PLAYABLE', isPlacedWidget: true, scriptPath: 'edu-games/widgets.js', desc: 'Live temperature, condition icon, 4-day forecast, and instant city search powered by Open-Meteo.' },
+        { id: 'widget-clock', widgetKey: 'clock', title: 'World Clock & Calendar', subject: 'Widgets', tag: 'Live Digital Time', accent: '#818cf8', accent2: '#4f46e5', glow: 'rgba(129, 140, 248, 0.38)', status: 'PLAYABLE', isPlacedWidget: true, scriptPath: 'edu-games/widgets.js', desc: 'Real-time precision digital clock with live seconds, full date readout, and world timezones.' },
+        { id: 'widget-battery', widgetKey: 'battery', title: 'Battery & System Stats', subject: 'Widgets', tag: 'Device Telemetry', accent: '#4ade80', accent2: '#16a34a', glow: 'rgba(74, 222, 128, 0.36)', status: 'PLAYABLE', isPlacedWidget: true, scriptPath: 'edu-games/widgets.js', desc: 'Live battery charge meter, charging state, CPU thread count, device memory, and network status.' },
+        { id: 'widget-focus', widgetKey: 'focus', title: 'Pomodoro Focus Timer', subject: 'Widgets', tag: '25-Min Study Ring', accent: '#f472b6', accent2: '#db2777', glow: 'rgba(244, 114, 182, 0.36)', status: 'PLAYABLE', isPlacedWidget: true, scriptPath: 'edu-games/widgets.js', desc: '25-minute countdown timer with Start/Pause/Reset controls and Web Audio completion chime.' },
+        { id: 'widget-notes', widgetKey: 'notes', title: 'Quick Scratchpad Notes', subject: 'Widgets', tag: 'Auto-Saving Notepad', accent: '#fbbf24', accent2: '#d97706', glow: 'rgba(251, 191, 36, 0.36)', status: 'PLAYABLE', isPlacedWidget: true, scriptPath: 'edu-games/widgets.js', desc: 'Instant persistent scratchpad saved automatically to localStorage.' },
+        { id: 'widget-games', widgetKey: 'games', title: 'Mini-Games Arcade', subject: 'Widgets', tag: 'Reflex + Tic-Tac-Toe', accent: '#c084fc', accent2: '#7e22ce', glow: 'rgba(192, 132, 252, 0.36)', status: 'PLAYABLE', isPlacedWidget: true, scriptPath: 'edu-games/widgets.js', desc: 'Play Reflex Reaction Speed, Tic-Tac-Toe, and Orb Pop directly inside a glass card.' }
       ];
+
+      const HERO_BUTTON_MAP = {
+        'launch-mf-btn': 'molecule-forge',
+        'launch-cc-btn': 'circuit-crafter',
+        'launch-dna-btn': 'dna-sequencer',
+        'launch-gl-btn': 'graph-lab',
+        'launch-ai-btn': 'puter-ai-tutor',
+        'launch-pwr-btn': 'pwr-simulator',
+        'launch-fluid-btn': 'fluid-physics-lab',
+        'launch-osc-btn': 'oscillator-lab',
+        'launch-temp-btn': 'temperature-lab',
+        'launch-cloth-btn': 'cloth-physics-lab',
+        'launch-sf-btn': 'silicon-foundry',
+        'launch-astro-btn': 'astro-petrology-lab',
+        'launch-stock-btn': 'stock-market-lab',
+        'launch-ore-btn': 'ore-refinery-lab',
+        'launch-mech-btn': 'mechanics-physics-lab',
+        'launch-radar-btn': 'radar-radio-lab',
+        'launch-prism-btn': 'prism-path',
+        'launch-weld-btn': 'welding-lab',
+        'launch-asteroid-btn': 'asteroid-impact-simulator',
+        'launch-chess-btn': 'chess-strategy-lab',
+        'launch-widgets-btn': 'liquid-glass-widgets'
+      };
 
       const BOOKMARK_KEY = 'vritinmum_bookmarks_v1';
       const PLACED_WIDGETS_KEY = 'vritinmum_placed_widgets_v1';
@@ -1102,21 +901,6 @@
       let currentCategory = 'ALL';
       let searchQuery = '';
       let activeInlineWidgetInstances = [];
-
-      const portalView = document.getElementById('portal-view');
-      const gameView = document.getElementById('game-view');
-      const catalogControls = document.getElementById('catalog-controls');
-      const gamesGrid = document.getElementById('games-grid');
-      const activeGameMount = document.getElementById('active-game-mount');
-      const loadedScriptLabel = document.getElementById('loaded-script-label');
-
-      function saveBookmarks() {
-        try { localStorage.setItem(BOOKMARK_KEY, JSON.stringify(bookmarks)); } catch (e) {}
-      }
-
-      function savePlacedWidgets() {
-        try { localStorage.setItem(PLACED_WIDGETS_KEY, JSON.stringify(placedWidgetIds)); } catch (e) {}
-      }
 
       function getAllGames() {
         const activeWidgets = AVAILABLE_WIDGET_APPS.filter((w) => placedWidgetIds.includes(w.id));
@@ -1135,14 +919,14 @@
 
       function toggleBookmark(id) {
         bookmarks = bookmarks.includes(id) ? bookmarks.filter((b) => b !== id) : [...bookmarks, id];
-        saveBookmarks();
+        try { localStorage.setItem(BOOKMARK_KEY, JSON.stringify(bookmarks)); } catch (e) {}
         renderCards();
       }
 
       function addPlacedWidget(id) {
         if (!placedWidgetIds.includes(id)) {
           placedWidgetIds.push(id);
-          savePlacedWidgets();
+          try { localStorage.setItem(PLACED_WIDGETS_KEY, JSON.stringify(placedWidgetIds)); } catch (e) {}
         }
         renderWidgetPicker();
         renderCards();
@@ -1150,7 +934,7 @@
 
       function removePlacedWidget(id) {
         placedWidgetIds = placedWidgetIds.filter((item) => item !== id);
-        savePlacedWidgets();
+        try { localStorage.setItem(PLACED_WIDGETS_KEY, JSON.stringify(placedWidgetIds)); } catch (e) {}
         renderWidgetPicker();
         renderCards();
       }
@@ -1169,7 +953,7 @@
                 <span style="font-size:0.68rem; font-weight:700; color:#7dd3fc; background:rgba(56,189,248,0.14); padding:2px 8px; border-radius:999px;">${w.tag}</span>
               </div>
               <p style="margin:0; font-size:0.8rem; color:#94a3b8; line-height:1.4;">${w.desc}</p>
-              <button class="widget-pick-btn ${isAdded ? 'added' : ''}" data-toggle-widget="${w.id}">
+              <button type="button" class="widget-pick-btn ${isAdded ? 'added' : ''}" data-toggle-widget="${w.id}">
                 ${isAdded ? '✓ Running on Home Grid (Remove)' : '＋ Run Live on Home Grid'}
               </button>
             </div>
@@ -1179,26 +963,6 @@
         if (countStatus) {
           countStatus.textContent = `${placedWidgetIds.length} of ${AVAILABLE_WIDGET_APPS.length} live widgets pinned to home grid`;
         }
-
-        pickerGrid.querySelectorAll('[data-toggle-widget]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const wid = btn.getAttribute('data-toggle-widget');
-            if (placedWidgetIds.includes(wid)) {
-              removePlacedWidget(wid);
-            } else {
-              addPlacedWidget(wid);
-            }
-          });
-        });
-      }
-
-      function openWidgetAdderModal() {
-        renderWidgetPicker();
-        document.getElementById('widget-adder-modal').classList.add('open');
-      }
-
-      function closeWidgetAdderModal() {
-        document.getElementById('widget-adder-modal').classList.remove('open');
       }
 
       function cleanupInlineWidgets() {
@@ -1212,56 +976,32 @@
 
       function mountInlineSingleWidget(host, widgetKey) {
         if (!window.LiquidGlassWidgets || typeof window.LiquidGlassWidgets.mount !== 'function') {
-          host.innerHTML = `<div style="padding:18px; color:#fecaca; font-size:0.85rem;">Missing <code>edu Games/widgets.js</code></div>`;
+          host.innerHTML = `<div style="padding:18px; color:#fecaca; font-size:0.85rem;">Missing <code>edu-games/widgets.js</code></div>`;
           return null;
         }
-
         if (typeof window.LiquidGlassWidgets.mountSingle === 'function') {
           return window.LiquidGlassWidgets.mountSingle(host, widgetKey);
         }
-
-        // Fallback if widgets.js doesn't define mountSingle: mount and isolate the chosen card inline
         const temp = document.createElement('div');
         const inst = window.LiquidGlassWidgets.mount(temp);
-        const hub = temp.querySelector('#lgw-hub');
-        if (hub) {
-          hub.style.padding = '0';
-          hub.style.height = '100%';
-        }
         const dock = temp.querySelector('.lgw-dock');
         if (dock) dock.remove();
-
-        const grid = temp.querySelector('.lgw-grid');
         const cards = Array.from(temp.querySelectorAll('.lgw-card'));
         const indexMap = { clock: 0, weather: 1, battery: 2, focus: 3, games: 4, notes: 5 };
         const targetIdx = indexMap[widgetKey] ?? 0;
-
-        cards.forEach((card, idx) => {
-          if (idx !== targetIdx) {
-            card.remove();
-          } else {
-            card.style.minHeight = '310px';
-            card.style.height = '100%';
-            card.style.borderRadius = '16px';
-          }
-        });
-
-        if (grid) {
-          grid.style.display = 'block';
-          grid.style.height = '100%';
-        }
-
+        cards.forEach((card, idx) => { if (idx !== targetIdx) card.remove(); });
         host.innerHTML = '';
         host.appendChild(temp);
         return inst;
       }
 
       function renderCards() {
+        const gamesGrid = document.getElementById('games-grid');
+        if (!gamesGrid) return;
         cleanupInlineWidgets();
         updateFilterCounts();
         const q = searchQuery.trim().toLowerCase();
-        const allItems = getAllGames();
-        const filtered = allItems.filter((g) => {
+        const filtered = getAllGames().filter((g) => {
           const catOk = currentCategory === 'ALL' || g.subject === currentCategory;
           if (!catOk) return false;
           if (!q) return true;
@@ -1279,11 +1019,10 @@
           const isSaved = bookmarks.includes(g.id);
           const cardStyle = `--card-accent:${g.accent || '#38bdf8'}; --card-accent-2:${g.accent2 || '#2563eb'}; --card-glow:${g.glow || 'rgba(56,189,248,0.35)'};`;
 
-          // Render placed widgets directly as live, interactive widget cards right in the grid
           if (isPlaced) {
             return `
               <article class="inline-widget-card" style="${cardStyle}">
-                <button class="remove-inline-widget" data-remove-widget="${g.id}" title="Remove Widget from Grid">✕</button>
+                <button type="button" class="remove-inline-widget" data-remove-widget="${g.id}" title="Remove Widget from Grid">✕</button>
                 <div class="inline-widget-mount" data-live-widget-key="${g.widgetKey}"></div>
               </article>
             `;
@@ -1293,7 +1032,7 @@
             <article class="game-card ${isLive ? 'playable' : ''}" style="${cardStyle}">
               <div class="thumb-wrap">
                 <span class="badge ${isLive ? 'live' : 'wip'}">${isLive ? 'Playable' : 'WIP'}</span>
-                <button class="bm-btn ${isSaved ? 'saved' : ''}" data-bm="${g.id}" title="${isSaved ? 'Remove Bookmark' : 'Bookmark App'}">${isSaved ? '★' : '☆'}</button>
+                <button type="button" class="bm-btn ${isSaved ? 'saved' : ''}" data-bm="${g.id}" title="${isSaved ? 'Remove Bookmark' : 'Bookmark App'}">${isSaved ? '★' : '☆'}</button>
                 ${g.svg}
               </div>
               <div class="card-body">
@@ -1303,7 +1042,7 @@
                 </div>
                 <h2 class="card-title">${g.title}</h2>
                 <p class="card-desc">${g.desc}</p>
-                <button class="card-btn ${isLive ? 'play-live' : ''}" data-open-game="${g.id}">
+                <button type="button" class="card-btn ${isLive ? 'play-live' : ''}" data-open-game="${g.id}">
                   ${isLive ? '▶ Launch Simulation' : 'View WIP Roadmap'}
                 </button>
               </div>
@@ -1311,9 +1050,8 @@
           `;
         }).join('');
 
-        // "+" slot card at the end of the grid to pin live widgets directly onto the grid
         const plusSlotHtml = `
-          <div class="add-slot-card" id="grid-add-widget-card" role="button" tabindex="0" title="Click to pin a live Liquid Glass widget onto this grid">
+          <div class="add-slot-card" id="grid-add-widget-card" role="button" tabindex="0">
             <div class="add-slot-plus">+</div>
             <h3 style="margin:0 0 6px; font-size:1.05rem; color:#f8fafc;">Pin Live Widget</h3>
             <p style="margin:0; font-size:0.83rem; color:#94a3b8; line-height:1.45; max-width:220px;">
@@ -1324,75 +1062,21 @@
 
         gamesGrid.innerHTML = cardsHtml + plusSlotHtml;
 
-        // Mount every placed widget directly inside its grid tile so it runs live without opening a page
         gamesGrid.querySelectorAll('[data-live-widget-key]').forEach((mountEl) => {
           const key = mountEl.getAttribute('data-live-widget-key');
           const inst = mountInlineSingleWidget(mountEl, key);
           if (inst) activeInlineWidgetInstances.push(inst);
         });
-
-        gamesGrid.querySelectorAll('[data-bm]').forEach((btn) => {
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            toggleBookmark(btn.getAttribute('data-bm'));
-          });
-        });
-
-        gamesGrid.querySelectorAll('[data-remove-widget]').forEach((btn) => {
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            removePlacedWidget(btn.getAttribute('data-remove-widget'));
-          });
-        });
-
-        gamesGrid.querySelectorAll('[data-open-game]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-open-game');
-            const game = getAllGames().find((item) => item.id === id);
-            if (!game) return;
-            if (game.status === 'PLAYABLE') {
-              window.location.hash = '#/play/' + game.id;
-            } else {
-              openWipModal(game);
-            }
-          });
-        });
-
-        const gridAddCard = document.getElementById('grid-add-widget-card');
-        if (gridAddCard) {
-          gridAddCard.addEventListener('click', openWidgetAdderModal);
-          gridAddCard.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              openWidgetAdderModal();
-            }
-          });
-        }
-      }
-
-      function openWipModal(game) {
-        document.getElementById('modal-title').textContent = game.title;
-        document.getElementById('modal-desc').textContent = game.desc;
-        document.getElementById('modal-roadmap').innerHTML = (game.roadmap || []).map((item) => `<li>${item}</li>`).join('');
-        document.getElementById('wip-modal').classList.add('open');
-      }
-
-      function closeWipModal() {
-        document.getElementById('wip-modal').classList.remove('open');
-      }
-
-      function showMissingScriptNotice(path) {
-        activeGameMount.innerHTML = `
-          <div style="background:#0f172a; border:1px solid #ef4444; border-radius:14px; padding:24px; color:#fecaca;">
-            <h2 style="margin-top:0;">Could not load <code>${path}</code></h2>
-            <p>Ensure you created a folder named <strong><code>edu Games</code></strong> right next to <code>COOL_6.html</code> and placed <strong><code>${path.split('/')[1]}</code></strong> inside it.</p>
-          </div>
-        `;
       }
 
       function launchPlayableGame(gameId) {
-        const allItems = getAllGames();
-        const game = allItems.find((g) => g.id === gameId);
+        const portalView = document.getElementById('portal-view');
+        const gameView = document.getElementById('game-view');
+        const catalogControls = document.getElementById('catalog-controls');
+        const activeGameMount = document.getElementById('active-game-mount');
+        const loadedScriptLabel = document.getElementById('loaded-script-label');
+
+        const game = getAllGames().find((g) => g.id === gameId);
         if (!game || game.isPlacedWidget) {
           showPortal();
           return;
@@ -1404,208 +1088,126 @@
         loadedScriptLabel.innerHTML = `Loaded from <code>${game.scriptPath}</code>`;
         window.scrollTo({ top: 0, behavior: 'smooth' });
 
-        if (gameId === 'molecule-forge') {
-          if (window.MoleculeForge && typeof window.MoleculeForge.mount === 'function') {
-            window.MoleculeForge.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/molecule-forge.js');
-          }
-        } else if (gameId === 'circuit-crafter') {
-          if (window.CircuitCrafter && typeof window.CircuitCrafter.mount === 'function') {
-            window.CircuitCrafter.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/circuit-crafter.js');
-          }
-        } else if (gameId === 'dna-sequencer') {
-          if (window.DNASequencer && typeof window.DNASequencer.mount === 'function') {
-            window.DNASequencer.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/dna-sequencer.js');
-          }
-        } else if (gameId === 'graph-lab') {
-          if (window.GraphLab && typeof window.GraphLab.mount === 'function') {
-            window.GraphLab.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/graph-lab.js');
-          }
-        } else if (gameId === 'puter-ai-tutor') {
-          if (window.PuterAITutor && typeof window.PuterAITutor.mount === 'function') {
-            window.PuterAITutor.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/puter-ai-tutor.js');
-          }
-        } else if (gameId === 'pwr-simulator') {
-          if (window.PWRSimulator && typeof window.PWRSimulator.mount === 'function') {
-            window.PWRSimulator.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/pwr_simulator.js');
-          }
-        } else if (gameId === 'fluid-physics-lab') {
-          if (window.FluidPhysicsLab && typeof window.FluidPhysicsLab.mount === 'function') {
-            window.FluidPhysicsLab.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/fluid_physics_lab.js');
-          }
-        } else if (gameId === 'oscillator-lab') {
-          if (window.OscillatorLab && typeof window.OscillatorLab.mount === 'function') {
-            window.OscillatorLab.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/oscillator_lab.js');
-          }
-        } else if (gameId === 'temperature-lab') {
-          if (window.TemperatureLab && typeof window.TemperatureLab.mount === 'function') {
-            window.TemperatureLab.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/temperature_lab.js');
-          }
-        } else if (gameId === 'cloth-physics-lab') {
-          if (window.ClothPhysicsLab && typeof window.ClothPhysicsLab.mount === 'function') {
-            window.ClothPhysicsLab.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/cloth_physics_lab.js');
-          }
-        } else if (gameId === 'silicon-foundry') {
-          if (window.SiliconFoundry && typeof window.SiliconFoundry.mount === 'function') {
-            window.SiliconFoundry.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/silicon_foundry.js');
-          }
-        } else if (gameId === 'astro-petrology-lab') {
-          if (window.AstroPetrologyLab && typeof window.AstroPetrologyLab.mount === 'function') {
-            window.AstroPetrologyLab.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/astro_petrology_lab.js');
-          }
-        } else if (gameId === 'stock-market-lab') {
-          if (window.StockMarketLab && typeof window.StockMarketLab.mount === 'function') {
-            window.StockMarketLab.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/stock_market_lab.js');
-          }
-        } else if (gameId === 'ore-refinery-lab') {
-          if (window.OreRefineryLab && typeof window.OreRefineryLab.mount === 'function') {
-            window.OreRefineryLab.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/ore_refinery_lab.js');
-          }
-        } else if (gameId === 'mechanics-physics-lab') {
-          if (window.MechanicsPhysicsLab && typeof window.MechanicsPhysicsLab.mount === 'function') {
-            window.MechanicsPhysicsLab.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/mechanics_physics_lab.js');
-          }
-        } else if (gameId === 'radar-radio-lab') {
-          if (window.RadarRadioLab && typeof window.RadarRadioLab.mount === 'function') {
-            window.RadarRadioLab.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/radar_radio_sim.js');
-          }
-        } else if (gameId === 'prism-path') {
-          if (window.PrismPath && typeof window.PrismPath.mount === 'function') {
-            window.PrismPath.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/prism-path.js');
-          }
-        } else if (gameId === 'welding-lab') {
-          if (window.WeldingLab && typeof window.WeldingLab.mount === 'function') {
-            window.WeldingLab.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/welding_lab.js');
-          }
-        } else if (gameId === 'asteroid-impact-simulator') {
-          if (window.AsteroidImpactSimulator && typeof window.AsteroidImpactSimulator.mount === 'function') {
-            window.AsteroidImpactSimulator.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/asteroid_impact_simulator.js');
-          }
-        } else if (gameId === 'chess-strategy-lab') {
-          if (window.ChessStrategyLab && typeof window.ChessStrategyLab.mount === 'function') {
-            window.ChessStrategyLab.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/chess-strategy-lab.js');
-          }
-        } else if (gameId === 'liquid-glass-widgets') {
-          if (window.LiquidGlassWidgets && typeof window.LiquidGlassWidgets.mount === 'function') {
-            window.LiquidGlassWidgets.mount(activeGameMount);
-          } else {
-            showMissingScriptNotice('edu Games/widgets.js');
-          }
+        const mod = game.globalObj ? window[game.globalObj] : null;
+        if (mod && typeof mod.mount === 'function') {
+          mod.mount(activeGameMount);
+        } else {
+          activeGameMount.innerHTML = `
+            <div style="background:#0f172a; border:1px solid #ef4444; border-radius:14px; padding:24px; color:#fecaca;">
+              <h2 style="margin-top:0;">Could not load <code>${game.scriptPath}</code></h2>
+              <p>Ensure the folder is named <strong><code>edu-games</code></strong> (lowercase, hyphenated) and <code>.nojekyll</code> is in the repository root.</p>
+            </div>
+          `;
         }
       }
 
       function showPortal() {
-        gameView.style.display = 'none';
-        portalView.style.display = 'block';
-        catalogControls.style.display = 'flex';
+        document.getElementById('game-view').style.display = 'none';
+        document.getElementById('portal-view').style.display = 'block';
+        document.getElementById('catalog-controls').style.display = 'flex';
         renderCards();
       }
 
       function handleRoute() {
         const hash = window.location.hash || '#/';
         if (hash.startsWith('#/play/')) {
-          const gameId = hash.replace('#/play/', '').trim();
-          launchPlayableGame(gameId);
+          launchPlayableGame(hash.replace('#/play/', '').trim());
         } else {
           showPortal();
         }
       }
 
-      document.getElementById('search-input').addEventListener('input', (e) => {
-        searchQuery = e.target.value;
-        renderCards();
-      });
+      document.addEventListener('click', (e) => {
+        const target = e.target;
+        if (!(target instanceof Element)) return;
 
-      document.querySelectorAll('.pill-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
+        const heroBtn = target.closest('.hero-cta');
+        if (heroBtn && heroBtn.id && HERO_BUTTON_MAP[heroBtn.id]) {
+          window.location.hash = '#/play/' + HERO_BUTTON_MAP[heroBtn.id];
+          return;
+        }
+
+        const pillBtn = target.closest('.pill-btn');
+        if (pillBtn && pillBtn.hasAttribute('data-cat')) {
           document.querySelectorAll('.pill-btn').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          currentCategory = btn.getAttribute('data-cat');
+          pillBtn.classList.add('active');
+          currentCategory = pillBtn.getAttribute('data-cat');
           renderCards();
-        });
+          return;
+        }
+
+        const openGameBtn = target.closest('[data-open-game]');
+        if (openGameBtn) {
+          const id = openGameBtn.getAttribute('data-open-game');
+          const game = getAllGames().find((item) => item.id === id);
+          if (!game) return;
+          if (game.status === 'PLAYABLE') {
+            window.location.hash = '#/play/' + game.id;
+          } else {
+            document.getElementById('modal-title').textContent = game.title;
+            document.getElementById('modal-desc').textContent = game.desc;
+            document.getElementById('modal-roadmap').innerHTML = (game.roadmap || []).map((item) => `<li>${item}</li>`).join('');
+            document.getElementById('wip-modal').classList.add('open');
+          }
+          return;
+        }
+
+        const bmBtn = target.closest('[data-bm]');
+        if (bmBtn) {
+          e.stopPropagation();
+          toggleBookmark(bmBtn.getAttribute('data-bm'));
+          return;
+        }
+
+        const rmBtn = target.closest('[data-remove-widget]');
+        if (rmBtn) {
+          e.stopPropagation();
+          removePlacedWidget(rmBtn.getAttribute('data-remove-widget'));
+          return;
+        }
+
+        const toggleWidgetBtn = target.closest('[data-toggle-widget]');
+        if (toggleWidgetBtn) {
+          const wid = toggleWidgetBtn.getAttribute('data-toggle-widget');
+          placedWidgetIds.includes(wid) ? removePlacedWidget(wid) : addPlacedWidget(wid);
+          return;
+        }
+
+        if (target.closest('#open-widget-adder-btn, #hero-add-widget-btn, #grid-add-widget-card')) {
+          renderWidgetPicker();
+          document.getElementById('widget-adder-modal').classList.add('open');
+          return;
+        }
+
+        if (target.closest('#close-widget-modal-btn, #widget-modal-done-btn') || target.id === 'widget-adder-modal') {
+          document.getElementById('widget-adder-modal').classList.remove('open');
+          return;
+        }
+
+        if (target.closest('#close-modal-btn, #modal-done-btn') || target.id === 'wip-modal') {
+          document.getElementById('wip-modal').classList.remove('open');
+          return;
+        }
+
+        if (target.closest('#back-to-portal-btn')) {
+          window.location.hash = '#/';
+          return;
+        }
       });
 
-      document.getElementById('launch-mf-btn').addEventListener('click', () => { window.location.hash = '#/play/molecule-forge'; });
-      document.getElementById('launch-cc-btn').addEventListener('click', () => { window.location.hash = '#/play/circuit-crafter'; });
-      document.getElementById('launch-dna-btn').addEventListener('click', () => { window.location.hash = '#/play/dna-sequencer'; });
-      document.getElementById('launch-gl-btn').addEventListener('click', () => { window.location.hash = '#/play/graph-lab'; });
-      document.getElementById('launch-ai-btn').addEventListener('click', () => { window.location.hash = '#/play/puter-ai-tutor'; });
-      document.getElementById('launch-pwr-btn').addEventListener('click', () => { window.location.hash = '#/play/pwr-simulator'; });
-      document.getElementById('launch-fluid-btn').addEventListener('click', () => { window.location.hash = '#/play/fluid-physics-lab'; });
-      document.getElementById('launch-osc-btn').addEventListener('click', () => { window.location.hash = '#/play/oscillator-lab'; });
-      document.getElementById('launch-temp-btn').addEventListener('click', () => { window.location.hash = '#/play/temperature-lab'; });
-      document.getElementById('launch-cloth-btn').addEventListener('click', () => { window.location.hash = '#/play/cloth-physics-lab'; });
-      document.getElementById('launch-sf-btn').addEventListener('click', () => { window.location.hash = '#/play/silicon-foundry'; });
-      document.getElementById('launch-astro-btn').addEventListener('click', () => { window.location.hash = '#/play/astro-petrology-lab'; });
-      document.getElementById('launch-stock-btn').addEventListener('click', () => { window.location.hash = '#/play/stock-market-lab'; });
-      document.getElementById('launch-ore-btn').addEventListener('click', () => { window.location.hash = '#/play/ore-refinery-lab'; });
-      document.getElementById('launch-mech-btn').addEventListener('click', () => { window.location.hash = '#/play/mechanics-physics-lab'; });
-      document.getElementById('launch-radar-btn').addEventListener('click', () => { window.location.hash = '#/play/radar-radio-lab'; });
-      document.getElementById('launch-prism-btn').addEventListener('click', () => { window.location.hash = '#/play/prism-path'; });
-      document.getElementById('launch-weld-btn').addEventListener('click', () => { window.location.hash = '#/play/welding-lab'; });
-      document.getElementById('launch-asteroid-btn').addEventListener('click', () => { window.location.hash = '#/play/asteroid-impact-simulator'; });
-      document.getElementById('launch-chess-btn').addEventListener('click', () => { window.location.hash = '#/play/chess-strategy-lab'; });
-      document.getElementById('launch-widgets-btn').addEventListener('click', () => { window.location.hash = '#/play/liquid-glass-widgets'; });
-
-      document.getElementById('open-widget-adder-btn').addEventListener('click', openWidgetAdderModal);
-      document.getElementById('hero-add-widget-btn').addEventListener('click', openWidgetAdderModal);
-      document.getElementById('close-widget-modal-btn').addEventListener('click', closeWidgetAdderModal);
-      document.getElementById('widget-modal-done-btn').addEventListener('click', closeWidgetAdderModal);
-      document.getElementById('widget-adder-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'widget-adder-modal') closeWidgetAdderModal();
-      });
-
-      document.getElementById('back-to-portal-btn').addEventListener('click', () => {
-        window.location.hash = '#/';
-      });
-
-      document.getElementById('close-modal-btn').addEventListener('click', closeWipModal);
-      document.getElementById('modal-done-btn').addEventListener('click', closeWipModal);
-      document.getElementById('wip-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'wip-modal') closeWipModal();
+      document.addEventListener('input', (e) => {
+        if (e.target && e.target.id === 'search-input') {
+          searchQuery = e.target.value;
+          renderCards();
+        }
       });
 
       window.addEventListener('hashchange', handleRoute);
-      handleRoute();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', handleRoute);
+      } else {
+        handleRoute();
+      }
     })();
   </script>
 </body>
