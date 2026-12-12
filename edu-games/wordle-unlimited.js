@@ -495,9 +495,18 @@
     document.head.appendChild(style);
   }
 
+  let activeCleanup = null;
+
   window.WordleUnlimited = {
     mount(container) {
       if (!container) return;
+
+      // 1. Always tear down any prior Wordle listener before mounting
+      if (typeof activeCleanup === 'function') {
+        activeCleanup();
+        activeCleanup = null;
+      }
+
       injectStyles();
 
       let stats = loadStats();
@@ -510,7 +519,7 @@
       let keyStates = {};
 
       container.innerHTML = `
-        <div class="wu-wrap" id="wu-root">
+        <div class="wu-wrap" id="wu-root" tabindex="0">
           <div class="wu-header">
             <div>
               <h2 class="wu-title">🟩 Wordle Unlimited</h2>
@@ -530,6 +539,7 @@
         </div>
       `;
 
+      const rootEl = container.querySelector('#wu-root');
       const boardEl = container.querySelector('#wu-board');
       const kbEl = container.querySelector('#wu-kb');
       const toastEl = container.querySelector('#wu-toast');
@@ -729,8 +739,36 @@
         }
       });
 
+      // 2. Check if Wordle is genuinely active and visible on screen
+      function isWordleActiveAndVisible() {
+        if (!rootEl || !document.body.contains(rootEl)) return false;
+        const rect = rootEl.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return false;
+        // Walk up ancestors to catch display:none, visibility:hidden, or opacity:0
+        let el = rootEl;
+        while (el && el !== document.body) {
+          const style = window.getComputedStyle(el);
+          if (style.display === 'none' || style.visibility === 'hidden' || parseFloat(style.opacity) === 0) {
+            return false;
+          }
+          el = el.parentElement;
+        }
+        // Do not hijack typing if user focused an input/textarea or another game container
+        const active = document.activeElement;
+        if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' || active.isContentEditable)) {
+          return false;
+        }
+        return true;
+      }
+
       function onPhysicalKeyDown(e) {
-        if (!document.body.contains(container) || container.offsetParent === null) return;
+        if (!isWordleActiveAndVisible()) {
+          // If #wu-root was removed from DOM when switching to Quordle, self-destruct
+          if (!rootEl || !document.body.contains(rootEl)) {
+            cleanup();
+          }
+          return;
+        }
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         const k = e.key.toUpperCase();
         if (k === 'ENTER' || k === 'BACKSPACE' || /^[A-Z]$/.test(k)) {
@@ -739,6 +777,22 @@
         }
       }
 
+      // 3. Auto-cleanup when container is cleared or replaced by Quordle
+      const observer = new MutationObserver(() => {
+        if (!document.body.contains(rootEl)) {
+          cleanup();
+        }
+      });
+      observer.observe(container, { childList: true });
+
+      function cleanup() {
+        clearTimeout(toastTimer);
+        observer.disconnect();
+        window.removeEventListener('keydown', onPhysicalKeyDown);
+        if (activeCleanup === cleanup) activeCleanup = null;
+      }
+
+      activeCleanup = cleanup;
       window.addEventListener('keydown', onPhysicalKeyDown);
 
       updateSubtitle();
@@ -746,11 +800,7 @@
       renderBoard();
       renderKeyboard();
 
-      return {
-        destroy() {
-          window.removeEventListener('keydown', onPhysicalKeyDown);
-        }
-      };
+      return { destroy: cleanup };
     }
   };
 })();
