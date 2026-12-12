@@ -532,6 +532,7 @@
           <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#0284c7,#9333ea);" id="launch-krillion-btn">⚡ Krillion Trivia (750 Qs)</button>
           <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);" id="launch-widgets-btn">💧 Liquid Glass Widgets</button>
           <button type="button" class="hero-cta" style="background:rgba(14,165,233,0.22); border:1px dashed #38bdf8; color:#7dd3fc;" id="hero-add-widget-btn">＋ Pin Live Widget</button>
+<button type="button" class="hero-cta" style="background:linear-gradient(135deg,#0284c7,#38bdf8);" id="launch-screensaver-btn">🖼️ Screen Saver</button>
         </div>
       </div>
 
@@ -612,6 +613,7 @@
   <script src="edu-games/krillion-trivia.js"></script>
   <script src="edu-games/widgets.js"></script>
   <script src="edu-games/portal-theme.js"></script>
+<script src="edu-games/screensaver.js"></script>
   <script>
     (function () {
       const BASE_GAMES = [
@@ -1164,7 +1166,26 @@
             <circle cx="48" cy="81" r="6" fill="#4ade80"/>
             <line x1="64" y1="81" x2="118" y2="81" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
           </svg>`
-        }
+        },
+{
+  id: 'screensaver-app',
+  title: 'Ambient Screen Saver',
+  subject: 'Widgets',
+  tag: 'Bliss • Windows • Mac • Live',
+  accent: '#38bdf8',
+  accent2: '#0284c7',
+  glow: 'rgba(56, 189, 248, 0.38)',
+  status: 'PLAYABLE',
+  progress: 100,
+  scriptPath: 'edu-games/screensaver.js',
+  globalObj: 'ScreenSaverApp',
+  desc: 'Clean ambient screen saver with Bliss, Windows Bloom, Classic Mac Aqua, and animated Starfield, Aurora, Synthwave, and Matrix wallpapers—featuring time, battery, focus timer, and a one-click Hide HUD toggle.',
+  svg: `<svg width="160" height="120" viewBox="0 0 160 120" fill="none">
+    <rect x="24" y="22" width="112" height="76" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+    <path d="M26 78 Q 62 56, 98 76 T 134 68 L 134 96 L 26 96 Z" fill="#22c55e"/>
+    <circle cx="106" cy="44" r="9" fill="#fde047"/>
+  </svg>`
+},
       ];
 
       const AVAILABLE_WIDGET_APPS = [
@@ -1199,7 +1220,8 @@
         'launch-chess-btn': 'chess-strategy-lab',
         'launch-wordle-btn': 'wordle-unlimited',
         'launch-krillion-btn': 'krillion-trivia',
-        'launch-widgets-btn': 'liquid-glass-widgets'
+        'launch-widgets-btn': 'liquid-glass-widgets',
+'launch-screensaver-btn': 'screensaver-app',
       };
 
       const BOOKMARK_KEY = 'vritinmum_bookmarks_v1';
