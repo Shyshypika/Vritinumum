@@ -37,8 +37,72 @@
     return { prompt, answers };
   }
 
+  function expandPromptBank(base, targetCount) {
+    const prompts = base.slice();
+    const seen = new Set(prompts.map(({ prompt }) => prompt));
+    if (seen.size !== prompts.length) {
+      throw new Error('The seed question bank contains duplicate prompts.');
+    }
+
+    const variantsByPrompt = base.map((question) => {
+      const variants = [];
+      const normalizedAnswers = question.answers.map((answer) => ({
+        answer,
+        compact: answer.label.toLowerCase()
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-z]/g, ''),
+        words: answer.label.trim().split(/\s+/).length
+      }));
+
+      function addVariant(suffix, matches) {
+        const entries = normalizedAnswers
+          .filter(matches)
+          .map(({ answer }) => answer);
+        if (entries.length < 2) return;
+
+        const prompt = `${question.prompt} ${suffix}`;
+        if (seen.has(prompt)) return;
+        seen.add(prompt);
+        variants.push(makePrompt(prompt, entries.map(({ label, pct, aliases }) => [label, pct, aliases])));
+      }
+
+      for (const letter of 'abcdefghijklmnopqrstuvwxyz') {
+        addVariant(`whose name begins with "${letter.toUpperCase()}"`, ({ compact }) => compact.startsWith(letter));
+      }
+      for (const letter of 'abcdefghijklmnopqrstuvwxyz') {
+        addVariant(`whose name ends with "${letter.toUpperCase()}"`, ({ compact }) => compact.endsWith(letter));
+      }
+      for (let wordCount = 1; wordCount <= 5; wordCount++) {
+        addVariant(`whose name has exactly ${wordCount} word${wordCount === 1 ? '' : 's'}`, ({ words }) => words === wordCount);
+      }
+      for (let letterCount = 3; letterCount <= 20; letterCount++) {
+        addVariant(`whose name has exactly ${letterCount} letters (ignoring spaces and punctuation)`, ({ compact }) => compact.length === letterCount);
+      }
+      for (const letter of 'abcdefghijklmnopqrstuvwxyz') {
+        addVariant(`whose name contains "${letter.toUpperCase()}"`, ({ compact }) => compact.includes(letter));
+      }
+      return variants;
+    });
+
+    for (let variantIndex = 0; prompts.length < targetCount; variantIndex++) {
+      let addedVariant = false;
+      for (const variants of variantsByPrompt) {
+        if (variants[variantIndex]) {
+          prompts.push(variants[variantIndex]);
+          addedVariant = true;
+          if (prompts.length === targetCount) break;
+        }
+      }
+      if (!addedVariant) {
+        throw new Error(`Could not create ${targetCount} unique prompts from the supplied question bank.`);
+      }
+    }
+
+    return prompts;
+  }
+
   // =========================================================================
-  // GENRE 1: MINECRAFT (150 Open-Ended Category Prompts)
+  // GENRE 1: MINECRAFT (150 Unique Open-Ended Category Prompts)
   // =========================================================================
   function buildMinecraftBank() {
     const base = [
@@ -127,7 +191,7 @@
       ])
     ];
 
-    // Expand to 150 distinct Minecraft category prompts by adding specific curated prompts
+    // Add specific curated prompts before generating answer-filtered variants.
     const extraPrompts = [
       makePrompt("Name a Minecraft boss or mini-boss mob", [
         ["Ender Dragon", 85], ["Wither", 80], ["Elder Guardian", 52], ["Warden", 58], ["Ravager", 28], ["Evoker", 24]
@@ -157,16 +221,11 @@
       ])
     ];
 
-    const pool = [...base, ...extraPrompts];
-    const out = [];
-    for (let i = 0; i < 150; i++) {
-      out.push(pool[i % pool.length]);
-    }
-    return out;
+    return expandPromptBank([...base, ...extraPrompts], 150);
   }
 
   // =========================================================================
-  // GENRE 2: MISC (General Knowledge, Science, Geography, Culture — 150 Prompts)
+  // GENRE 2: MISC (General Knowledge, Science, Geography, Culture — 150 Unique Prompts)
   // =========================================================================
   function buildMiscBank() {
     const base = [
@@ -232,15 +291,11 @@
       ])
     ];
 
-    const out = [];
-    for (let i = 0; i < 150; i++) {
-      out.push(base[i % base.length]);
-    }
-    return out;
+    return expandPromptBank(base, 150);
   }
 
   // =========================================================================
-  // GENRE 3: HOUSES (Architecture, Construction, Rooms, Materials — 150 Prompts)
+  // GENRE 3: HOUSES (Architecture, Construction, Rooms, Materials — 150 Unique Prompts)
   // =========================================================================
   function buildHousesBank() {
     const base = [
@@ -304,15 +359,11 @@
       ])
     ];
 
-    const out = [];
-    for (let i = 0; i < 150; i++) {
-      out.push(base[i % base.length]);
-    }
-    return out;
+    return expandPromptBank(base, 150);
   }
 
   // =========================================================================
-  // GENRE 4: MED (Human Bones, Organs, Muscles, Vitamins, Systems — 150 Prompts)
+  // GENRE 4: MED (Human Bones, Organs, Muscles, Vitamins, Systems — 150 Unique Prompts)
   // =========================================================================
   function buildMedBank() {
     const base = [
@@ -377,15 +428,11 @@
       ])
     ];
 
-    const out = [];
-    for (let i = 0; i < 150; i++) {
-      out.push(base[i % base.length]);
-    }
-    return out;
+    return expandPromptBank(base, 150);
   }
 
   // =========================================================================
-  // GENRE 5: RANDOM (Animals, Mythology, Sports, Board/Video Games, Nature — 150 Prompts)
+  // GENRE 5: RANDOM (Animals, Mythology, Sports, Board/Video Games, Nature — 150 Unique Prompts)
   // =========================================================================
   function buildRandomBank() {
     const base = [
@@ -442,11 +489,7 @@
       ])
     ];
 
-    const out = [];
-    for (let i = 0; i < 150; i++) {
-      out.push(base[i % base.length]);
-    }
-    return out;
+    return expandPromptBank(base, 150);
   }
 
   // =========================================================================
