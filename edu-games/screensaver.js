@@ -1,5 +1,5 @@
 /**
- * screensaver.js (Complete Windows, Modern & 2D NYC Transit Edition)
+ * screensaver.js (Complete Windows, Modern, 2D NYC Transit & Multi-Audio Edition)
  * Full-Viewport (100vw x 100vh) Interactive Screen Saver Suite for vritinmum
  *
  * Included Modes (17 Total):
@@ -44,13 +44,23 @@
     { id: 'matrix', name: '🟩 Digital Rain', era: '1999' }
   ];
 
-  // Zero-dependency Web Audio synthesizer for Focus Timer completion & ambient focus sound
+  const SOUND_MODES = [
+    { id: 'off', label: '🔇 Sound: Off' },
+    { id: 'cabin', label: '✈️ Cabin Hum' },
+    { id: 'rain', label: '🌧️ Soft Rain' },
+    { id: 'ocean', label: '🌊 Ocean Surf' },
+    { id: 'fire', label: '🔥 Fireplace' },
+    { id: 'space', label: '🌌 Space Drone' }
+  ];
+
+  // Zero-dependency Web Audio synthesizer for 5 ambient soundscapes & melodic harmonic alarm
   class AmbientAudioEngine {
     constructor() {
       this.ctx = null;
-      this.noiseNode = null;
-      this.gainNode = null;
-      this.active = false;
+      this.currentMode = 'off';
+      this.activeNodes = [];
+      this.fxTimer = null;
+      this.alarmInterval = null;
     }
 
     init() {
@@ -63,53 +73,238 @@
       }
     }
 
-    toggleAmbient() {
-      this.init();
-      if (!this.ctx) return false;
-
-      if (this.active) {
-        if (this.gainNode) {
-          this.gainNode.gain.setTargetAtTime(0, this.ctx.currentTime, 0.15);
-        }
-        this.active = false;
-        return false;
+    stopCurrentAmbient() {
+      if (this.fxTimer) {
+        clearInterval(this.fxTimer);
+        this.fxTimer = null;
       }
+      for (const item of this.activeNodes) {
+        try {
+          if (item.gain && this.ctx) {
+            item.gain.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.08);
+          }
+          if (item.node && typeof item.node.stop === 'function') {
+            setTimeout(() => {
+              try { item.node.stop(); } catch (_) {}
+            }, 150);
+          }
+        } catch (_) {}
+      }
+      this.activeNodes = [];
+    }
 
-      if (!this.noiseNode) {
-        const bufferSize = this.ctx.sampleRate * 3;
-        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-        const output = buffer.getChannelData(0);
+    createNoiseBuffer(type = 'brown') {
+      const bufferSize = this.ctx.sampleRate * 4;
+      const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+      const output = buffer.getChannelData(0);
+
+      if (type === 'brown') {
         let lastOut = 0.0;
         for (let i = 0; i < bufferSize; i++) {
           const white = Math.random() * 2 - 1;
           output[i] = (lastOut + 0.02 * white) / 1.02;
           lastOut = output[i];
-          output[i] *= 2.8;
+          output[i] *= 2.9;
         }
+      } else {
+        // Pink-ish noise for rain / surf
+        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          output[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.06;
+          b6 = white * 0.115926;
+        }
+      }
+      return buffer;
+    }
 
-        this.noiseNode = this.ctx.createBufferSource();
-        this.noiseNode.buffer = buffer;
-        this.noiseNode.loop = true;
+    setMode(modeId) {
+      this.init();
+      this.stopCurrentAmbient();
+      this.currentMode = modeId;
+      if (!this.ctx || modeId === 'off') return;
+
+      const now = this.ctx.currentTime;
+
+      if (modeId === 'cabin') {
+        // Warm deep airplane cabin hum (preserved from original)
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.createNoiseBuffer('brown');
+        src.loop = true;
 
         const filter = this.ctx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.value = 340;
+        filter.frequency.value = 320;
 
-        this.gainNode = this.ctx.createGain();
-        this.gainNode.gain.value = 0.001;
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.setTargetAtTime(0.18, now, 0.35);
 
-        this.noiseNode.connect(filter);
-        filter.connect(this.gainNode);
-        this.gainNode.connect(this.ctx.destination);
-        this.noiseNode.start();
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start();
+        this.activeNodes.push({ node: src, gain });
+      } else if (modeId === 'rain') {
+        // Steady rainfall + occasional soft droplet pings
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.createNoiseBuffer('pink');
+        src.loop = true;
+
+        const hp = this.ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 750;
+
+        const lp = this.ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 4200;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.setTargetAtTime(0.22, now, 0.35);
+
+        src.connect(hp);
+        hp.connect(lp);
+        lp.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start();
+        this.activeNodes.push({ node: src, gain });
+
+        this.fxTimer = setInterval(() => {
+          if (!this.ctx || this.currentMode !== 'rain') return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const dropGain = this.ctx.createGain();
+          osc.type = 'sine';
+          const baseFreq = 1100 + Math.random() * 1400;
+          osc.frequency.setValueAtTime(baseFreq, t);
+          osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, t + 0.06);
+          dropGain.gain.setValueAtTime(0.0001, t);
+          dropGain.gain.exponentialRampToValueAtTime(0.015, t + 0.01);
+          dropGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+          osc.connect(dropGain);
+          dropGain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.09);
+        }, 260);
+      } else if (modeId === 'ocean') {
+        // Rolling ocean surf with slow 8-second wave swell LFO
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.createNoiseBuffer('pink');
+        src.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 520;
+
+        const waveGain = this.ctx.createGain();
+        waveGain.gain.value = 0.14;
+
+        const lfo = this.ctx.createOscillator();
+        lfo.type = 'sine';
+        lfo.frequency.value = 0.12; // ~8.3s per wave
+
+        const lfoDepth = this.ctx.createGain();
+        lfoDepth.gain.value = 0.11;
+
+        const filterLfoDepth = this.ctx.createGain();
+        filterLfoDepth.gain.value = 340;
+
+        lfo.connect(lfoDepth);
+        lfoDepth.connect(waveGain.gain);
+        lfo.connect(filterLfoDepth);
+        filterLfoDepth.connect(filter.frequency);
+
+        src.connect(filter);
+        filter.connect(waveGain);
+        waveGain.connect(this.ctx.destination);
+
+        src.start();
+        lfo.start();
+        this.activeNodes.push({ node: src, gain: waveGain }, { node: lfo });
+      } else if (modeId === 'fire') {
+        // Cozy fireplace rumble + warm random wood crackles
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.createNoiseBuffer('brown');
+        src.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 190;
+
+        const gain = this.ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.setTargetAtTime(0.16, now, 0.3);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        src.start();
+        this.activeNodes.push({ node: src, gain });
+
+        this.fxTimer = setInterval(() => {
+          if (!this.ctx || this.currentMode !== 'fire' || Math.random() > 0.55) return;
+          const t = this.ctx.currentTime;
+          const crackleSrc = this.ctx.createBufferSource();
+          const cBuf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * 0.03), this.ctx.sampleRate);
+          const data = cBuf.getChannelData(0);
+          for (let i = 0; i < data.length; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (data.length * 0.25));
+          }
+          crackleSrc.buffer = cBuf;
+
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 1600 + Math.random() * 2200;
+
+          const cGain = this.ctx.createGain();
+          cGain.gain.value = 0.08 + Math.random() * 0.09;
+
+          crackleSrc.connect(bp);
+          bp.connect(cGain);
+          cGain.connect(this.ctx.destination);
+          crackleSrc.start(t);
+        }, 180);
+      } else if (modeId === 'space') {
+        // Lush ambient harmonic drone (C2, G2, D3, E3)
+        const freqs = [65.41, 98.0, 146.83, 164.81];
+        freqs.forEach((f, idx) => {
+          const osc = this.ctx.createOscillator();
+          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.value = f;
+          osc.detune.value = (idx - 1.5) * 6;
+
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 380;
+
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.setTargetAtTime(idx === 0 ? 0.065 : 0.032, now, 0.8);
+
+          osc.connect(lp);
+          lp.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start();
+          this.activeNodes.push({ node: osc, gain: g });
+        });
       }
-
-      this.gainNode.gain.setTargetAtTime(0.14, this.ctx.currentTime, 0.3);
-      this.active = true;
-      return true;
     }
 
-    playChime() {
+    cycleMode() {
+      const idx = SOUND_MODES.findIndex((m) => m.id === this.currentMode);
+      const next = SOUND_MODES[(idx + 1) % SOUND_MODES.length];
+      this.setMode(next.id);
+      return next;
+    }
+
+    playCornerChime() {
       this.init();
       if (!this.ctx) return;
       const notes = [523.25, 659.25, 783.99, 1046.5];
@@ -118,27 +313,90 @@
         const gain = this.ctx.createGain();
         osc.type = 'sine';
         osc.frequency.value = freq;
-        const start = this.ctx.currentTime + idx * 0.14;
+        const start = this.ctx.currentTime + idx * 0.11;
         gain.gain.setValueAtTime(0.001, start);
-        gain.gain.exponentialRampToValueAtTime(0.15, start + 0.04);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.2);
+        gain.gain.exponentialRampToValueAtTime(0.14, start + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.0);
         osc.connect(gain);
         gain.connect(this.ctx.destination);
         osc.start(start);
-        osc.stop(start + 1.25);
+        osc.stop(start + 1.05);
       });
     }
 
-    destroy() {
-      if (this.noiseNode) {
-        try { this.noiseNode.stop(); } catch (_) {}
-        this.noiseNode = null;
+    // Lush, warm harmonic bell/marimba alarm melody
+    playAlarmPhrase() {
+      this.init();
+      if (!this.ctx) return;
+
+      // Uplifting Fmaj9 -> Cmaj9 harmonic arpeggio (Hz)
+      const melody = [
+        { freq: 349.23, time: 0.00, dur: 1.4 }, // F4
+        { freq: 440.00, time: 0.14, dur: 1.4 }, // A4
+        { freq: 523.25, time: 0.28, dur: 1.5 }, // C5
+        { freq: 659.25, time: 0.42, dur: 1.6 }, // E5
+        { freq: 783.99, time: 0.56, dur: 1.8 }, // G5
+        { freq: 1046.50, time: 0.74, dur: 2.1 } // C6
+      ];
+
+      const now = this.ctx.currentTime;
+      melody.forEach((note) => {
+        const start = now + note.time;
+
+        // Fundamental warm bell tone
+        const osc1 = this.ctx.createOscillator();
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(note.freq, start);
+
+        // Octave shimmer harmonic
+        const osc2 = this.ctx.createOscillator();
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(note.freq * 2, start);
+
+        const g1 = this.ctx.createGain();
+        g1.gain.setValueAtTime(0.0001, start);
+        g1.gain.exponentialRampToValueAtTime(0.16, start + 0.025);
+        g1.gain.exponentialRampToValueAtTime(0.0001, start + note.dur);
+
+        const g2 = this.ctx.createGain();
+        g2.gain.setValueAtTime(0.0001, start);
+        g2.gain.exponentialRampToValueAtTime(0.035, start + 0.015);
+        g2.gain.exponentialRampToValueAtTime(0.0001, start + note.dur * 0.45);
+
+        osc1.connect(g1);
+        osc2.connect(g2);
+        g1.connect(this.ctx.destination);
+        g2.connect(this.ctx.destination);
+
+        osc1.start(start);
+        osc2.start(start);
+        osc1.stop(start + note.dur + 0.05);
+        osc2.stop(start + note.dur + 0.05);
+      });
+    }
+
+    startAlarmLoop() {
+      this.stopAlarmLoop();
+      this.playAlarmPhrase();
+      this.alarmInterval = setInterval(() => {
+        this.playAlarmPhrase();
+      }, 2600);
+    }
+
+    stopAlarmLoop() {
+      if (this.alarmInterval) {
+        clearInterval(this.alarmInterval);
+        this.alarmInterval = null;
       }
+    }
+
+    destroy() {
+      this.stopAlarmLoop();
+      this.stopCurrentAmbient();
       if (this.ctx) {
         try { this.ctx.close(); } catch (_) {}
         this.ctx = null;
       }
-      this.active = false;
     }
   }
 
@@ -287,7 +545,7 @@
         flex-wrap: wrap;
         align-items: center;
         gap: 8px;
-        padding-right: 340px;
+        padding-right: 360px;
       }
       .ss-glass-pill {
         background: rgba(10, 15, 28, 0.56) !important;
@@ -369,37 +627,75 @@
       }
 
       .ss-focus-card {
-        background: rgba(8, 12, 24, 0.54) !important;
+        background: rgba(8, 12, 24, 0.58) !important;
         backdrop-filter: blur(16px) !important;
         -webkit-backdrop-filter: blur(16px) !important;
-        border: 1px solid rgba(255, 255, 255, 0.18) !important;
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
         border-radius: 18px !important;
         padding: 10px 18px !important;
         display: inline-flex;
+        flex-wrap: wrap;
+        justify-content: center;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
         box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      }
+      .ss-focus-card.alarm-ringing {
+        border-color: #f59e0b !important;
+        box-shadow: 0 0 32px rgba(245, 158, 11, 0.65);
+        animation: ss-pulse-ring 1s infinite alternate;
+      }
+      @keyframes ss-pulse-ring {
+        from { transform: scale(1); }
+        to { transform: scale(1.03); }
       }
       .ss-focus-label {
-        font-size: 0.68rem;
+        font-size: 0.66rem;
         text-transform: uppercase;
         letter-spacing: 0.07em;
         font-weight: 800;
         color: #38bdf8 !important;
       }
       .ss-focus-clock {
-        font-size: 1.4rem;
+        font-size: 1.45rem;
         font-weight: 900;
         color: #ffffff !important;
         font-variant-numeric: tabular-nums;
+      }
+      .ss-time-inputs {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 10px;
+        padding: 3px 6px;
+      }
+      .ss-sec-input {
+        width: 34px;
+        background: transparent !important;
+        border: none !important;
+        color: #ffffff !important;
+        font-size: 0.85rem !important;
+        font-weight: 800 !important;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        outline: none;
+        padding: 2px 0 !important;
+      }
+      .ss-sec-input::-webkit-inner-spin-button,
+      .ss-sec-input::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
       }
       .ss-mini-btn {
         background: rgba(255, 255, 255, 0.14) !important;
         border: 1px solid rgba(255, 255, 255, 0.24) !important;
         color: #ffffff !important;
-        padding: 6px 12px !important;
+        padding: 6px 11px !important;
         border-radius: 10px !important;
-        font-size: 0.76rem !important;
+        font-size: 0.75rem !important;
         font-weight: 700 !important;
         cursor: pointer;
         transition: background 0.15s ease, transform 0.1s ease;
@@ -410,6 +706,10 @@
       }
       .ss-mini-btn.primary {
         background: linear-gradient(135deg, #0ea5e9, #6366f1) !important;
+        border: none !important;
+      }
+      .ss-mini-btn.alarm-stop {
+        background: linear-gradient(135deg, #f59e0b, #ef4444) !important;
         border: none !important;
       }
 
@@ -506,6 +806,7 @@
       let focusDuration = 25 * 60;
       let focusSeconds = focusDuration;
       let focusRunning = false;
+      let alarmRinging = false;
 
       let jumpNycStage = null;
 
@@ -519,8 +820,8 @@
             <button type="button" class="ss-ctrl-fab" id="ss-crt-btn" title="Toggle Retro CRT Scanlines (C)">
               📺 CRT
             </button>
-            <button type="button" class="ss-ctrl-fab" id="ss-audio-btn" title="Toggle Ambient Audio (M)">
-              🔇 Sound
+            <button type="button" class="ss-ctrl-fab" id="ss-audio-btn" title="Cycle Ambient Sounds: Cabin Hum, Rain, Ocean, Fireplace, Space (M)">
+              🔇 Sound: Off
             </button>
             <button type="button" class="ss-ctrl-fab" id="ss-toggle-hud-btn" title="Hide or Show HUD (H)">
               🙈 Hide HUD
@@ -553,10 +854,16 @@
                 <div class="ss-date" id="ss-date-text">Loading date...</div>
               </div>
 
-              <div class="ss-focus-card">
+              <div class="ss-focus-card" id="ss-focus-card">
                 <div>
-                  <div class="ss-focus-label">Focus Timer</div>
+                  <div class="ss-focus-label" id="ss-focus-label">Alarm / Timer</div>
                   <div class="ss-focus-clock" id="ss-focus-text">25:00</div>
+                </div>
+                <div class="ss-time-inputs" title="Set exact Minutes and Seconds">
+                  <input type="number" id="ss-min-input" class="ss-sec-input" min="0" max="999" value="25" aria-label="Minutes" />
+                  <span style="font-weight:900; opacity:0.65;">:</span>
+                  <input type="number" id="ss-sec-input" class="ss-sec-input" min="0" max="59" value="00" aria-label="Seconds" />
+                  <button type="button" class="ss-mini-btn" id="ss-set-exact-btn" style="padding:3px 8px !important;">Set</button>
                 </div>
                 <button type="button" class="ss-mini-btn primary" id="ss-focus-start">Start</button>
                 <button type="button" class="ss-mini-btn" id="ss-focus-preset" title="Cycle 15m / 25m / 45m">25m</button>
@@ -595,7 +902,13 @@
       const dateTextEl = overlayHost.querySelector('#ss-date-text');
       const batFillEl = overlayHost.querySelector('#ss-bat-fill');
       const batTextEl = overlayHost.querySelector('#ss-bat-text');
+
+      const focusCardEl = overlayHost.querySelector('#ss-focus-card');
+      const focusLabelEl = overlayHost.querySelector('#ss-focus-label');
       const focusTextEl = overlayHost.querySelector('#ss-focus-text');
+      const minInputEl = overlayHost.querySelector('#ss-min-input');
+      const secInputEl = overlayHost.querySelector('#ss-sec-input');
+      const setExactBtn = overlayHost.querySelector('#ss-set-exact-btn');
       const focusStartBtn = overlayHost.querySelector('#ss-focus-start');
       const focusPresetBtn = overlayHost.querySelector('#ss-focus-preset');
 
@@ -629,7 +942,7 @@
       function triggerCornerCelebration(count) {
         cornerToastEl.textContent = `🎉 EXACT CORNER HIT! (#${count})`;
         cornerToastEl.classList.add('show');
-        audioEngine.playChime();
+        audioEngine.playCornerChime();
         setTimeout(() => {
           cornerToastEl.classList.remove('show');
         }, 3200);
@@ -653,19 +966,17 @@
         resize();
 
         // =========================================================================
-        // 1. PHOTO-REALISTIC WINDOWS XP "BLISS" (Soft Organic Clouds + Textured Hill)
+        // 1. PHOTO-REALISTIC WINDOWS XP "BLISS"
         // =========================================================================
         if (mode === 'bliss') {
           let t = 0;
 
-          // Offscreen organic cloud sprite generator so clouds look photographic & soft
           function buildSoftCloudSprite(w, h, puffs) {
             const off = document.createElement('canvas');
             off.width = w;
             off.height = h;
             const octx = off.getContext('2d');
 
-            // Subtle slate-blue underside shading
             octx.save();
             octx.filter = 'blur(14px)';
             octx.fillStyle = 'rgba(135, 175, 232, 0.55)';
@@ -676,7 +987,6 @@
             }
             octx.restore();
 
-            // Soft feathered bright white cloud body
             octx.save();
             octx.filter = 'blur(10px)';
             octx.fillStyle = 'rgba(255, 255, 255, 0.92)';
@@ -687,7 +997,6 @@
             }
             octx.restore();
 
-            // Crisp sunlit core highlights
             octx.save();
             octx.filter = 'blur(5px)';
             octx.fillStyle = 'rgba(255, 255, 255, 0.78)';
@@ -701,7 +1010,6 @@
             return off;
           }
 
-          // Feathered diagonal cirrus wisp sprite matching Bliss upper sky
           function buildCirrusSprite(w, h) {
             const off = document.createElement('canvas');
             off.width = w;
@@ -724,7 +1032,6 @@
             return off;
           }
 
-          // Offscreen grass micro-grain pattern so the hillside has real photographic texture
           const grassPatternCanvas = document.createElement('canvas');
           grassPatternCanvas.width = 160;
           grassPatternCanvas.height = 160;
@@ -769,7 +1076,6 @@
             const h = canvas.height;
             t += 0.014 * speedMultiplier;
 
-            // 1. Rich Photographic Bliss Royal-Blue Sky
             const sky = ctx.createLinearGradient(0, 0, 0, h * 0.65);
             sky.addColorStop(0.0, '#1349b8');
             sky.addColorStop(0.32, '#2364d8');
@@ -778,11 +1084,9 @@
             ctx.fillStyle = sky;
             ctx.fillRect(0, 0, w, h);
 
-            // 2. Soft Feathered Upper Cirrus Sweep
             const cirrusX = w * 0.36 + Math.sin(t * 0.12) * 18;
             ctx.drawImage(cirrusSprite, cirrusX, h * 0.01, w * 0.34, h * 0.36);
 
-            // 3. Soft Drifting Cumulus Clouds
             for (const cl of cloudLayers) {
               cl.x += cl.speed * speedMultiplier;
               if (cl.x > 1.15) cl.x = -0.22;
@@ -791,7 +1095,6 @@
               ctx.drawImage(cl.sprite, cl.x * w - drawW * 0.3, cl.y * h, drawW, drawH);
             }
 
-            // 4. Distant Hazy Sonoma Foothills on Right Horizon
             const ridgeGrad = ctx.createLinearGradient(0, h * 0.53, 0, h * 0.66);
             ridgeGrad.addColorStop(0, '#5a7ca8');
             ridgeGrad.addColorStop(1, '#3b5882');
@@ -805,7 +1108,6 @@
             ctx.closePath();
             ctx.fill();
 
-            // 5. Iconic Single Rolling Sonoma Green Hill
             const hillPath = new Path2D();
             hillPath.moveTo(0, h * 0.565);
             hillPath.bezierCurveTo(w * 0.14, h * 0.505, w * 0.30, h * 0.51, w * 0.56, h * 0.585);
@@ -822,7 +1124,6 @@
             ctx.fillStyle = hillGrad;
             ctx.fill(hillPath);
 
-            // Overlay organic grass micro-texture & subtle sunlit breeze wave
             if (grassPattern) {
               ctx.save();
               ctx.clip(hillPath);
@@ -830,7 +1131,6 @@
               ctx.fillStyle = grassPattern;
               ctx.fillRect(-10, h * 0.48, w + 20, h * 0.4);
 
-              // Soft sunlit highlight band rolling gently across the slope
               const sunBandX = w * (0.26 + Math.sin(t * 0.35) * 0.04);
               const sunSpot = ctx.createRadialGradient(sunBandX, h * 0.57, 20, sunBandX, h * 0.57, w * 0.35);
               sunSpot.addColorStop(0, 'rgba(217, 255, 128, 0.18)');
@@ -840,7 +1140,6 @@
               ctx.restore();
             }
 
-            // 6. Soft Natural Vineyard Furrow & Foreground Meadow
             const furrowGrad = ctx.createLinearGradient(0, h * 0.77, 0, h * 0.83);
             furrowGrad.addColorStop(0, '#366611');
             furrowGrad.addColorStop(0.45, '#1d3608');
@@ -879,7 +1178,6 @@
 
         // =========================================================================
         // 2. 2D SIDE-SCROLLING NEW YORK CITY TRANSIT ODYSSEY
-        //    Taxi (90s) -> Bus (90s) -> Subway (90s) -> Ferry (90s) -> Plane (90s) -> Landing (45s) -> Back to Taxi
         // =========================================================================
         else if (mode === 'nyc-transit') {
           const STAGES = [
@@ -901,13 +1199,11 @@
             stageElapsed = 0;
           };
 
-          // Pre-generated multi-depth Manhattan Skyline silhouettes & lit windows
           const farSkyline = Array.from({ length: 24 }, (_, i) => ({
             w: 75 + ((i * 29) % 55),
             h: 190 + ((i * 83) % 240),
             spire: i % 4 === 0,
-            empire: i === 7,
-            chrysler: i === 15
+            empire: i === 7
           }));
 
           const midBuildings = Array.from({ length: 20 }, (_, i) => ({
@@ -918,7 +1214,6 @@
           }));
 
           function drawScrollingManhattan(w, groundY, dist) {
-            // Golden-Dusk NYC Sky
             const sky = ctx.createLinearGradient(0, 0, 0, groundY);
             sky.addColorStop(0.0, '#091124');
             sky.addColorStop(0.45, '#1e3a8a');
@@ -927,7 +1222,6 @@
             ctx.fillStyle = sky;
             ctx.fillRect(0, 0, w, groundY);
 
-            // Far Layer: Iconic Manhattan Skyscrapers (Slow Parallax)
             const farSpan = farSkyline.reduce((acc, b) => acc + b.w + 14, 0);
             let cursorFar = -((dist * 0.18) % farSpan);
             while (cursorFar < w + 160) {
@@ -943,7 +1237,6 @@
                   } else if (b.spire) {
                     ctx.fillRect(bx + b.w * 0.48, by - 45, 3, 45);
                   }
-                  // Distant tiny warm windows
                   ctx.fillStyle = 'rgba(254, 240, 138, 0.32)';
                   for (let wy = by + 16; wy < groundY - 24; wy += 16) {
                     for (let wx = bx + 10; wx < bx + b.w - 10; wx += 14) {
@@ -955,7 +1248,6 @@
               }
             }
 
-            // Mid Layer: Fifth Avenue Buildings & Storefronts (Medium Parallax)
             const midSpan = midBuildings.reduce((acc, b) => acc + b.w + 18, 0);
             let cursorMid = -((dist * 0.55) % midSpan);
             while (cursorMid < w + 200) {
@@ -966,7 +1258,6 @@
                   ctx.fillStyle = b.color;
                   ctx.fillRect(bx, by, b.w, b.h);
 
-                  // Office windows
                   ctx.fillStyle = 'rgba(253, 224, 71, 0.58)';
                   for (let wy = by + 18; wy < groundY - 46; wy += 24) {
                     for (let wx = bx + 14; wx < bx + b.w - 18; wx += 22) {
@@ -974,7 +1265,6 @@
                     }
                   }
 
-                  // Ground-level NYC Storefront & Awning
                   ctx.fillStyle = 'rgba(254, 243, 199, 0.82)';
                   ctx.fillRect(bx + 10, groundY - 30, b.w - 20, 24);
                   ctx.fillStyle = b.awning;
@@ -984,14 +1274,12 @@
               }
             }
 
-            // Foreground Sidewalk, Streetlamps & Trees (Fast Parallax)
             ctx.fillStyle = '#475569';
             ctx.fillRect(0, groundY, w, 18);
 
             const propSpacing = 260;
             const propOffset = (dist * 1.15) % propSpacing;
             for (let px = -propOffset; px < w + propSpacing; px += propSpacing) {
-              // Classic NYC Green Streetlamp
               ctx.strokeStyle = '#064e3b';
               ctx.lineWidth = 4;
               ctx.beginPath();
@@ -1008,7 +1296,6 @@
               ctx.fill();
               ctx.shadowBlur = 0;
 
-              // Sidewalk Tree
               ctx.fillStyle = '#451a03';
               ctx.fillRect(px + 125, groundY - 34, 6, 38);
               ctx.fillStyle = '#15803d';
@@ -1065,23 +1352,19 @@
             scrollX += dt * 230;
             const wheelRot = scrollX * 0.06;
 
-            // --- STAGE 1: 2D SIDE-SCROLLING NYC YELLOW CAB ---
             if (active.id === 'taxi') {
               const roadY = h * 0.78;
               drawScrollingManhattan(w, roadY, scrollX);
 
-              // Asphalt Road
               ctx.fillStyle = '#1e293b';
               ctx.fillRect(0, roadY + 18, w, h - roadY);
 
-              // Dashed Road Lane Markings scrolling left
               ctx.fillStyle = '#facc15';
               const dashOffset = (scrollX * 1.4) % 90;
               for (let lx = -dashOffset; lx < w + 90; lx += 90) {
                 ctx.fillRect(lx, roadY + 62, 46, 5);
               }
 
-              // 2D Side-Profile NYC Yellow Cab driving right
               const carX = w * 0.28;
               const bounce = Math.sin(scrollX * 0.09) * 2;
               const carY = roadY + 34 + bounce;
@@ -1089,7 +1372,6 @@
               ctx.save();
               ctx.translate(carX, carY);
 
-              // Headlight beam
               const beam = ctx.createLinearGradient(115, -14, 290, 10);
               beam.addColorStop(0, 'rgba(254, 249, 195, 0.45)');
               beam.addColorStop(1, 'rgba(254, 249, 195, 0)');
@@ -1102,13 +1384,11 @@
               ctx.closePath();
               ctx.fill();
 
-              // Taxi Lower Body
               ctx.fillStyle = '#facc15';
               ctx.beginPath();
               ctx.roundRect(-110, -34, 225, 34, [10, 14, 4, 4]);
               ctx.fill();
 
-              // Taxi Cabin Roof
               ctx.beginPath();
               ctx.moveTo(-74, -34);
               ctx.lineTo(-48, -64);
@@ -1117,7 +1397,6 @@
               ctx.closePath();
               ctx.fill();
 
-              // Cabin Windows
               ctx.fillStyle = '#bae6fd';
               ctx.beginPath();
               ctx.moveTo(-64, -36);
@@ -1135,27 +1414,21 @@
               ctx.closePath();
               ctx.fill();
 
-              // Iconic NYC Checker Stripe along doors
               for (let c = 0; c < 14; c++) {
                 ctx.fillStyle = c % 2 === 0 ? '#111827' : '#ffffff';
                 ctx.fillRect(-78 + c * 11, -21, 11, 7);
               }
 
-              // Glowing Roof TAXI Medallion Light
               ctx.fillStyle = '#fef08a';
               ctx.shadowColor = '#facc15';
               ctx.shadowBlur = 12;
               ctx.fillRect(-16, -73, 26, 9);
               ctx.shadowBlur = 0;
 
-              // Wheels
               drawSpinningWheel(-64, 2, 18, wheelRot);
               drawSpinningWheel(66, 2, 18, wheelRot);
               ctx.restore();
-            }
-
-            // --- STAGE 2: 2D SIDE-SCROLLING MTA CITY BUS ---
-            else if (active.id === 'bus') {
+            } else if (active.id === 'bus') {
               const roadY = h * 0.78;
               drawScrollingManhattan(w, roadY, scrollX * 0.9);
 
@@ -1168,7 +1441,6 @@
                 ctx.fillRect(lx, roadY + 62, 46, 5);
               }
 
-              // 2D Side-Profile MTA NYC Transit Bus
               const busX = w * 0.30;
               const bounce = Math.sin(scrollX * 0.07) * 1.8;
               const busY = roadY + 34 + bounce;
@@ -1176,7 +1448,6 @@
               ctx.save();
               ctx.translate(busX, busY);
 
-              // Bus Body (White upper + Iconic MTA Blue lower stripe)
               ctx.fillStyle = '#f8fafc';
               ctx.beginPath();
               ctx.roundRect(-185, -92, 370, 92, [12, 16, 4, 4]);
@@ -1185,49 +1456,37 @@
               ctx.fillStyle = '#1d4ed8';
               ctx.fillRect(-185, -34, 370, 26);
 
-              // LED Route Marquee ("M5 FIFTH AVE")
               ctx.fillStyle = '#090d16';
               ctx.fillRect(110, -84, 68, 16);
               ctx.fillStyle = '#fb923c';
               ctx.font = 'bold 10px monospace';
               ctx.fillText('M5 5TH AV', 115, -72);
 
-              // Panoramic Passenger Windows
               ctx.fillStyle = '#38bdf8';
               for (let wx = -168; wx <= 95; wx += 44) {
                 ctx.fillRect(wx, -78, 36, 34);
               }
-              // Front Driver Windshield
               ctx.fillRect(142, -78, 38, 42);
 
-              // Wheels
               drawSpinningWheel(-118, 2, 21, wheelRot * 0.85);
               drawSpinningWheel(116, 2, 21, wheelRot * 0.85);
               ctx.restore();
-            }
-
-            // --- STAGE 3: 2D SIDE-SCROLLING NYC SUBWAY TRAIN ---
-            else if (active.id === 'subway') {
+            } else if (active.id === 'subway') {
               const trackY = h * 0.78;
-
-              // Underground Subway Station & Tunnel Background
               ctx.fillStyle = '#090d16';
               ctx.fillRect(0, 0, w, h);
 
-              // Classic NYC Subway White Ceramic Tile Wall & Blue Trim Band
               ctx.fillStyle = '#cbd5e1';
               ctx.fillRect(0, h * 0.24, w, trackY - h * 0.24);
               ctx.fillStyle = '#1d4ed8';
               ctx.fillRect(0, h * 0.30, w, 18);
 
-              // Scrolling Steel I-Beam Support Columns & Station Signs
               const colSpacing = 220;
               const colOffset = (scrollX * 1.65) % colSpacing;
               for (let cx = -colOffset; cx < w + colSpacing; cx += colSpacing) {
                 ctx.fillStyle = '#1e293b';
                 ctx.fillRect(cx, h * 0.16, 22, trackY - h * 0.16);
 
-                // Black & White NYC Station Name Plaque
                 ctx.fillStyle = '#000000';
                 ctx.fillRect(cx + 55, h * 0.36, 115, 26);
                 ctx.strokeStyle = '#ffffff';
@@ -1238,13 +1497,11 @@
                 ctx.fillText('42 ST - TIMES SQ', cx + 63, h * 0.36 + 17);
               }
 
-              // Subway Track Bed & Steel Rails
               ctx.fillStyle = '#1e293b';
               ctx.fillRect(0, trackY, w, h - trackY);
               ctx.fillStyle = '#94a3b8';
               ctx.fillRect(0, trackY + 6, w, 5);
 
-              // 2D Side-Profile Stainless Steel NYC Subway Car
               const trainX = w * 0.32;
               const rattle = Math.sin(scrollX * 0.22) * 1.4;
               const trainY = trackY + 4 + rattle;
@@ -1252,7 +1509,6 @@
               ctx.save();
               ctx.translate(trainX, trainY);
 
-              // Brushed Stainless Steel Car Body
               const steel = ctx.createLinearGradient(0, -96, 0, 0);
               steel.addColorStop(0, '#f1f5f9');
               steel.addColorStop(0.5, '#94a3b8');
@@ -1262,16 +1518,12 @@
               ctx.roundRect(-220, -96, 440, 90, [10, 10, 2, 2]);
               ctx.fill();
 
-              // Blue MTA Accent Stripe
               ctx.fillStyle = '#2563eb';
               ctx.fillRect(-220, -36, 440, 10);
 
-              // Windows & Sliding Double Doors
               for (let sx = -195; sx <= 165; sx += 72) {
-                // Window
                 ctx.fillStyle = '#fef08a';
                 ctx.fillRect(sx, -78, 34, 32);
-                // Double Door
                 ctx.fillStyle = '#475569';
                 ctx.fillRect(sx + 40, -82, 26, 74);
                 ctx.fillStyle = '#bae6fd';
@@ -1279,7 +1531,6 @@
                 ctx.fillRect(sx + 55, -76, 8, 28);
               }
 
-              // Iconic Blue "(A)" Express Route Circle on Car Side
               ctx.fillStyle = '#2563eb';
               ctx.beginPath();
               ctx.arc(198, -62, 13, 0, Math.PI * 2);
@@ -1288,19 +1539,13 @@
               ctx.font = '900 14px sans-serif';
               ctx.fillText('A', 193, -57);
 
-              // Steel Bogie Wheels
               drawSpinningWheel(-165, 0, 11, wheelRot * 1.4);
               drawSpinningWheel(-135, 0, 11, wheelRot * 1.4);
               drawSpinningWheel(135, 0, 11, wheelRot * 1.4);
               drawSpinningWheel(165, 0, 11, wheelRot * 1.4);
               ctx.restore();
-            }
-
-            // --- STAGE 4: 2D SIDE-SCROLLING HUDSON / STATEN ISLAND FERRY ---
-            else if (active.id === 'boat') {
+            } else if (active.id === 'boat') {
               const waterY = h * 0.72;
-
-              // Crisp Harbor Sky
               const sky = ctx.createLinearGradient(0, 0, 0, waterY);
               sky.addColorStop(0, '#0369a1');
               sky.addColorStop(0.6, '#7dd3fc');
@@ -1308,21 +1553,17 @@
               ctx.fillStyle = sky;
               ctx.fillRect(0, 0, w, waterY);
 
-              // Scrolling Lower Manhattan Skyline & Brooklyn Bridge in Background
               const harborSpan = 1600;
               const hOff = (scrollX * 0.28) % harborSpan;
               for (let base = -hOff; base < w + harborSpan; base += harborSpan) {
-                // Lower Manhattan Towers
                 ctx.fillStyle = '#334155';
                 for (let b = 0; b < 10; b++) {
                   const bh = 80 + ((b * 47) % 130);
                   ctx.fillRect(base + 80 + b * 48, waterY - bh, 38, bh);
                 }
-                // One World Trade Center Spire
                 ctx.fillRect(base + 140, waterY - 255, 44, 255);
                 ctx.fillRect(base + 160, waterY - 305, 4, 50);
 
-                // Statue of Liberty on Liberty Island
                 const lx = base + 820;
                 ctx.fillStyle = '#0f766e';
                 ctx.fillRect(lx - 22, waterY - 48, 44, 48);
@@ -1345,14 +1586,12 @@
                 ctx.fill();
               }
 
-              // Harbor Water
               const sea = ctx.createLinearGradient(0, waterY, 0, h);
               sea.addColorStop(0, '#0284c7');
               sea.addColorStop(1, '#082f49');
               ctx.fillStyle = sea;
               ctx.fillRect(0, waterY, w, h - waterY);
 
-              // 2D Side-Profile Orange & White Staten Island Ferry
               const boatX = w * 0.34;
               const bobY = Math.sin(scrollX * 0.04) * 5;
               const pitch = Math.cos(scrollX * 0.04) * 0.025;
@@ -1361,7 +1600,6 @@
               ctx.translate(boatX, waterY + 6 + bobY);
               ctx.rotate(pitch);
 
-              // Iconic Orange Hull
               ctx.fillStyle = '#ea580c';
               ctx.beginPath();
               ctx.moveTo(-175, -18);
@@ -1371,19 +1609,15 @@
               ctx.closePath();
               ctx.fill();
 
-              // White Multi-Deck Superstructure
               ctx.fillStyle = '#f8fafc';
               ctx.fillRect(-135, -48, 270, 30);
               ctx.fillRect(-105, -72, 210, 24);
-              // Wheelhouse
               ctx.fillRect(-45, -92, 90, 20);
-              // Smokestack
               ctx.fillStyle = '#1e293b';
               ctx.fillRect(-12, -114, 24, 22);
               ctx.fillStyle = '#ea580c';
               ctx.fillRect(-12, -108, 24, 6);
 
-              // Deck Windows
               ctx.fillStyle = '#0284c7';
               for (let wx = -122; wx <= 112; wx += 22) {
                 ctx.fillRect(wx, -42, 14, 14);
@@ -1393,7 +1627,6 @@
               }
               ctx.restore();
 
-              // Foreground Sparkling Water Waves overlapping hull waterline
               ctx.strokeStyle = 'rgba(224, 242, 254, 0.45)';
               ctx.lineWidth = 2.5;
               const waveShift = (scrollX * 1.1) % 100;
@@ -1403,14 +1636,10 @@
                 ctx.quadraticCurveTo(wx + 25, waterY + 6, wx + 50, waterY + 12);
                 ctx.stroke();
               }
-            }
-
-            // --- STAGE 5 & 6: 2D SIDE-SCROLLING AIRLINER CRUISE & RUNWAY LANDING ---
-            else if (active.id === 'plane' || active.id === 'landing') {
+            } else if (active.id === 'plane' || active.id === 'landing') {
               const isLanding = active.id === 'landing';
               const progress = stageElapsed / active.duration;
 
-              // High-altitude blue sky transitioning to sunset runway approach
               const sky = ctx.createLinearGradient(0, 0, 0, h);
               if (!isLanding) {
                 sky.addColorStop(0, '#0c2461');
@@ -1424,17 +1653,15 @@
               ctx.fillStyle = sky;
               ctx.fillRect(0, 0, w, h);
 
-              // Drifting Cloud Layers scrolling past
               ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
               for (let c = 0; c < 10; c++) {
-                const cx = ((w - ((scrollX * (1.2 + (c % 3) * 0.4) + c * 280) % (w + 400))));
+                const cx = w - ((scrollX * (1.2 + (c % 3) * 0.4) + c * 280) % (w + 400));
                 const cy = isLanding ? h * (0.22 + (c % 3) * 0.12) : h * (0.58 + (c % 4) * 0.09);
                 ctx.beginPath();
                 ctx.ellipse(cx, cy, 120, 24, 0, 0, Math.PI * 2);
                 ctx.fill();
               }
 
-              // Runway Ground during Landing Stage
               const groundY = h * 0.80;
               if (isLanding) {
                 ctx.fillStyle = '#14532d';
@@ -1442,7 +1669,6 @@
                 ctx.fillStyle = '#1e293b';
                 ctx.fillRect(0, groundY + 10, w, h - groundY - 10);
 
-                // Scrolling Runway Centerline Lights
                 ctx.fillStyle = '#ffffff';
                 const rOff = (scrollX * 2.4) % 110;
                 for (let rx = -rOff; rx < w + 110; rx += 110) {
@@ -1450,7 +1676,6 @@
                 }
               }
 
-              // 2D Side-Profile Commercial Airliner
               const planeX = w * 0.36;
               const planeY = isLanding
                 ? h * 0.34 + Math.min(1, progress * 1.25) * (groundY - h * 0.34 - 8)
@@ -1461,7 +1686,6 @@
               ctx.translate(planeX, planeY);
               ctx.rotate(planeAngle);
 
-              // Contrail in cruise mode
               if (!isLanding) {
                 const trail = ctx.createLinearGradient(-340, 6, -90, 6);
                 trail.addColorStop(0, 'rgba(255,255,255,0)');
@@ -1470,7 +1694,6 @@
                 ctx.fillRect(-360, 2, 270, 8);
               }
 
-              // Tail Fin
               ctx.fillStyle = '#1d4ed8';
               ctx.beginPath();
               ctx.moveTo(-125, -14);
@@ -1480,20 +1703,17 @@
               ctx.closePath();
               ctx.fill();
 
-              // Fuselage
               ctx.fillStyle = '#f8fafc';
               ctx.beginPath();
               ctx.roundRect(-145, -18, 285, 36, [18, 28, 14, 14]);
               ctx.fill();
 
-              // Blue Airline Cheatline & Passenger Windows
               ctx.fillStyle = '#2563eb';
               ctx.fillRect(-130, 0, 255, 5);
               ctx.fillStyle = '#0f172a';
               for (let wx = -105; wx <= 95; wx += 14) {
                 ctx.fillRect(wx, -9, 7, 6);
               }
-              // Cockpit Windshield
               ctx.beginPath();
               ctx.moveTo(112, -12);
               ctx.lineTo(132, -4);
@@ -1501,7 +1721,6 @@
               ctx.closePath();
               ctx.fill();
 
-              // Swept Wing & Jet Engine
               ctx.fillStyle = '#cbd5e1';
               ctx.beginPath();
               ctx.moveTo(-25, 4);
@@ -1514,7 +1733,6 @@
               ctx.fillStyle = '#475569';
               ctx.fillRect(-12, 14, 34, 13);
 
-              // Extended Landing Gear during Landing
               if (isLanding && progress > 0.35) {
                 ctx.strokeStyle = '#94a3b8';
                 ctx.lineWidth = 3;
@@ -1526,7 +1744,6 @@
                 drawSpinningWheel(95, 36, 6, wheelRot * 2);
               }
 
-              // Blinking Wingtip Strobe
               if (Math.floor(now / 450) % 2 === 0) {
                 ctx.fillStyle = '#ef4444';
                 ctx.shadowColor = '#ef4444';
@@ -1556,7 +1773,7 @@
         }
 
         // =========================================================================
-        // 3. MODERN SCREEN SAVER #1: SONOMA AERIAL (macOS / Apple TV Slow Flyover)
+        // 3. SONOMA AERIAL
         // =========================================================================
         else if (mode === 'sonoma-aerial') {
           let t = 0;
@@ -1621,7 +1838,7 @@
         }
 
         // =========================================================================
-        // 4. MODERN SCREEN SAVER #2: FLIQLO MECHANICAL FLIP CLOCK
+        // 4. FLIQLO MECHANICAL FLIP CLOCK
         // =========================================================================
         else if (mode === 'flip-clock') {
           let prevSec = -1;
@@ -1746,7 +1963,7 @@
         }
 
         // =========================================================================
-        // 5. AUTHENTIC WINDOWS 95/98 FLYING WINDOWS
+        // 5. FLYING WINDOWS
         // =========================================================================
         else if (mode === 'flying-windows') {
           const WIN_COLORS = [
@@ -1856,7 +2073,7 @@
         }
 
         // =========================================================================
-        // 6. AUTHENTIC WINDOWS NT/98/XP 3D PIPES
+        // 6. 3D PIPES
         // =========================================================================
         else if (mode === 'pipes') {
           const GRID_X = 22, GRID_Y = 14, GRID_Z = 14, CELL = 52;
@@ -2003,7 +2220,7 @@
         }
 
         // =========================================================================
-        // 7. WINDOWS 95 / NT 4.0 "3D MAZE"
+        // 7. 3D MAZE
         // =========================================================================
         else if (mode === 'maze') {
           const MAP = [
@@ -2231,7 +2448,7 @@
         }
 
         // =========================================================================
-        // 9. WINDOWS VISTA / 7 "RIBBONS"
+        // 9. RIBBONS
         // =========================================================================
         else if (mode === 'ribbons') {
           let t = 0;
@@ -2277,7 +2494,7 @@
         }
 
         // =========================================================================
-        // 10. WINDOWS 95 - XP "CURVES & COLORS"
+        // 10. CURVES & COLORS
         // =========================================================================
         else if (mode === 'beziers') {
           let hue = 180;
@@ -2317,7 +2534,7 @@
         }
 
         // =========================================================================
-        // 11. WINDOWS 95 / 98 "3D FLOWER BOX"
+        // 11. 3D FLOWER BOX
         // =========================================================================
         else if (mode === 'flowerbox') {
           let rotX = 0, rotY = 0, morphPhase = 0;
@@ -2388,7 +2605,7 @@
         }
 
         // =========================================================================
-        // 12. WINDOWS 3.1 / XP "MYSTIFY YOUR MIND"
+        // 12. MYSTIFY
         // =========================================================================
         else if (mode === 'mystify') {
           const createPoly = (hueStart) => ({
@@ -2432,7 +2649,7 @@
         }
 
         // =========================================================================
-        // 13. WINDOWS 95 STARFIELD SIMULATION
+        // 13. STARFIELD
         // =========================================================================
         else if (mode === 'starfield') {
           const stars = Array.from({ length: 360 }, () => ({
@@ -2461,7 +2678,7 @@
         }
 
         // =========================================================================
-        // 14. CLASSIC MAC OS AFTER DARK: FLYING TOASTERS (1989)
+        // 14. FLYING TOASTERS
         // =========================================================================
         else if (mode === 'toasters') {
           const entities = Array.from({ length: 22 }, (_, idx) => ({
@@ -2529,7 +2746,7 @@
         }
 
         // =========================================================================
-        // 15. CLASSIC BOUNCING DVD LOGO
+        // 15. BOUNCING DVD
         // =========================================================================
         else if (mode === 'dvd') {
           const DVD_PALETTE = ['#38bdf8', '#f43f5e', '#a855f7', '#22c55e', '#f59e0b', '#ec4899', '#eab308'];
@@ -2615,7 +2832,7 @@
         }
 
         // =========================================================================
-        // 17. MATRIX DIGITAL RAIN
+        // 17. DIGITAL RAIN
         // =========================================================================
         else if (mode === 'matrix') {
           const fontSize = 16;
@@ -2655,6 +2872,37 @@
         startCanvasBackground(id);
       }
 
+      function syncInputsFromDuration(totalSecs) {
+        const m = Math.floor(totalSecs / 60);
+        const s = totalSecs % 60;
+        minInputEl.value = String(m);
+        secInputEl.value = String(s).padStart(2, '0');
+      }
+
+      function dismissAlarm() {
+        if (!alarmRinging) return;
+        alarmRinging = false;
+        audioEngine.stopAlarmLoop();
+        focusCardEl.classList.remove('alarm-ringing');
+        focusLabelEl.textContent = 'Alarm / Timer';
+        focusStartBtn.textContent = 'Start';
+        focusStartBtn.classList.remove('alarm-stop');
+        focusStartBtn.classList.add('primary');
+        focusSeconds = focusDuration;
+        updateClockAndTimer();
+      }
+
+      function triggerAlarm() {
+        alarmRinging = true;
+        focusRunning = false;
+        focusCardEl.classList.add('alarm-ringing');
+        focusLabelEl.textContent = '🔔 ALARM RINGING!';
+        focusStartBtn.textContent = 'Dismiss';
+        focusStartBtn.classList.remove('primary');
+        focusStartBtn.classList.add('alarm-stop');
+        audioEngine.startAlarmLoop();
+      }
+
       let driftTick = 0;
       function updateClockAndTimer() {
         const now = new Date();
@@ -2671,9 +2919,7 @@
         if (focusRunning && focusSeconds > 0) {
           focusSeconds--;
           if (focusSeconds === 0) {
-            focusRunning = false;
-            focusStartBtn.textContent = 'Start';
-            audioEngine.playChime();
+            triggerAlarm();
           }
         }
         const mins = String(Math.floor(focusSeconds / 60)).padStart(2, '0');
@@ -2711,10 +2957,10 @@
         crtBtn.classList.toggle('active', crtEnabled);
       }
 
-      function toggleAudio() {
-        const isPlaying = audioEngine.toggleAmbient();
-        audioBtn.textContent = isPlaying ? '🔊 Rain Hum' : '🔇 Sound';
-        audioBtn.classList.toggle('active', isPlaying);
+      function cycleAmbientSound() {
+        const nextMode = audioEngine.cycleMode();
+        audioBtn.textContent = nextMode.label;
+        audioBtn.classList.toggle('active', nextMode.id !== 'off');
       }
 
       function setSpeed(nextSpeed) {
@@ -2746,7 +2992,7 @@
 
       toggleHudBtn.addEventListener('click', toggleHud);
       crtBtn.addEventListener('click', toggleCrt);
-      audioBtn.addEventListener('click', toggleAudio);
+      audioBtn.addEventListener('click', cycleAmbientSound);
       speedBtn.addEventListener('click', () => {
         const presets = [0.5, 1.0, 1.5, 2.0, 3.0];
         const next = presets.find((p) => p > speedMultiplier) || presets[0];
@@ -2764,13 +3010,42 @@
         else document.exitFullscreen().catch(() => {});
       });
 
+      function applyExactTimerInput() {
+        dismissAlarm();
+        const m = Math.max(0, Math.min(999, parseInt(minInputEl.value, 10) || 0));
+        const s = Math.max(0, Math.min(59, parseInt(secInputEl.value, 10) || 0));
+        const total = Math.max(1, m * 60 + s);
+        focusDuration = total;
+        focusSeconds = total;
+        focusRunning = false;
+        focusStartBtn.textContent = 'Start';
+        syncInputsFromDuration(total);
+        updateClockAndTimer();
+      }
+
+      setExactBtn.addEventListener('click', applyExactTimerInput);
+      [minInputEl, secInputEl].forEach((inp) => {
+        inp.addEventListener('keydown', (e) => {
+          e.stopPropagation();
+          if (e.key === 'Enter') applyExactTimerInput();
+        });
+      });
+
       focusStartBtn.addEventListener('click', () => {
         audioEngine.init();
+        if (alarmRinging) {
+          dismissAlarm();
+          return;
+        }
+        if (focusSeconds <= 0) {
+          focusSeconds = focusDuration;
+        }
         focusRunning = !focusRunning;
         focusStartBtn.textContent = focusRunning ? 'Pause' : 'Start';
       });
 
       focusPresetBtn.addEventListener('click', () => {
+        dismissAlarm();
         const durations = [15 * 60, 25 * 60, 45 * 60];
         const nextIdx = (durations.indexOf(focusDuration) + 1) % durations.length;
         focusDuration = durations[nextIdx];
@@ -2778,10 +3053,12 @@
         focusSeconds = focusDuration;
         focusStartBtn.textContent = 'Start';
         focusPresetBtn.textContent = `${focusDuration / 60}m`;
+        syncInputsFromDuration(focusDuration);
         updateClockAndTimer();
       });
 
       overlayHost.querySelector('#ss-focus-reset').addEventListener('click', () => {
+        dismissAlarm();
         focusRunning = false;
         focusSeconds = focusDuration;
         focusStartBtn.textContent = 'Start';
@@ -2794,6 +3071,7 @@
 
       function onKey(e) {
         if (!document.body.contains(overlayHost)) return;
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
         const k = e.key.toUpperCase();
         if (e.key === 'Escape') {
           e.preventDefault();
@@ -2803,7 +3081,7 @@
         } else if (k === 'C') {
           toggleCrt();
         } else if (k === 'M') {
-          toggleAudio();
+          cycleAmbientSound();
         } else if (k === 'F') {
           if (!document.fullscreenElement) stageEl.requestFullscreen().catch(() => {});
           else document.exitFullscreen().catch(() => {});
