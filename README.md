@@ -89,3 +89,51 @@ In addition to the standalone modules above, `offline-arcade-lab.js` packs **30 
 │   └── cloth_physics_lab.js             # Soft-body cloth physics simulation
 └── Assets/
     └── MUSIC/                           # Background soundtrack MP3 files
+```
+
+## 🚀 Getting Started
+
+1. **Clone or download** the repository to your local machine.
+2. **Start a local web server** from the project root (recommended so audio files and ES modules load cleanly):
+   ```bash
+   npx serve .
+   ```
+   *(Or use Python: `python -m http.server 8080`)*
+3. Open `http://localhost:8080` in your browser.
+
+## 🛠️ Developer API
+
+Games and quests in the portal can interact with the theme and coin systems using the global window helpers exposed by `portal-theme.js`:
+
+* **Award Bonus Coins:**
+  ```javascript
+  window.PortalCoins?.add(2, 'Bonus Milestone');
+  ```
+* **Complete a Quest (One-Time Reward):**
+  ```javascript
+  window.PortalCoins?.completeQuest('quest_id', 3);
+  ```
+* **Control Theme or Studio Drawer:**
+  ```javascript
+  window.VritinmumTheme?.openSettings();
+  window.VritinmumTheme?.setTheme('liquid_glass');
+  ```
+
+## 🎵 Soundtrack & Music Credits
+
+All background tracks are stored locally in `Assets/MUSIC/` and played through the built-in **GX Soundtrack** player:
+
+| Track Title | File Name | Origin / Credit |
+| :--- | :--- | :--- |
+| **Restoration** | `Restoration.mp3` | Adaptive Opera GX background music track composed by **Brian Hazerjian** |
+| **SOLARIS** | `SOLARIS.mp3` | Original song **SOLARIS** by **Mathias Fritsche & Rob Landes** |
+| **Wet Hands (Orchestral)** | `wet_hands_orchestral.mp3` | Originally composed by **C418 (Daniel Rosenfeld)** for *Minecraft*; orchestral remaster by [**Gerbino Scores**](https://www.youtube.com/watch?v=3cmEMWnFySU) (*"Minecraft's Music, but I Made It 100x More Emotional"*) |
+| **Sweden (Orchestral)** | `sweden_orchestral.mp3` | Originally composed by **C418 (Daniel Rosenfeld)** for *Minecraft*; orchestral remaster by [**Gerbino Scores**](https://www.youtube.com/watch?v=3cmEMWnFySU) (*"Minecraft's Music, but I Made It 100x More Emotional"*) |
+| **Mice on Venus (Orchestral)** | `mice_on_venus_orchestral.mp3` | Originally composed by **C418 (Daniel Rosenfeld)** for *Minecraft*; orchestral remaster by [**Gerbino Scores**](https://www.youtube.com/watch?v=3cmEMWnFySU) (*"Minecraft's Music, but I Made It 100x More Emotional"*) |
+
+## 🙌 Credits & Attributions
+
+* **Portal Architecture, Liquid Logic UI & Game Suite:** Built for the **Vritinmum Educational Games Portal**.
+* **UI Inspiration:** Corner music dock and equalizer design inspired by **Opera GX**.
+* **Icons:** [Lucide Icons](https://lucide.dev/) (loaded via jsDelivr / cdnjs).
+* **Styling & Typography:** [Tailwind CSS](https://tailwindcss.com/) and [Google Fonts](https://fonts.google.com/) (*Inter*, *Space Grotesk*, *Outfit*, *JetBrains Mono*, *Fira Code*, *Merriweather*).
