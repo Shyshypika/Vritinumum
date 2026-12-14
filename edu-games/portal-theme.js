@@ -477,7 +477,8 @@
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
   }
 
-  function buildCustomThemeObject(name, bgHex, accentHex, accent2Hex) {
+  function buildCustomThemeObject(name, bgHex, accentHex, accent2Hex, textHex = '#f8fafc', mutedHex = '#cbd5e1', cardBgHex = '') {
+    const resolvedCardHex = cardBgHex || bgHex;
     return {
       name: name || 'Custom Studio Theme',
       badge: 'CUSTOM',
@@ -485,12 +486,13 @@
       isCustom: true,
       bg: bgHex,
       bgGrad: `radial-gradient(circle at 18% 15%, ${hexToRgba(accentHex, 0.3)} 0%, transparent 48%), radial-gradient(circle at 82% 80%, ${hexToRgba(accent2Hex, 0.28)} 0%, transparent 50%), ${bgHex}`,
-      surface: hexToRgba(bgHex, 0.65),
-      surface2: hexToRgba(accentHex, 0.16),
+      surface: hexToRgba(resolvedCardHex, 0.72),
+      surface2: hexToRgba(resolvedCardHex, 0.88),
+      cardBg: resolvedCardHex,
       headerBg: hexToRgba(bgHex, 0.84),
-      border: hexToRgba(accentHex, 0.35),
-      text: '#f8fafc',
-      muted: '#cbd5e1',
+      border: hexToRgba(accentHex, 0.38),
+      text: textHex || '#f8fafc',
+      muted: mutedHex || '#cbd5e1',
       accent: accentHex,
       accent2: accent2Hex,
       forceGlass: true
@@ -506,10 +508,13 @@
     fontFamily: 'inter',
     customTextColor: '',
     customMutedColor: '',
+    customCardBgColor: '',
     fontWeightBoldness: '800',
     uiScale: 100,
     compactCards: false
   };
+
+  let previewThemeObj = null; // Live unsaved preview theme (from Forge or locked theme)
 
   let settings = { ...DEFAULT_SETTINGS };
   try {
@@ -680,7 +685,29 @@
         filter: brightness(1.12);
       }
 
-      body.vrit-liquid-logic .thumb-wrap { background: rgba(8, 13, 26, 0.36) !important; }
+      /* THEME-AWARE LAUNCH CARDS, THUMBNAILS & LAUNCH BUTTONS */
+      .game-card, .app-card, .quest-card, [data-game-card] {
+        background: var(--surface) !important;
+        border-color: var(--border) !important;
+        color: var(--text) !important;
+      }
+      .game-card .card-body, .game-card .card-footer, .game-card .card-meta {
+        background: transparent !important;
+        color: var(--text) !important;
+      }
+      .game-card p, .game-card .card-desc, .game-card .card-sub {
+        color: var(--muted) !important;
+      }
+      .thumb-wrap, .card-thumb, .game-thumb {
+        background: var(--surface-2) !important;
+        border-bottom: 1px solid var(--border) !important;
+      }
+      .card-btn, .launch-btn, a.card-btn, button.card-btn {
+        background: linear-gradient(135deg, var(--accent), var(--accent-2)) !important;
+        color: var(--text) !important;
+        border-color: var(--border) !important;
+      }
+      body.vrit-liquid-logic .thumb-wrap { background: var(--surface-2) !important; }
       body.vrit-compact .games-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important; gap: 14px !important; }
       body.vrit-compact .thumb-wrap { height: 118px !important; }
 
@@ -871,16 +898,20 @@
 
   function applyThemeAndSettings() {
     const allThemes = getAllThemes();
-    const t = allThemes[settings.theme] || BUILTIN_THEMES.liquid_glass;
+    const baseTheme = allThemes[settings.theme] || BUILTIN_THEMES.liquid_glass;
+    const t = previewThemeObj || baseTheme;
     const f = FONTS[settings.fontFamily] || FONTS.inter;
     const root = document.documentElement;
 
-    const activeText = settings.customTextColor || t.text;
-    const activeMuted = settings.customMutedColor || t.muted;
+    const activeText = previewThemeObj ? t.text : (settings.customTextColor || t.text);
+    const activeMuted = previewThemeObj ? t.muted : (settings.customMutedColor || t.muted);
+    const customCardBg = !previewThemeObj && settings.customCardBgColor ? settings.customCardBgColor : '';
+    const activeSurface = customCardBg ? hexToRgba(customCardBg, 0.72) : t.surface;
+    const activeSurface2 = customCardBg ? hexToRgba(customCardBg, 0.88) : t.surface2;
 
     root.style.setProperty('--bg', t.bg);
-    root.style.setProperty('--surface', t.surface);
-    root.style.setProperty('--surface-2', t.surface2);
+    root.style.setProperty('--surface', activeSurface);
+    root.style.setProperty('--surface-2', activeSurface2);
     root.style.setProperty('--border', t.border);
     root.style.setProperty('--text', activeText);
     root.style.setProperty('--muted', activeMuted);
@@ -900,6 +931,12 @@
       headerEl.style.borderBottomColor = t.border;
     }
 
+    // Update ambient orbs to match theme accents
+    const orb1 = document.querySelector('.vrit-orb.one');
+    const orb2 = document.querySelector('.vrit-orb.two');
+    if (orb1) orb1.style.background = t.accent;
+    if (orb2) orb2.style.background = t.accent2;
+
     document.body.classList.toggle('vrit-liquid-logic', Boolean(settings.liquidLogic));
     document.body.classList.toggle('vrit-specular', Boolean(settings.specularSheen));
     document.body.classList.toggle('vrit-compact', Boolean(settings.compactCards));
@@ -909,7 +946,16 @@
       orbsEl.style.opacity = settings.ambientOrbs && settings.liquidLogic ? '1' : '0';
     }
 
-    saveSettings();
+    const previewBanner = document.getElementById('vrit-preview-banner');
+    if (previewBanner) {
+      previewBanner.style.display = previewThemeObj ? 'flex' : 'none';
+      const pName = document.getElementById('vrit-preview-banner-name');
+      if (pName && previewThemeObj) pName.textContent = previewThemeObj.name;
+    }
+
+    if (!previewThemeObj) {
+      saveSettings();
+    }
     syncSettingsDrawerUI();
   }
 
@@ -1218,11 +1264,15 @@
     container.innerHTML = Object.entries(allThemes)
       .map(([key, th]) => {
         const isUnlocked = th.cost === 0 || economy.unlockedThemes.includes(key) || th.isCustom;
-        const isActive = key === settings.theme;
+        const isActive = !previewThemeObj && key === settings.theme;
+        const isPreviewing = previewThemeObj && previewThemeObj._previewKey === key;
         let badgeText = th.badge;
         let badgeStyle = 'background:rgba(255,255,255,0.12); color:#f8fafc;';
 
-        if (isActive) {
+        if (isPreviewing) {
+          badgeText = '👁️ PREVIEW';
+          badgeStyle = 'background:rgba(192,132,252,0.32); color:#e9d5ff;';
+        } else if (isActive) {
           badgeText = '✓ ACTIVE';
           badgeStyle = 'background:rgba(34,197,94,0.28); color:#86efac;';
         } else if (!isUnlocked) {
@@ -1231,19 +1281,45 @@
         }
 
         return `
-          <button class="vrit-theme-card ${isActive ? 'active' : ''} ${!isUnlocked ? 'locked' : ''}" data-vrittheme="${key}">
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;">
-              <span style="display:inline-flex; gap:4px;">
-                <span style="width:10px; height:10px; border-radius:99px; background:${th.accent};"></span>
-                <span style="width:10px; height:10px; border-radius:99px; background:${th.accent2};"></span>
-              </span>
-              <span style="font-size:0.62rem; font-weight:800; padding:2px 6px; border-radius:99px; ${badgeStyle}">${badgeText}</span>
+          <div class="vrit-theme-card ${isActive || isPreviewing ? 'active' : ''} ${!isUnlocked ? 'locked' : ''}" data-vrittheme="${key}" style="display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+            <div>
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;">
+                <span style="display:inline-flex; gap:4px;">
+                  <span style="width:10px; height:10px; border-radius:99px; background:${th.accent};"></span>
+                  <span style="width:10px; height:10px; border-radius:99px; background:${th.accent2};"></span>
+                  <span style="width:10px; height:10px; border-radius:99px; background:${th.text}; border:1px solid rgba(255,255,255,0.3);"></span>
+                </span>
+                <span style="font-size:0.62rem; font-weight:800; padding:2px 6px; border-radius:99px; ${badgeStyle}">${badgeText}</span>
+              </div>
+              <div style="font-size:0.78rem; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${th.name}</div>
             </div>
-            <div style="font-size:0.78rem; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${th.name}</div>
-          </button>
+            ${!isUnlocked ? `
+              <div style="display:flex; gap:4px; margin-top:2px;">
+                <button type="button" data-preview-theme="${key}" style="flex:1; background:rgba(139,92,246,0.28); border:1px solid rgba(192,132,252,0.45); color:#e9d5ff; border-radius:6px; padding:3px 5px; font-size:0.66rem; font-weight:800; cursor:pointer;">
+                  👁️ Preview
+                </button>
+                <button type="button" data-buy-theme="${key}" style="flex:1; background:rgba(250,204,21,0.22); border:1px solid rgba(250,204,21,0.45); color:#fde047; border-radius:6px; padding:3px 5px; font-size:0.66rem; font-weight:800; cursor:pointer;">
+                  Buy ${th.cost} 🪙
+                </button>
+              </div>
+            ` : ''}
+          </div>
         `;
       })
       .join('');
+
+    container.querySelectorAll('[data-preview-theme]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const key = btn.getAttribute('data-preview-theme');
+        const th = getAllThemes()[key];
+        if (!th) return;
+        previewThemeObj = { ...th, _previewKey: key };
+        if (th.forceGlass) settings.liquidLogic = true;
+        applyThemeAndSettings();
+        showCoinToast(`👁️ Previewing "${th.name}" (Unsaved)`);
+      });
+    });
 
     container.querySelectorAll('[data-vrittheme]').forEach((card) => {
       card.addEventListener('click', () => {
@@ -1254,7 +1330,7 @@
         const isUnlocked = th.cost === 0 || economy.unlockedThemes.includes(key) || th.isCustom;
         if (!isUnlocked) {
           if (economy.coins < th.cost) {
-            showCoinToast(`🔒 Need ${th.cost - economy.coins} more 🪙! Play games or claim Quests.`);
+            showCoinToast(`🔒 Need ${th.cost - economy.coins} more 🪙! Use 👁️ Preview to try it first.`);
             return;
           }
           economy.coins -= th.cost;
@@ -1264,9 +1340,11 @@
           showCoinToast(`🎉 Unlocked ${th.name}!`);
         }
 
+        previewThemeObj = null;
         settings.theme = key;
         settings.customTextColor = '';
         settings.customMutedColor = '';
+        settings.customCardBgColor = '';
         if (th.forceGlass) settings.liquidLogic = true;
         applyThemeAndSettings();
       });
@@ -1335,6 +1413,16 @@
           <button id="vrit-close-settings-btn" style="background:rgba(30,41,59,0.7); border:1px solid rgba(255,255,255,0.2); color:#fff; width:34px; height:34px; border-radius:10px; font-size:1.2rem; cursor:pointer;">&times;</button>
         </div>
 
+        <!-- LIVE PREVIEW BANNER (SHOWN WHEN PREVIEWING UNLOCKED OR FORGE THEME) -->
+        <div id="vrit-preview-banner" style="display:none; justify-content:space-between; align-items:center; gap:8px; background:rgba(168,85,247,0.22); border:1px solid rgba(192,132,252,0.55); border-radius:12px; padding:9px 12px;">
+          <div style="font-size:0.76rem; color:#f3e8ff;">
+            👁️ Previewing: <strong id="vrit-preview-banner-name">Theme</strong>
+          </div>
+          <button type="button" id="vrit-exit-preview-btn" style="background:rgba(15,23,42,0.85); border:1px solid rgba(255,255,255,0.25); color:#fff; padding:4px 9px; border-radius:7px; font-size:0.7rem; font-weight:800; cursor:pointer;">
+            Exit Preview
+          </button>
+        </div>
+
         <!-- COIN WALLET BANNER -->
         <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(250,204,21,0.12); border:1px solid rgba(250,204,21,0.35); border-radius:12px; padding:10px 12px;">
           <div>
@@ -1356,12 +1444,12 @@
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <span style="font-size:0.74rem; font-weight:800; color:#fde047; text-transform:uppercase;">2. Theme Collection</span>
-            <span style="font-size:0.68rem; color:#94a3b8;">6 Free + Unlockables</span>
+            <span style="font-size:0.68rem; color:#94a3b8;">Preview Free • Buy w/ 🪙</span>
           </div>
           <div class="vrit-theme-grid" id="vrit-theme-cards"></div>
         </div>
 
-        <!-- 3. CUSTOM THEME BUILDER -->
+        <!-- 3. CUSTOM THEME BUILDER (WITH FONT COLOR, CARD BACKDROP & LIVE PREVIEW) -->
         <div style="display:flex; flex-direction:column; gap:8px; background:rgba(30,41,59,0.45); border:1px solid rgba(255,255,255,0.15); border-radius:12px; padding:11px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span style="font-size:0.74rem; font-weight:800; color:#c084fc; text-transform:uppercase;">3. Custom Theme Forge</span>
@@ -1369,22 +1457,39 @@
           </div>
           <input type="text" id="vrit-custom-theme-name" placeholder="Theme Name (e.g. Cyber Lime)" maxlength="24" style="background:#0f172a; border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:8px; padding:7px 10px; font-size:0.8rem;" />
           <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
-            <label style="display:flex; flex-direction:column; align-items:center; gap:3px; font-size:0.7rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:6px; border-radius:8px;">
+            <label style="display:flex; flex-direction:column; align-items:center; gap:3px; font-size:0.68rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:6px; border-radius:8px; cursor:pointer;">
               <span>Backdrop</span>
-              <input type="color" id="vrit-custom-bg" value="#090d16" style="width:100%; height:24px; border:none; background:transparent; cursor:pointer;" />
+              <input type="color" id="vrit-custom-bg" value="#090d16" style="width:100%; height:22px; border:none; background:transparent; cursor:pointer;" />
             </label>
-            <label style="display:flex; flex-direction:column; align-items:center; gap:3px; font-size:0.7rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:6px; border-radius:8px;">
+            <label style="display:flex; flex-direction:column; align-items:center; gap:3px; font-size:0.68rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:6px; border-radius:8px; cursor:pointer;">
               <span>Accent 1</span>
-              <input type="color" id="vrit-custom-acc1" value="#22c55e" style="width:100%; height:24px; border:none; background:transparent; cursor:pointer;" />
+              <input type="color" id="vrit-custom-acc1" value="#22c55e" style="width:100%; height:22px; border:none; background:transparent; cursor:pointer;" />
             </label>
-            <label style="display:flex; flex-direction:column; align-items:center; gap:3px; font-size:0.7rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:6px; border-radius:8px;">
+            <label style="display:flex; flex-direction:column; align-items:center; gap:3px; font-size:0.68rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:6px; border-radius:8px; cursor:pointer;">
               <span>Accent 2</span>
-              <input type="color" id="vrit-custom-acc2" value="#38bdf8" style="width:100%; height:24px; border:none; background:transparent; cursor:pointer;" />
+              <input type="color" id="vrit-custom-acc2" value="#38bdf8" style="width:100%; height:22px; border:none; background:transparent; cursor:pointer;" />
+            </label>
+            <label style="display:flex; flex-direction:column; align-items:center; gap:3px; font-size:0.68rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:6px; border-radius:8px; cursor:pointer;">
+              <span>Font Color</span>
+              <input type="color" id="vrit-custom-text" value="#f8fafc" style="width:100%; height:22px; border:none; background:transparent; cursor:pointer;" />
+            </label>
+            <label style="display:flex; flex-direction:column; align-items:center; gap:3px; font-size:0.68rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:6px; border-radius:8px; cursor:pointer;">
+              <span>Muted Font</span>
+              <input type="color" id="vrit-custom-muted" value="#cbd5e1" style="width:100%; height:22px; border:none; background:transparent; cursor:pointer;" />
+            </label>
+            <label style="display:flex; flex-direction:column; align-items:center; gap:3px; font-size:0.68rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:6px; border-radius:8px; cursor:pointer;">
+              <span>Game Cards</span>
+              <input type="color" id="vrit-custom-cardbg" value="#131c31" style="width:100%; height:22px; border:none; background:transparent; cursor:pointer;" />
             </label>
           </div>
-          <button id="vrit-create-custom-theme-btn" style="background:linear-gradient(135deg,#8b5cf6,#ec4899); border:none; color:#fff; padding:8px; border-radius:9px; font-size:0.78rem; font-weight:800; cursor:pointer;">
-            ✨ Forge &amp; Equip Custom Theme (${CUSTOM_THEME_COST} 🪙)
-          </button>
+          <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:6px;">
+            <button type="button" id="vrit-preview-custom-theme-btn" style="background:rgba(56,189,248,0.2); border:1px solid rgba(56,189,248,0.45); color:#7dd3fc; padding:8px 6px; border-radius:9px; font-size:0.75rem; font-weight:800; cursor:pointer;">
+              👁️ Live Preview
+            </button>
+            <button type="button" id="vrit-create-custom-theme-btn" style="background:linear-gradient(135deg,#8b5cf6,#ec4899); border:none; color:#fff; padding:8px; border-radius:9px; font-size:0.75rem; font-weight:800; cursor:pointer;">
+              ✨ Buy &amp; Equip (${CUSTOM_THEME_COST} 🪙)
+            </button>
+          </div>
         </div>
 
         <!-- GX SOUNDTRACK MINI BAR IN STUDIO -->
@@ -1425,23 +1530,27 @@
           </label>
         </div>
 
-        <!-- 5. TYPOGRAPHY & FONT COLOR STUDIO -->
+        <!-- 5. TYPOGRAPHY, FONT COLOR & CARD BACKDROP STUDIO -->
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <div style="font-size:0.74rem; font-weight:800; color:#c084fc; text-transform:uppercase;">5. Font Family &amp; Text Colors</div>
+          <div style="font-size:0.74rem; font-weight:800; color:#c084fc; text-transform:uppercase;">5. Font Family, Text &amp; Card Colors</div>
           <div class="vrit-toggle-row" style="flex-direction:column; align-items:stretch; gap:6px;">
             <span style="font-size:0.78rem; color:#cbd5e1;">Active Portal &amp; Lab Font</span>
             <select id="vrit-sel-font" style="background:#0f172a; border:1px solid rgba(255,255,255,0.22); color:#fff; border-radius:8px; padding:7px 10px; font-size:0.82rem; font-weight:700;">
               ${Object.entries(FONTS).map(([key, fo]) => `<option value="${key}">${fo.name}</option>`).join('')}
             </select>
           </div>
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-            <label class="vrit-toggle-row" style="cursor:pointer; padding:8px 10px;">
-              <span style="font-size:0.78rem;">Primary Text</span>
-              <input type="color" id="vrit-col-text" value="#f8fafc" style="width:28px; height:24px; border:none; background:transparent; cursor:pointer;" />
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+            <label class="vrit-toggle-row" style="cursor:pointer; padding:7px 8px; flex-direction:column; align-items:center; gap:4px;">
+              <span style="font-size:0.7rem;">Primary Font</span>
+              <input type="color" id="vrit-col-text" value="#f8fafc" style="width:100%; height:22px; border:none; background:transparent; cursor:pointer;" />
             </label>
-            <label class="vrit-toggle-row" style="cursor:pointer; padding:8px 10px;">
-              <span style="font-size:0.78rem;">Muted Text</span>
-              <input type="color" id="vrit-col-muted" value="#cbd5e1" style="width:28px; height:24px; border:none; background:transparent; cursor:pointer;" />
+            <label class="vrit-toggle-row" style="cursor:pointer; padding:7px 8px; flex-direction:column; align-items:center; gap:4px;">
+              <span style="font-size:0.7rem;">Muted Font</span>
+              <input type="color" id="vrit-col-muted" value="#cbd5e1" style="width:100%; height:22px; border:none; background:transparent; cursor:pointer;" />
+            </label>
+            <label class="vrit-toggle-row" style="cursor:pointer; padding:7px 8px; flex-direction:column; align-items:center; gap:4px;">
+              <span style="font-size:0.7rem;">Game Cards</span>
+              <input type="color" id="vrit-col-cardbg" value="#131c31" style="width:100%; height:22px; border:none; background:transparent; cursor:pointer;" />
             </label>
           </div>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -1455,7 +1564,7 @@
               </select>
             </div>
             <button id="vrit-reset-fontcol-btn" style="background:rgba(30,41,59,0.75); border:1px solid rgba(255,255,255,0.18); color:#e2e8f0; border-radius:10px; font-size:0.75rem; font-weight:700; cursor:pointer; padding:8px;">
-              ↺ Theme Font Colors
+              ↺ Reset Custom Colors
             </button>
           </div>
         </div>
@@ -1489,35 +1598,86 @@
 
     document.body.appendChild(backdrop);
 
+    function exitThemePreview(silent = false) {
+      if (!previewThemeObj) return;
+      previewThemeObj = null;
+      applyThemeAndSettings();
+      if (!silent) showCoinToast('Exited theme preview');
+    }
+
     backdrop.addEventListener('click', (e) => {
-      if (e.target.id === 'vrit-settings-backdrop') backdrop.classList.remove('open');
+      if (e.target.id === 'vrit-settings-backdrop') {
+        exitThemePreview(true);
+        backdrop.classList.remove('open');
+      }
     });
     document.getElementById('vrit-close-settings-btn').addEventListener('click', () => {
+      exitThemePreview(true);
       backdrop.classList.remove('open');
     });
+    document.getElementById('vrit-exit-preview-btn').addEventListener('click', () => {
+      exitThemePreview(false);
+    });
 
-    // Custom Theme Forge Handler
-    document.getElementById('vrit-create-custom-theme-btn').addEventListener('click', () => {
-      if (economy.coins < CUSTOM_THEME_COST) {
-        showCoinToast(`🔒 Need ${CUSTOM_THEME_COST - economy.coins} more 🪙 to forge a Custom Theme!`);
-        return;
-      }
+    function readForgeInputs() {
       const rawName = (document.getElementById('vrit-custom-theme-name').value || '').trim();
       const name = rawName || `Custom #${Object.keys(economy.customThemes).length + 1}`;
       const bgHex = document.getElementById('vrit-custom-bg').value || '#090d16';
       const acc1Hex = document.getElementById('vrit-custom-acc1').value || '#22c55e';
       const acc2Hex = document.getElementById('vrit-custom-acc2').value || '#38bdf8';
+      const textHex = document.getElementById('vrit-custom-text').value || '#f8fafc';
+      const mutedHex = document.getElementById('vrit-custom-muted').value || '#cbd5e1';
+      const cardBgHex = document.getElementById('vrit-custom-cardbg').value || '#131c31';
+      return { name, bgHex, acc1Hex, acc2Hex, textHex, mutedHex, cardBgHex };
+    }
+
+    function updateForgeLivePreview(notify = false) {
+      const { name, bgHex, acc1Hex, acc2Hex, textHex, mutedHex, cardBgHex } = readForgeInputs();
+      previewThemeObj = {
+        ...buildCustomThemeObject(name, bgHex, acc1Hex, acc2Hex, textHex, mutedHex, cardBgHex),
+        _previewKey: 'custom_forge_preview'
+      };
+      settings.liquidLogic = true;
+      applyThemeAndSettings();
+      if (notify) showCoinToast(`👁️ Previewing "${name}" before buying!`);
+    }
+
+    document.getElementById('vrit-preview-custom-theme-btn').addEventListener('click', () => {
+      updateForgeLivePreview(true);
+    });
+
+    // Live-update preview automatically if user tweaks Forge inputs while previewing
+    ['vrit-custom-theme-name', 'vrit-custom-bg', 'vrit-custom-acc1', 'vrit-custom-acc2', 'vrit-custom-text', 'vrit-custom-muted', 'vrit-custom-cardbg'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('input', () => {
+          if (previewThemeObj && previewThemeObj._previewKey === 'custom_forge_preview') {
+            updateForgeLivePreview(false);
+          }
+        });
+      }
+    });
+
+    // Custom Theme Forge Purchase Handler
+    document.getElementById('vrit-create-custom-theme-btn').addEventListener('click', () => {
+      if (economy.coins < CUSTOM_THEME_COST) {
+        showCoinToast(`🔒 Need ${CUSTOM_THEME_COST - economy.coins} more 🪙! Use 👁️ Live Preview to test it first.`);
+        return;
+      }
+      const { name, bgHex, acc1Hex, acc2Hex, textHex, mutedHex, cardBgHex } = readForgeInputs();
 
       const customKey = 'custom_' + Date.now();
       economy.coins -= CUSTOM_THEME_COST;
-      economy.customThemes[customKey] = buildCustomThemeObject(name, bgHex, acc1Hex, acc2Hex);
+      economy.customThemes[customKey] = buildCustomThemeObject(name, bgHex, acc1Hex, acc2Hex, textHex, mutedHex, cardBgHex);
       economy.unlockedThemes.push(customKey);
       saveEconomy();
 
+      previewThemeObj = null;
       document.getElementById('vrit-custom-theme-name').value = '';
       settings.theme = customKey;
       settings.customTextColor = '';
       settings.customMutedColor = '';
+      settings.customCardBgColor = '';
       settings.liquidLogic = true;
       applyThemeAndSettings();
       showCoinToast(`✨ Forged & equipped "${name}"!`);
@@ -1536,10 +1696,11 @@
     document.getElementById('vrit-chk-specular').addEventListener('change', (e) => { settings.specularSheen = e.target.checked; applyThemeAndSettings(); });
     document.getElementById('vrit-chk-orbs').addEventListener('change', (e) => { settings.ambientOrbs = e.target.checked; applyThemeAndSettings(); });
     document.getElementById('vrit-sel-font').addEventListener('change', (e) => { settings.fontFamily = e.target.value; applyThemeAndSettings(); });
-    document.getElementById('vrit-col-text').addEventListener('input', (e) => { settings.customTextColor = e.target.value; applyThemeAndSettings(); });
-    document.getElementById('vrit-col-muted').addEventListener('input', (e) => { settings.customMutedColor = e.target.value; applyThemeAndSettings(); });
+    document.getElementById('vrit-col-text').addEventListener('input', (e) => { previewThemeObj = null; settings.customTextColor = e.target.value; applyThemeAndSettings(); });
+    document.getElementById('vrit-col-muted').addEventListener('input', (e) => { previewThemeObj = null; settings.customMutedColor = e.target.value; applyThemeAndSettings(); });
+    document.getElementById('vrit-col-cardbg').addEventListener('input', (e) => { previewThemeObj = null; settings.customCardBgColor = e.target.value; applyThemeAndSettings(); });
     document.getElementById('vrit-sel-weight').addEventListener('change', (e) => { settings.fontWeightBoldness = e.target.value; applyThemeAndSettings(); });
-    document.getElementById('vrit-reset-fontcol-btn').addEventListener('click', () => { settings.customTextColor = ''; settings.customMutedColor = ''; applyThemeAndSettings(); });
+    document.getElementById('vrit-reset-fontcol-btn').addEventListener('click', () => { previewThemeObj = null; settings.customTextColor = ''; settings.customMutedColor = ''; settings.customCardBgColor = ''; applyThemeAndSettings(); });
     document.getElementById('vrit-rng-scale').addEventListener('input', (e) => { settings.uiScale = Number(e.target.value); applyThemeAndSettings(); });
     document.getElementById('vrit-chk-compact').addEventListener('change', (e) => { settings.compactCards = e.target.checked; applyThemeAndSettings(); });
     document.getElementById('vrit-reset-ui-btn').addEventListener('click', () => { settings = { ...DEFAULT_SETTINGS }; applyThemeAndSettings(); });
@@ -1564,6 +1725,7 @@
     const selFont = document.getElementById('vrit-sel-font');
     const colText = document.getElementById('vrit-col-text');
     const colMuted = document.getElementById('vrit-col-muted');
+    const colCardBg = document.getElementById('vrit-col-cardbg');
     const selWeight = document.getElementById('vrit-sel-weight');
     const rngScale = document.getElementById('vrit-rng-scale');
     const scaleVal = document.getElementById('vrit-scale-val');
@@ -1577,6 +1739,7 @@
     if (selFont) selFont.value = settings.fontFamily;
     if (colText) colText.value = settings.customTextColor || t.text;
     if (colMuted) colMuted.value = settings.customMutedColor || t.muted;
+    if (colCardBg) colCardBg.value = settings.customCardBgColor || t.cardBg || t.bg || '#131c31';
     if (selWeight) selWeight.value = settings.fontWeightBoldness || '800';
     if (rngScale) rngScale.value = settings.uiScale;
     if (scaleVal) scaleVal.textContent = `${settings.uiScale}%`;
