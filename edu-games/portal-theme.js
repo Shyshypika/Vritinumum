@@ -1,4 +1,4 @@
-// Centralized CDN Loader, Liquid Logic Button Physics, Typography Studio & GX Music Player
+// Centralized CDN Loader, Liquid Logic Button Physics, Quests, Custom Theme Builder & GX Music Player
 // File: edu-games/portal-theme.js
 
 (function () {
@@ -46,41 +46,232 @@
   );
 
   // =========================================================================
-  // 2. THEMES, FONTS & PERSISTENT SETTINGS
+  // 2. COIN ECONOMY, QUESTS & PLAYTIME TRACKER (1 Coin / 5 Mins Across All Games)
+  // =========================================================================
+  const ECONOMY_KEY = 'vritinmum_coin_economy_v2';
+  const FIVE_MINS_SEC = 300; // 300s = 5 minutes = 1 coin
+  const CUSTOM_THEME_COST = 4;
+
+  const DEFAULT_UNLOCKED = [
+    'liquid_glass',
+    'midnight',
+    'daylight_glass',
+    'emerald_matrix',
+    'royal_nebula',
+    'crimson_reactor'
+  ];
+
+  const QUEST_DEFS = [
+    {
+      id: 'q_play_5m',
+      title: 'Warm-Up Session',
+      desc: 'Play any game or quest for 5 minutes',
+      target: 300,
+      reward: 2,
+      getProgress: (eco) => eco.totalPlaySeconds
+    },
+    {
+      id: 'q_explorer_3',
+      title: 'Arcade Explorer',
+      desc: 'Launch 3 different games or quests',
+      target: 3,
+      reward: 3,
+      getProgress: (eco) => eco.gamesPlayed.length
+    },
+    {
+      id: 'q_play_15m',
+      title: 'Marathon Scholar',
+      desc: 'Reach 15 minutes of active play',
+      target: 900,
+      reward: 5,
+      getProgress: (eco) => eco.totalPlaySeconds
+    },
+    {
+      id: 'q_stylist',
+      title: 'Theme Creator',
+      desc: 'Unlock a theme or forge a Custom Theme',
+      target: 1,
+      reward: 2,
+      getProgress: (eco) =>
+        Math.max(0, eco.unlockedThemes.length - DEFAULT_UNLOCKED.length) +
+        Object.keys(eco.customThemes).length
+    }
+  ];
+
+  let economy = {
+    coins: 0,
+    playSeconds: 0,
+    totalPlaySeconds: 0,
+    gamesPlayed: [],
+    unlockedThemes: [...DEFAULT_UNLOCKED],
+    customThemes: {},
+    claimedQuests: {},
+    rewardedQuests: {}
+  };
+
+  try {
+    const rawEco = JSON.parse(localStorage.getItem(ECONOMY_KEY));
+    if (rawEco && typeof rawEco === 'object') {
+      economy = { ...economy, ...rawEco };
+      economy.unlockedThemes = Array.from(
+        new Set([...DEFAULT_UNLOCKED, ...(Array.isArray(economy.unlockedThemes) ? economy.unlockedThemes : [])])
+      );
+      if (!Array.isArray(economy.gamesPlayed)) economy.gamesPlayed = [];
+      if (!economy.customThemes || typeof economy.customThemes !== 'object') economy.customThemes = {};
+      if (!economy.claimedQuests || typeof economy.claimedQuests !== 'object') economy.claimedQuests = {};
+      if (!economy.rewardedQuests || typeof economy.rewardedQuests !== 'object') economy.rewardedQuests = {};
+    }
+  } catch (e) {}
+
+  function saveEconomy() {
+    try {
+      localStorage.setItem(ECONOMY_KEY, JSON.stringify(economy));
+    } catch (e) {}
+  }
+
+  function showCoinToast(msg) {
+    const el = document.createElement('div');
+    el.textContent = msg;
+    Object.assign(el.style, {
+      position: 'fixed',
+      bottom: '84px',
+      right: '18px',
+      zIndex: '99999',
+      background: 'rgba(12, 19, 34, 0.95)',
+      backdropFilter: 'blur(14px)',
+      color: '#fde047',
+      border: '1px solid rgba(250, 204, 21, 0.48)',
+      borderRadius: '12px',
+      padding: '10px 15px',
+      fontWeight: '800',
+      fontSize: '0.82rem',
+      boxShadow: '0 10px 28px rgba(0, 0, 0, 0.5)',
+      transition: 'opacity 0.25s ease'
+    });
+    document.body.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      setTimeout(() => el.remove(), 260);
+    }, 3000);
+  }
+
+  function getActiveGameSlug() {
+    const h = (window.location.hash || '').trim();
+    if (h && h !== '#/' && h !== '#') return h.toLowerCase();
+    const p = (window.location.pathname || '').toLowerCase();
+    if (p.includes('/play/') || p.includes('quest') || p.includes('game')) return p;
+    return '';
+  }
+
+  function isPlayingGameOrQuest() {
+    const h = (window.location.hash || '').toLowerCase();
+    const p = (window.location.pathname || '').toLowerCase();
+    const activeStage = Boolean(
+      document.querySelector(
+        '#oal-game-mount, #play-container, .quest-stage, [data-game-active="true"], #game-mount canvas'
+      )
+    );
+    return (
+      h.includes('/play/') ||
+      h.includes('quest') ||
+      h.includes('game') ||
+      p.includes('/play/') ||
+      activeStage
+    );
+  }
+
+  function recordCurrentGameSession() {
+    if (!isPlayingGameOrQuest()) return;
+    const slug = getActiveGameSlug() || 'active_stage';
+    if (!economy.gamesPlayed.includes(slug)) {
+      economy.gamesPlayed.push(slug);
+      saveEconomy();
+    }
+  }
+
+  function syncCoinUI() {
+    const pillCount = document.getElementById('vrit-coin-pill-count');
+    const pillTimer = document.getElementById('vrit-coin-pill-timer');
+    const drawerCoins = document.getElementById('vrit-drawer-coins');
+    const drawerTimer = document.getElementById('vrit-drawer-coin-timer');
+
+    const rem = Math.max(0, FIVE_MINS_SEC - economy.playSeconds);
+    const m = Math.floor(rem / 60);
+    const s = String(rem % 60).padStart(2, '0');
+    const timeStr = `${m}:${s}`;
+
+    if (pillCount) pillCount.textContent = `🪙 ${economy.coins}`;
+    if (pillTimer) pillTimer.textContent = timeStr;
+    if (drawerCoins) drawerCoins.textContent = `🪙 ${economy.coins} Coins`;
+    if (drawerTimer) drawerTimer.textContent = `Next coin in ${timeStr} of play`;
+  }
+
+  // Earn 1 coin every 5 minutes (300s) of active play across all games & quests
+  setInterval(() => {
+    if (document.hidden) return;
+    if (!isPlayingGameOrQuest()) return;
+
+    recordCurrentGameSession();
+    economy.playSeconds += 1;
+    economy.totalPlaySeconds += 1;
+
+    if (economy.playSeconds >= FIVE_MINS_SEC) {
+      const gained = Math.floor(economy.playSeconds / FIVE_MINS_SEC);
+      economy.playSeconds %= FIVE_MINS_SEC;
+      economy.coins += gained;
+      showCoinToast(`🪙 +${gained} Coin earned for 5 mins of play!`);
+    }
+    saveEconomy();
+    syncCoinUI();
+    if (typeof syncQuestsUI === 'function') syncQuestsUI();
+  }, 1000);
+
+  window.addEventListener('hashchange', recordCurrentGameSession);
+
+  // Public Coin & Quest API for all games and quests
+  window.PortalCoins = {
+    getCoins: () => economy.coins,
+    add(amount, reason = '') {
+      const n = Math.max(0, Math.floor(Number(amount) || 0));
+      if (!n) return;
+      economy.coins += n;
+      saveEconomy();
+      syncCoinUI();
+      if (typeof syncSettingsDrawerUI === 'function') syncSettingsDrawerUI();
+      showCoinToast(`🪙 +${n} Coin${n > 1 ? 's' : ''}${reason ? ` • ${reason}` : ''}!`);
+    },
+    completeQuest(questId, bonusCoins = 2) {
+      const qid = String(questId || window.location.hash || '').trim();
+      if (!qid || economy.rewardedQuests[qid]) return;
+      economy.rewardedQuests[qid] = true;
+      this.add(bonusCoins, 'Quest Cleared');
+    }
+  };
+
+  window.addEventListener('quest:completed', (e) => {
+    const id = e.detail?.id || window.location.hash;
+    window.PortalCoins.completeQuest(id, e.detail?.coins || 2);
+  });
+
+  // =========================================================================
+  // 3. BUILT-IN + CUSTOM THEMES, FONTS & PERSISTENT SETTINGS
   // =========================================================================
   const STORAGE_KEY = 'vritinmum_ui_settings_v2';
 
   const FONTS = {
-    inter: {
-      name: 'Inter (Clean UI)',
-      stack: "'Inter', system-ui, -apple-system, sans-serif"
-    },
-    space: {
-      name: 'Space Grotesk (Sci-Fi)',
-      stack: "'Space Grotesk', 'Inter', sans-serif"
-    },
-    outfit: {
-      name: 'Outfit (Modern Geometric)',
-      stack: "'Outfit', 'Inter', sans-serif"
-    },
-    jetbrains: {
-      name: 'JetBrains Mono (Code)',
-      stack: "'JetBrains Mono', monospace"
-    },
-    fira: {
-      name: 'Fira Code (Terminal)',
-      stack: "'Fira Code', monospace"
-    },
-    merriweather: {
-      name: 'Merriweather (Editorial)',
-      stack: "'Merriweather', Georgia, serif"
-    }
+    inter: { name: 'Inter (Clean UI)', stack: "'Inter', system-ui, -apple-system, sans-serif" },
+    space: { name: 'Space Grotesk (Sci-Fi)', stack: "'Space Grotesk', 'Inter', sans-serif" },
+    outfit: { name: 'Outfit (Modern Geometric)', stack: "'Outfit', 'Inter', sans-serif" },
+    jetbrains: { name: 'JetBrains Mono (Code)', stack: "'JetBrains Mono', monospace" },
+    fira: { name: 'Fira Code (Terminal)', stack: "'Fira Code', monospace" },
+    merriweather: { name: 'Merriweather (Editorial)', stack: "'Merriweather', Georgia, serif" }
   };
 
-  const THEMES = {
+  const BUILTIN_THEMES = {
     liquid_glass: {
       name: 'Liquid Logic Glass',
       badge: 'LIQUID',
+      cost: 0,
       bg: '#060a14',
       bgGrad: 'radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.26) 0%, transparent 45%), radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.26) 0%, transparent 45%), radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.2) 0%, transparent 50%), #050811',
       surface: 'rgba(18, 27, 46, 0.46)',
@@ -96,6 +287,7 @@
     midnight: {
       name: 'Midnight Cyber',
       badge: 'DARK',
+      cost: 0,
       bg: '#070b14',
       bgGrad: 'radial-gradient(circle at top, #0f172a 0%, #070b14 60%)',
       surface: '#0f172a',
@@ -111,6 +303,7 @@
     daylight_glass: {
       name: 'Frosted Daylight',
       badge: 'LIGHT',
+      cost: 0,
       bg: '#e2e8f0',
       bgGrad: 'radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.35) 0%, transparent 48%), radial-gradient(circle at 88% 22%, rgba(236, 72, 153, 0.24) 0%, transparent 48%), linear-gradient(135deg, #f1f5f9 0%, #dbeafe 100%)',
       surface: 'rgba(255, 255, 255, 0.65)',
@@ -126,6 +319,7 @@
     emerald_matrix: {
       name: 'Emerald Bio-Lab',
       badge: 'BIO',
+      cost: 0,
       bg: '#030b08',
       bgGrad: 'radial-gradient(circle at top, #062419 0%, #030b08 65%)',
       surface: '#071912',
@@ -138,9 +332,42 @@
       accent2: '#2dd4bf',
       forceGlass: false
     },
+    royal_nebula: {
+      name: 'Royal Nebula',
+      badge: 'COSMIC',
+      cost: 0,
+      bg: '#0d071c',
+      bgGrad: 'radial-gradient(circle at 20% 15%, rgba(139, 92, 246, 0.32) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.24) 0%, transparent 50%), #090514',
+      surface: 'rgba(24, 15, 51, 0.68)',
+      surface2: 'rgba(39, 25, 82, 0.76)',
+      headerBg: 'rgba(13, 7, 28, 0.86)',
+      border: 'rgba(167, 139, 250, 0.3)',
+      text: '#f5f3ff',
+      muted: '#c4b5fd',
+      accent: '#a78bfa',
+      accent2: '#60a5fa',
+      forceGlass: true
+    },
+    crimson_reactor: {
+      name: 'Crimson Reactor',
+      badge: 'CORE',
+      cost: 0,
+      bg: '#120508',
+      bgGrad: 'radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.28) 0%, transparent 55%), #0c0305',
+      surface: 'rgba(36, 10, 16, 0.72)',
+      surface2: 'rgba(58, 16, 26, 0.8)',
+      headerBg: 'rgba(18, 5, 8, 0.88)',
+      border: 'rgba(248, 113, 113, 0.28)',
+      text: '#fef2f2',
+      muted: '#fca5a5',
+      accent: '#f87171',
+      accent2: '#fb923c',
+      forceGlass: false
+    },
     solar_amber: {
       name: 'Solar Foundry Gold',
       badge: 'WARM',
+      cost: 3,
       bg: '#0e0905',
       bgGrad: 'radial-gradient(circle at top, #271508 0%, #0e0905 65%)',
       surface: '#191009',
@@ -156,6 +383,7 @@
     oled_pitch: {
       name: 'OLED Pitch Black',
       badge: 'OLED',
+      cost: 5,
       bg: '#000000',
       bgGrad: '#000000',
       surface: '#09090b',
@@ -167,8 +395,107 @@
       accent: '#38bdf8',
       accent2: '#a855f7',
       forceGlass: false
+    },
+    synthwave_rose: {
+      name: 'Synthwave Cyber-Rose',
+      badge: 'NEON',
+      cost: 8,
+      bg: '#13051d',
+      bgGrad: 'radial-gradient(circle at 20% 20%, rgba(244, 63, 94, 0.32) 0%, transparent 48%), radial-gradient(circle at 80% 15%, rgba(168, 85, 247, 0.34) 0%, transparent 48%), #0c0414',
+      surface: 'rgba(38, 12, 56, 0.62)',
+      surface2: 'rgba(62, 18, 88, 0.72)',
+      headerBg: 'rgba(19, 5, 29, 0.85)',
+      border: 'rgba(244, 114, 182, 0.34)',
+      text: '#fdf2f8',
+      muted: '#f9a8d4',
+      accent: '#fb7185',
+      accent2: '#e879f9',
+      forceGlass: true
+    },
+    arctic_holo: {
+      name: 'Arctic Holo Frost',
+      badge: 'HOLO',
+      cost: 10,
+      bg: '#04131f',
+      bgGrad: 'radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.32) 0%, transparent 52%), radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.24) 0%, transparent 50%), #030e17',
+      surface: 'rgba(8, 47, 73, 0.56)',
+      surface2: 'rgba(14, 74, 110, 0.65)',
+      headerBg: 'rgba(4, 19, 31, 0.82)',
+      border: 'rgba(103, 232, 249, 0.34)',
+      text: '#ecfeff',
+      muted: '#a5f3fc',
+      accent: '#22d3ee',
+      accent2: '#818cf8',
+      forceGlass: true
+    },
+    cobalt_abyss: {
+      name: 'Cobalt Deep-Sea',
+      badge: 'ABYSS',
+      cost: 12,
+      bg: '#030919',
+      bgGrad: 'radial-gradient(circle at 25% 15%, rgba(37, 99, 235, 0.35) 0%, transparent 50%), radial-gradient(circle at 80% 85%, rgba(6, 182, 212, 0.25) 0%, transparent 50%), #020612',
+      surface: 'rgba(10, 25, 62, 0.64)',
+      surface2: 'rgba(16, 40, 96, 0.74)',
+      headerBg: 'rgba(3, 9, 25, 0.86)',
+      border: 'rgba(96, 165, 250, 0.32)',
+      text: '#eff6ff',
+      muted: '#93c5fd',
+      accent: '#3b82f6',
+      accent2: '#06b6d4',
+      forceGlass: true
+    },
+    sakura_vapor: {
+      name: 'Sakura Vaporwave',
+      badge: 'VAPOR',
+      cost: 15,
+      bg: '#16091c',
+      bgGrad: 'radial-gradient(circle at 15% 20%, rgba(244, 114, 182, 0.32) 0%, transparent 50%), radial-gradient(circle at 85% 75%, rgba(45, 212, 191, 0.26) 0%, transparent 50%), #100614',
+      surface: 'rgba(42, 16, 52, 0.64)',
+      surface2: 'rgba(66, 26, 82, 0.74)',
+      headerBg: 'rgba(22, 9, 28, 0.86)',
+      border: 'rgba(249, 168, 212, 0.34)',
+      text: '#fdf2f8',
+      muted: '#f5d0fe',
+      accent: '#f472b6',
+      accent2: '#2dd4bf',
+      forceGlass: true
     }
   };
+
+  function getAllThemes() {
+    return { ...BUILTIN_THEMES, ...economy.customThemes };
+  }
+
+  function hexToRgba(hex, alpha) {
+    const clean = String(hex || '#0f172a').replace('#', '');
+    const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+    const num = parseInt(full, 16);
+    if (Number.isNaN(num)) return `rgba(15, 23, 42, ${alpha})`;
+    const r = (num >> 16) & 255;
+    const g = (num >> 8) & 255;
+    const b = num & 255;
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  function buildCustomThemeObject(name, bgHex, accentHex, accent2Hex) {
+    return {
+      name: name || 'Custom Studio Theme',
+      badge: 'CUSTOM',
+      cost: 0,
+      isCustom: true,
+      bg: bgHex,
+      bgGrad: `radial-gradient(circle at 18% 15%, ${hexToRgba(accentHex, 0.3)} 0%, transparent 48%), radial-gradient(circle at 82% 80%, ${hexToRgba(accent2Hex, 0.28)} 0%, transparent 50%), ${bgHex}`,
+      surface: hexToRgba(bgHex, 0.65),
+      surface2: hexToRgba(accentHex, 0.16),
+      headerBg: hexToRgba(bgHex, 0.84),
+      border: hexToRgba(accentHex, 0.35),
+      text: '#f8fafc',
+      muted: '#cbd5e1',
+      accent: accentHex,
+      accent2: accent2Hex,
+      forceGlass: true
+    };
+  }
 
   const DEFAULT_SETTINGS = {
     theme: 'liquid_glass',
@@ -192,6 +519,11 @@
     }
   } catch (e) {}
 
+  const allInitialThemes = getAllThemes();
+  if (!allInitialThemes[settings.theme] || !economy.unlockedThemes.includes(settings.theme)) {
+    settings.theme = 'liquid_glass';
+  }
+
   function saveSettings() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
@@ -199,7 +531,7 @@
   }
 
   // =========================================================================
-  // 3. LIQUID LOGIC BUTTON PHYSICS & TYPOGRAPHY CSS ENGINE
+  // 4. LIQUID LOGIC BUTTON PHYSICS & TYPOGRAPHY CSS ENGINE
   // =========================================================================
   ensureHeadAsset('vrit-theme-engine-styles', 'style', {
     textContent: `
@@ -236,23 +568,9 @@
         opacity: 0.44;
         animation: vritFloatOrb 18s ease-in-out infinite alternate;
       }
-      .vrit-orb.one {
-        width: 420px; height: 420px;
-        background: #0ea5e9;
-        top: -80px; left: -60px;
-      }
-      .vrit-orb.two {
-        width: 460px; height: 460px;
-        background: #8b5cf6;
-        top: 22%; right: -90px;
-        animation-delay: -6s;
-      }
-      .vrit-orb.three {
-        width: 380px; height: 380px;
-        background: #10b981;
-        bottom: -90px; left: 28%;
-        animation-delay: -12s;
-      }
+      .vrit-orb.one { width: 420px; height: 420px; background: #0ea5e9; top: -80px; left: -60px; }
+      .vrit-orb.two { width: 460px; height: 460px; background: #8b5cf6; top: 22%; right: -90px; animation-delay: -6s; }
+      .vrit-orb.three { width: 380px; height: 380px; background: #10b981; bottom: -90px; left: 28%; animation-delay: -12s; }
       @keyframes vritFloatOrb {
         0% { transform: translate(0px, 0px) scale(1); }
         100% { transform: translate(36px, -28px) scale(1.12); }
@@ -280,7 +598,7 @@
         border: 1px solid var(--glass-highlight) !important;
       }
 
-      /* LIQUID LOGIC INTERACTIVE BUTTONS (Exclude Screen Saver & GX Music Player controls) */
+      /* LIQUID LOGIC INTERACTIVE BUTTONS */
       body.vrit-liquid-logic button:not([class^="ss-"]):not([class*=" ss-"]):not([class^="gx-"]):not(#gx-music-fab):not(#gx-close-panel),
       body.vrit-liquid-logic .hero-cta,
       body.vrit-liquid-logic .pill-btn,
@@ -362,17 +680,9 @@
         filter: brightness(1.12);
       }
 
-      body.vrit-liquid-logic .thumb-wrap {
-        background: rgba(8, 13, 26, 0.36) !important;
-      }
-
-      body.vrit-compact .games-grid {
-        grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important;
-        gap: 14px !important;
-      }
-      body.vrit-compact .thumb-wrap {
-        height: 118px !important;
-      }
+      body.vrit-liquid-logic .thumb-wrap { background: rgba(8, 13, 26, 0.36) !important; }
+      body.vrit-compact .games-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) !important; gap: 14px !important; }
+      body.vrit-compact .thumb-wrap { height: 118px !important; }
 
       .vrit-settings-btn {
         background: var(--surface-2);
@@ -397,15 +707,13 @@
         display: none;
         justify-content: flex-end;
       }
-      #vrit-settings-backdrop.open {
-        display: flex;
-      }
+      #vrit-settings-backdrop.open { display: flex; }
 
       #vrit-settings-drawer {
         width: 100%;
-        max-width: 410px;
+        max-width: 420px;
         height: 100%;
-        background: rgba(12, 19, 34, 0.88);
+        background: rgba(12, 19, 34, 0.9);
         backdrop-filter: blur(28px) saturate(185%);
         -webkit-backdrop-filter: blur(28px) saturate(185%);
         border-left: 1px solid rgba(255, 255, 255, 0.22);
@@ -431,10 +739,38 @@
         text-align: left;
         color: #f8fafc;
         cursor: pointer;
+        transition: opacity 0.18s ease, border-color 0.18s ease;
       }
       .vrit-theme-card.active {
         border-color: #38bdf8 !important;
         background: rgba(37, 99, 235, 0.35) !important;
+      }
+      .vrit-theme-card.locked {
+        opacity: 0.78;
+        border-style: dashed;
+      }
+
+      .vrit-quest-card {
+        background: rgba(15, 23, 42, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 11px;
+        padding: 9px 11px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .vrit-quest-bar {
+        width: 100%;
+        height: 6px;
+        border-radius: 99px;
+        background: rgba(255, 255, 255, 0.12);
+        overflow: hidden;
+      }
+      .vrit-quest-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #38bdf8, #facc15);
+        border-radius: 99px;
+        transition: width 0.25s ease;
       }
 
       .vrit-toggle-row {
@@ -450,9 +786,7 @@
         color: #f8fafc;
       }
 
-      /* =====================================================================
-         OPERA GX-STYLE CORNER BACKGROUND MUSIC PLAYER
-         ===================================================================== */
+      /* OPERA GX-STYLE CORNER BACKGROUND MUSIC PLAYER */
       #gx-music-dock {
         position: fixed;
         bottom: 18px;
@@ -463,7 +797,6 @@
         align-items: flex-end;
         gap: 10px;
       }
-
       #gx-music-fab {
         width: 54px;
         height: 54px;
@@ -480,32 +813,16 @@
         justify-content: center;
         transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
       }
-      #gx-music-fab:hover {
-        transform: translateY(-2px) scale(1.06);
-      }
-
-      .gx-eq-bars {
-        display: flex;
-        align-items: flex-end;
-        gap: 3px;
-        height: 20px;
-      }
-      .gx-eq-bar {
-        width: 3.5px;
-        height: 6px;
-        border-radius: 2px;
-        background: var(--gx-accent, #fa1e4e);
-        transition: height 0.15s ease;
-      }
+      #gx-music-fab:hover { transform: translateY(-2px) scale(1.06); }
+      .gx-eq-bars { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
+      .gx-eq-bar { width: 3.5px; height: 6px; border-radius: 2px; background: var(--gx-accent, #fa1e4e); transition: height 0.15s ease; }
       #gx-music-dock.is-playing .gx-eq-bar:nth-child(1) { animation: gxEq1 0.65s ease-in-out infinite alternate; }
       #gx-music-dock.is-playing .gx-eq-bar:nth-child(2) { animation: gxEq2 0.48s ease-in-out infinite alternate; }
       #gx-music-dock.is-playing .gx-eq-bar:nth-child(3) { animation: gxEq3 0.72s ease-in-out infinite alternate; }
       #gx-music-dock.is-playing .gx-eq-bar:nth-child(4) { animation: gxEq2 0.54s ease-in-out infinite alternate; }
-
       @keyframes gxEq1 { 0% { height: 5px; } 100% { height: 19px; } }
       @keyframes gxEq2 { 0% { height: 17px; } 100% { height: 6px; } }
       @keyframes gxEq3 { 0% { height: 8px; } 100% { height: 20px; } }
-
       #gx-music-panel {
         width: 320px;
         background: rgba(11, 16, 29, 0.94);
@@ -521,150 +838,28 @@
         flex-direction: column;
         gap: 11px;
       }
-      #gx-music-panel.open {
-        display: flex;
-        animation: gxPopIn 0.18s ease-out;
-      }
-      @keyframes gxPopIn {
-        from { opacity: 0; transform: translateY(10px) scale(0.96); }
-        to { opacity: 1; transform: translateY(0) scale(1); }
-      }
-
-      .gx-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-      }
-      .gx-badge {
-        font-size: 0.66rem;
-        font-weight: 900;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--gx-accent, #fa1e4e);
-        display: flex;
-        align-items: center;
-        gap: 6px;
-      }
-
-      .gx-now-playing {
-        background: rgba(30, 41, 59, 0.55);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 12px;
-        padding: 10px 12px;
-      }
-      .gx-track-title {
-        font-size: 0.95rem;
-        font-weight: 800;
-        color: #ffffff;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .gx-track-sub {
-        font-size: 0.74rem;
-        color: #94a3b8;
-        margin-top: 2px;
-      }
-
-      .gx-seek-wrap {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-      }
-      .gx-range {
-        width: 100%;
-        height: 5px;
-        border-radius: 999px;
-        accent-color: var(--gx-accent, #fa1e4e);
-        cursor: pointer;
-      }
-      .gx-time-row {
-        display: flex;
-        justify-content: space-between;
-        font-size: 0.7rem;
-        color: #94a3b8;
-        font-variant-numeric: tabular-nums;
-      }
-
-      .gx-controls {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-      }
-      .gx-btn {
-        background: rgba(30, 41, 59, 0.78) !important;
-        border: 1px solid rgba(255, 255, 255, 0.16) !important;
-        color: #f8fafc !important;
-        border-radius: 10px !important;
-        padding: 7px 10px !important;
-        font-size: 0.82rem !important;
-        font-weight: 700 !important;
-        cursor: pointer;
-      }
-      .gx-btn.active {
-        border-color: var(--gx-accent, #fa1e4e) !important;
-        color: var(--gx-accent, #fa1e4e) !important;
-      }
-      .gx-btn.play-main {
-        width: 42px;
-        height: 42px;
-        border-radius: 50% !important;
-        background: var(--gx-accent, #fa1e4e) !important;
-        border: none !important;
-        color: #090d16 !important;
-        font-size: 1rem !important;
-        font-weight: 900 !important;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-
-      .gx-vol-row {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 0.76rem;
-        color: #cbd5e1;
-      }
-
-      .gx-playlist {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        max-height: 162px;
-        overflow-y: auto;
-        border-top: 1px solid rgba(255, 255, 255, 0.1);
-        padding-top: 8px;
-      }
-      .gx-song-item {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 7px 9px;
-        border-radius: 9px;
-        background: rgba(15, 23, 42, 0.55);
-        border: 1px solid transparent;
-        color: #cbd5e1;
-        font-size: 0.78rem;
-        font-weight: 600;
-        cursor: pointer;
-        text-align: left;
-      }
-      .gx-song-item:hover {
-        background: rgba(30, 41, 59, 0.85);
-        color: #fff;
-      }
-      .gx-song-item.active {
-        background: rgba(56, 189, 248, 0.16);
-        border-color: var(--gx-accent, #38bdf8);
-        color: #ffffff;
-        font-weight: 800;
-      }
+      #gx-music-panel.open { display: flex; animation: gxPopIn 0.18s ease-out; }
+      @keyframes gxPopIn { from { opacity: 0; transform: translateY(10px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+      .gx-header { display: flex; justify-content: space-between; align-items: center; }
+      .gx-badge { font-size: 0.66rem; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gx-accent, #fa1e4e); display: flex; align-items: center; gap: 6px; }
+      .gx-now-playing { background: rgba(30, 41, 59, 0.55); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 10px 12px; }
+      .gx-track-title { font-size: 0.95rem; font-weight: 800; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .gx-track-sub { font-size: 0.74rem; color: #94a3b8; margin-top: 2px; }
+      .gx-seek-wrap { display: flex; flex-direction: column; gap: 4px; }
+      .gx-range { width: 100%; height: 5px; border-radius: 999px; accent-color: var(--gx-accent, #fa1e4e); cursor: pointer; }
+      .gx-time-row { display: flex; justify-content: space-between; font-size: 0.7rem; color: #94a3b8; font-variant-numeric: tabular-nums; }
+      .gx-controls { display: flex; align-items: center; justify-content: center; gap: 10px; }
+      .gx-btn { background: rgba(30, 41, 59, 0.78) !important; border: 1px solid rgba(255, 255, 255, 0.16) !important; color: #f8fafc !important; border-radius: 10px !important; padding: 7px 10px !important; font-size: 0.82rem !important; font-weight: 700 !important; cursor: pointer; }
+      .gx-btn.active { border-color: var(--gx-accent, #fa1e4e) !important; color: var(--gx-accent, #fa1e4e) !important; }
+      .gx-btn.play-main { width: 42px; height: 42px; border-radius: 50% !important; background: var(--gx-accent, #fa1e4e) !important; border: none !important; color: #090d16 !important; font-size: 1rem !important; font-weight: 900 !important; display: flex; align-items: center; justify-content: center; }
+      .gx-vol-row { display: flex; align-items: center; gap: 8px; font-size: 0.76rem; color: #cbd5e1; }
+      .gx-playlist { display: flex; flex-direction: column; gap: 4px; max-height: 162px; overflow-y: auto; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 8px; }
+      .gx-song-item { display: flex; align-items: center; justify-content: space-between; padding: 7px 9px; border-radius: 9px; background: rgba(15, 23, 42, 0.55); border: 1px solid transparent; color: #cbd5e1; font-size: 0.78rem; font-weight: 600; cursor: pointer; text-align: left; }
+      .gx-song-item:hover { background: rgba(30, 41, 59, 0.85); color: #fff; }
+      .gx-song-item.active { background: rgba(56, 189, 248, 0.16); border-color: var(--gx-accent, #38bdf8); color: #ffffff; font-weight: 800; }
     `
   });
 
-  // Track cursor coordinates across any button for Liquid Logic specular refraction
   document.addEventListener('pointermove', (e) => {
     if (!settings.liquidLogic) return;
     const btn = e.target.closest('button, .hero-cta, .pill-btn, .card-btn, .back-btn, .ctrl-btn, .vrit-settings-btn');
@@ -675,7 +870,8 @@
   });
 
   function applyThemeAndSettings() {
-    const t = THEMES[settings.theme] || THEMES.liquid_glass;
+    const allThemes = getAllThemes();
+    const t = allThemes[settings.theme] || BUILTIN_THEMES.liquid_glass;
     const f = FONTS[settings.fontFamily] || FONTS.inter;
     const root = document.documentElement;
 
@@ -718,42 +914,16 @@
   }
 
   // =========================================================================
-  // 4. OPERA GX-STYLE BACKGROUND MUSIC PLAYER (Assets/MUSIC at Repo Root)
+  // 5. OPERA GX-STYLE BACKGROUND MUSIC PLAYER
   // =========================================================================
   const GX_TRACKS = [
-    {
-      title: 'Restoration',
-      subtitle: 'Ambient Synth Suite',
-      file: 'Restoration.mp3',
-      accent: '#38bdf8'
-    },
-    {
-      title: 'SOLARIS',
-      subtitle: 'Deep Space Electronic',
-      file: 'SOLARIS.mp3',
-      accent: '#fa1e4e'
-    },
-    {
-      title: 'Wet Hands (Orchestral)',
-      subtitle: 'Orchestral Arrangement',
-      file: 'wet_hands_orchestral.mp3',
-      accent: '#22c55e'
-    },
-    {
-      title: 'Sweden (Orchestral)',
-      subtitle: 'Orchestral Arrangement',
-      file: 'sweden_orchestral.mp3',
-      accent: '#a855f7'
-    },
-    {
-      title: 'Mice on Venus (Orchestral)',
-      subtitle: 'Orchestral Arrangement',
-      file: 'mice_on_venus_orchestral.mp3',
-      accent: '#f59e0b'
-    }
+    { title: 'Restoration', subtitle: 'Ambient Synth Suite', file: 'Restoration.mp3', accent: '#38bdf8' },
+    { title: 'SOLARIS', subtitle: 'Deep Space Electronic', file: 'SOLARIS.mp3', accent: '#fa1e4e' },
+    { title: 'Wet Hands (Orchestral)', subtitle: 'Orchestral Arrangement', file: 'wet_hands_orchestral.mp3', accent: '#22c55e' },
+    { title: 'Sweden (Orchestral)', subtitle: 'Orchestral Arrangement', file: 'sweden_orchestral.mp3', accent: '#a855f7' },
+    { title: 'Mice on Venus (Orchestral)', subtitle: 'Orchestral Arrangement', file: 'mice_on_venus_orchestral.mp3', accent: '#f59e0b' }
   ];
 
-  // Primary path matches Vritinumum-main/Assets/MUSIC/ with fallbacks
   const GX_BASE_PATHS = [
     'Assets/MUSIC/',
     'assets/music/',
@@ -773,9 +943,7 @@
     } catch (e) {}
 
     function saveMusicState() {
-      try {
-        localStorage.setItem(MUSIC_KEY, JSON.stringify(mState));
-      } catch (e) {}
+      try { localStorage.setItem(MUSIC_KEY, JSON.stringify(mState)); } catch (e) {}
     }
 
     function fmtTime(sec) {
@@ -801,12 +969,10 @@
           <span class="gx-badge"><span>🎧</span> GX SOUNDTRACK</span>
           <button type="button" id="gx-close-panel" style="background:none; border:none; color:#94a3b8; font-size:1.2rem; cursor:pointer; padding:0 4px;">&times;</button>
         </div>
-
         <div class="gx-now-playing">
           <div class="gx-track-title" id="gx-title">Loading...</div>
           <div class="gx-track-sub" id="gx-sub">Assets/MUSIC</div>
         </div>
-
         <div class="gx-seek-wrap">
           <input type="range" id="gx-seek" class="gx-range" min="0" max="100" value="0" step="0.1" />
           <div class="gx-time-row">
@@ -814,7 +980,6 @@
             <span id="gx-dur-time">0:00</span>
           </div>
         </div>
-
         <div class="gx-controls">
           <button type="button" class="gx-btn" id="gx-shuffle-btn" title="Shuffle">🔀</button>
           <button type="button" class="gx-btn" id="gx-prev-btn" title="Previous Track">⏮</button>
@@ -822,30 +987,23 @@
           <button type="button" class="gx-btn" id="gx-next-btn" title="Next Track">⏭</button>
           <button type="button" class="gx-btn" id="gx-loop-btn" title="Repeat Mode">🔁</button>
         </div>
-
         <div class="gx-vol-row">
           <span id="gx-vol-icon">🔊</span>
           <input type="range" id="gx-vol" class="gx-range" min="0" max="1" step="0.02" value="${mState.volume}" />
         </div>
-
         <div class="gx-playlist" id="gx-playlist">
-          ${GX_TRACKS.map(
-            (t, idx) => `
+          ${GX_TRACKS.map((t, idx) => `
             <button type="button" class="gx-song-item" data-gx-idx="${idx}">
               <span>${idx + 1}. ${t.title}</span>
               <span style="font-size:0.68rem; opacity:0.75;">MP3</span>
             </button>
-          `
-          ).join('')}
+          `).join('')}
         </div>
       </div>
-
       <button type="button" id="gx-music-fab" title="Background Music Player (Opera GX Style)">
         <div class="gx-eq-bars">
-          <span class="gx-eq-bar"></span>
-          <span class="gx-eq-bar"></span>
-          <span class="gx-eq-bar"></span>
-          <span class="gx-eq-bar"></span>
+          <span class="gx-eq-bar"></span><span class="gx-eq-bar"></span>
+          <span class="gx-eq-bar"></span><span class="gx-eq-bar"></span>
         </div>
       </button>
     `;
@@ -916,24 +1074,15 @@
     });
 
     function togglePlay() {
-      if (!audio.src) {
-        loadTrack(currentIdx, true);
-        return;
-      }
-      if (audio.paused) {
-        audio.play().then(syncMusicUI).catch(() => {});
-      } else {
-        audio.pause();
-        syncMusicUI();
-      }
+      if (!audio.src) { loadTrack(currentIdx, true); return; }
+      if (audio.paused) { audio.play().then(syncMusicUI).catch(() => {}); }
+      else { audio.pause(); syncMusicUI(); }
     }
 
     function playNext() {
       if (mState.shuffle && GX_TRACKS.length > 1) {
         let next = currentIdx;
-        while (next === currentIdx) {
-          next = Math.floor(Math.random() * GX_TRACKS.length);
-        }
+        while (next === currentIdx) next = Math.floor(Math.random() * GX_TRACKS.length);
         loadTrack(next, true);
       } else {
         loadTrack(currentIdx + 1, true);
@@ -947,17 +1096,11 @@
 
     fabBtn.addEventListener('click', () => togglePanel());
     dock.querySelector('#gx-close-panel').addEventListener('click', () => togglePanel(false));
-
     playBtn.addEventListener('click', togglePlay);
     dock.querySelector('#gx-prev-btn').addEventListener('click', () => loadTrack(currentIdx - 1, true));
     dock.querySelector('#gx-next-btn').addEventListener('click', playNext);
 
-    shuffleBtn.addEventListener('click', () => {
-      mState.shuffle = !mState.shuffle;
-      saveMusicState();
-      syncMusicUI();
-    });
-
+    shuffleBtn.addEventListener('click', () => { mState.shuffle = !mState.shuffle; saveMusicState(); syncMusicUI(); });
     loopBtn.addEventListener('click', () => {
       mState.loopMode = mState.loopMode === 'all' ? 'one' : mState.loopMode === 'one' ? 'off' : 'all';
       saveMusicState();
@@ -989,20 +1132,13 @@
     audio.addEventListener('play', syncMusicUI);
     audio.addEventListener('pause', syncMusicUI);
     audio.addEventListener('ended', () => {
-      if (mState.loopMode === 'one') {
-        audio.currentTime = 0;
-        audio.play().catch(() => {});
-      } else if (mState.loopMode === 'all' || currentIdx < GX_TRACKS.length - 1) {
-        playNext();
-      } else {
-        syncMusicUI();
-      }
+      if (mState.loopMode === 'one') { audio.currentTime = 0; audio.play().catch(() => {}); }
+      else if (mState.loopMode === 'all' || currentIdx < GX_TRACKS.length - 1) playNext();
+      else syncMusicUI();
     });
 
     dock.querySelectorAll('[data-gx-idx]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        loadTrack(Number(btn.getAttribute('data-gx-idx')), true);
-      });
+      btn.addEventListener('click', () => loadTrack(Number(btn.getAttribute('data-gx-idx')), true));
     });
 
     loadTrack(currentIdx, false);
@@ -1019,7 +1155,7 @@
   }
 
   // =========================================================================
-  // 5. SETTINGS DRAWER & HEADER CONTROLS INJECTION
+  // 6. SETTINGS DRAWER, QUESTS & CUSTOM THEME BUILDER INJECTION
   // =========================================================================
   function injectAmbientOrbs() {
     if (document.getElementById('vrit-ambient-orbs')) return;
@@ -1043,14 +1179,145 @@
     const navInner = document.querySelector('.nav-inner');
     if (!navInner || document.getElementById('vrit-open-settings-btn')) return;
 
+    const wrap = document.createElement('div');
+    wrap.style.display = 'inline-flex';
+    wrap.style.alignItems = 'center';
+    wrap.style.gap = '8px';
+
+    const coinBtn = document.createElement('button');
+    coinBtn.id = 'vrit-coin-pill-btn';
+    coinBtn.className = 'vrit-settings-btn';
+    coinBtn.title = 'Earn 1 Coin every 5 mins playing any game or quest! Click to open Quests & Theme Shop.';
+    coinBtn.innerHTML = `
+      <span id="vrit-coin-pill-count" style="color:#fde047;">🪙 ${economy.coins}</span>
+      <span id="vrit-coin-pill-timer" style="font-size:0.72rem; opacity:0.78;">5:00</span>
+    `;
+    coinBtn.addEventListener('click', () => {
+      document.getElementById('vrit-settings-backdrop').classList.add('open');
+    });
+
     const btn = document.createElement('button');
     btn.id = 'vrit-open-settings-btn';
     btn.className = 'vrit-settings-btn';
-    btn.innerHTML = `<span>🫧</span><span>Liquid Logic &amp; Fonts</span>`;
+    btn.innerHTML = `<span>🫧</span><span>Quests &amp; Themes</span>`;
     btn.addEventListener('click', () => {
       document.getElementById('vrit-settings-backdrop').classList.add('open');
     });
-    navInner.appendChild(btn);
+
+    wrap.appendChild(coinBtn);
+    wrap.appendChild(btn);
+    navInner.appendChild(wrap);
+    syncCoinUI();
+  }
+
+  function renderThemeCards() {
+    const container = document.getElementById('vrit-theme-cards');
+    if (!container) return;
+    const allThemes = getAllThemes();
+
+    container.innerHTML = Object.entries(allThemes)
+      .map(([key, th]) => {
+        const isUnlocked = th.cost === 0 || economy.unlockedThemes.includes(key) || th.isCustom;
+        const isActive = key === settings.theme;
+        let badgeText = th.badge;
+        let badgeStyle = 'background:rgba(255,255,255,0.12); color:#f8fafc;';
+
+        if (isActive) {
+          badgeText = '✓ ACTIVE';
+          badgeStyle = 'background:rgba(34,197,94,0.28); color:#86efac;';
+        } else if (!isUnlocked) {
+          badgeText = `🔒 ${th.cost} 🪙`;
+          badgeStyle = 'background:rgba(250,204,21,0.18); color:#fde047;';
+        }
+
+        return `
+          <button class="vrit-theme-card ${isActive ? 'active' : ''} ${!isUnlocked ? 'locked' : ''}" data-vrittheme="${key}">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;">
+              <span style="display:inline-flex; gap:4px;">
+                <span style="width:10px; height:10px; border-radius:99px; background:${th.accent};"></span>
+                <span style="width:10px; height:10px; border-radius:99px; background:${th.accent2};"></span>
+              </span>
+              <span style="font-size:0.62rem; font-weight:800; padding:2px 6px; border-radius:99px; ${badgeStyle}">${badgeText}</span>
+            </div>
+            <div style="font-size:0.78rem; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${th.name}</div>
+          </button>
+        `;
+      })
+      .join('');
+
+    container.querySelectorAll('[data-vrittheme]').forEach((card) => {
+      card.addEventListener('click', () => {
+        const key = card.getAttribute('data-vrittheme');
+        const th = getAllThemes()[key];
+        if (!th) return;
+
+        const isUnlocked = th.cost === 0 || economy.unlockedThemes.includes(key) || th.isCustom;
+        if (!isUnlocked) {
+          if (economy.coins < th.cost) {
+            showCoinToast(`🔒 Need ${th.cost - economy.coins} more 🪙! Play games or claim Quests.`);
+            return;
+          }
+          economy.coins -= th.cost;
+          economy.unlockedThemes.push(key);
+          saveEconomy();
+          syncCoinUI();
+          showCoinToast(`🎉 Unlocked ${th.name}!`);
+        }
+
+        settings.theme = key;
+        settings.customTextColor = '';
+        settings.customMutedColor = '';
+        if (th.forceGlass) settings.liquidLogic = true;
+        applyThemeAndSettings();
+      });
+    });
+  }
+
+  function syncQuestsUI() {
+    const listEl = document.getElementById('vrit-quests-list');
+    if (!listEl) return;
+
+    listEl.innerHTML = QUEST_DEFS.map((q) => {
+      const rawProg = Math.min(q.target, Math.floor(q.getProgress(economy)));
+      const pct = Math.min(100, Math.round((rawProg / q.target) * 100));
+      const done = rawProg >= q.target;
+      const claimed = Boolean(economy.claimedQuests[q.id]);
+
+      const progLabel = q.id.startsWith('q_play_')
+        ? `${Math.floor(rawProg / 60)}m / ${Math.floor(q.target / 60)}m`
+        : `${rawProg} / ${q.target}`;
+
+      return `
+        <div class="vrit-quest-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div>
+              <div style="font-size:0.8rem; font-weight:800; color:#fff;">${q.title}</div>
+              <div style="font-size:0.7rem; color:#94a3b8;">${q.desc} (${progLabel})</div>
+            </div>
+            <button data-claim-quest="${q.id}" style="padding:5px 9px; border-radius:8px; border:none; font-size:0.72rem; font-weight:800; cursor:pointer; background:${claimed ? 'rgba(34,197,94,0.22)' : done ? '#fde047' : 'rgba(255,255,255,0.1)'}; color:${claimed ? '#86efac' : done ? '#090d16' : '#94a3b8'};">
+              ${claimed ? '✓ Claimed' : done ? `Claim +${q.reward} 🪙` : `+${q.reward} 🪙`}
+            </button>
+          </div>
+          <div class="vrit-quest-bar"><div class="vrit-quest-fill" style="width:${pct}%;"></div></div>
+        </div>
+      `;
+    }).join('');
+
+    listEl.querySelectorAll('[data-claim-quest]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const qid = btn.getAttribute('data-claim-quest');
+        const q = QUEST_DEFS.find((item) => item.id === qid);
+        if (!q || economy.claimedQuests[qid]) return;
+        const prog = q.getProgress(economy);
+        if (prog < q.target) {
+          showCoinToast(`Keep playing to complete "${q.title}"!`);
+          return;
+        }
+        economy.claimedQuests[qid] = true;
+        window.PortalCoins.add(q.reward, q.title);
+        syncQuestsUI();
+      });
+    });
   }
 
   function injectSettingsDrawer() {
@@ -1059,13 +1326,65 @@
     const backdrop = document.createElement('div');
     backdrop.id = 'vrit-settings-backdrop';
     backdrop.innerHTML = `
-      <aside id="vrit-settings-drawer" aria-label="Liquid Logic & Font Settings">
+      <aside id="vrit-settings-drawer" aria-label="Quests, Custom Themes & Font Settings">
         <div style="display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.14); padding-bottom:12px;">
           <div>
             <div style="font-size:0.7rem; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:0.06em;">vritinmum Portal Studio</div>
-            <h2 style="margin:2px 0 0; font-size:1.12rem; font-weight:900; color:#fff;">Liquid Logic, Themes &amp; Fonts</h2>
+            <h2 style="margin:2px 0 0; font-size:1.12rem; font-weight:900; color:#fff;">Quests, Themes &amp; Customizer</h2>
           </div>
           <button id="vrit-close-settings-btn" style="background:rgba(30,41,59,0.7); border:1px solid rgba(255,255,255,0.2); color:#fff; width:34px; height:34px; border-radius:10px; font-size:1.2rem; cursor:pointer;">&times;</button>
+        </div>
+
+        <!-- COIN WALLET BANNER -->
+        <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(250,204,21,0.12); border:1px solid rgba(250,204,21,0.35); border-radius:12px; padding:10px 12px;">
+          <div>
+            <div id="vrit-drawer-coins" style="font-size:0.92rem; font-weight:900; color:#fde047;">🪙 ${economy.coins} Coins</div>
+            <div id="vrit-drawer-coin-timer" style="font-size:0.72rem; color:#cbd5e1;">Next coin in 5:00 of play</div>
+          </div>
+          <span style="font-size:0.68rem; font-weight:800; color:#fde047; background:rgba(0,0,0,0.35); padding:4px 8px; border-radius:8px;">1 🪙 / 5m Play</span>
+        </div>
+
+        <!-- 1. ACTIVE QUESTS -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.74rem; font-weight:800; color:#38bdf8; text-transform:uppercase;">1. Portal Quests (Earn Bonus Coins)</span>
+          </div>
+          <div id="vrit-quests-list" style="display:flex; flex-direction:column; gap:7px;"></div>
+        </div>
+
+        <!-- 2. THEME SHOP (6 UNLOCKED + 6 UNLOCKABLE + CUSTOM) -->
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span style="font-size:0.74rem; font-weight:800; color:#fde047; text-transform:uppercase;">2. Theme Collection</span>
+            <span style="font-size:0.68rem; color:#94a3b8;">6 Free + Unlockables</span>
+          </div>
+          <div class="vrit-theme-grid" id="vrit-theme-cards"></div>
+        </div>
+
+        <!-- 3. CUSTOM THEME BUILDER -->
+        <div style="display:flex; flex-direction:column; gap:8px; background:rgba(30,41,59,0.45); border:1px solid rgba(255,255,255,0.15); border-radius:12px; padding:11px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.74rem; font-weight:800; color:#c084fc; text-transform:uppercase;">3. Custom Theme Forge</span>
+            <span style="font-size:0.68rem; font-weight:800; color:#fde047;">${CUSTOM_THEME_COST} 🪙</span>
+          </div>
+          <input type="text" id="vrit-custom-theme-name" placeholder="Theme Name (e.g. Cyber Lime)" maxlength="24" style="background:#0f172a; border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:8px; padding:7px 10px; font-size:0.8rem;" />
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+            <label style="display:flex; flex-direction:column; align-items:center; gap:3px; font-size:0.7rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:6px; border-radius:8px;">
+              <span>Backdrop</span>
+              <input type="color" id="vrit-custom-bg" value="#090d16" style="width:100%; height:24px; border:none; background:transparent; cursor:pointer;" />
+            </label>
+            <label style="display:flex; flex-direction:column; align-items:center; gap:3px; font-size:0.7rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:6px; border-radius:8px;">
+              <span>Accent 1</span>
+              <input type="color" id="vrit-custom-acc1" value="#22c55e" style="width:100%; height:24px; border:none; background:transparent; cursor:pointer;" />
+            </label>
+            <label style="display:flex; flex-direction:column; align-items:center; gap:3px; font-size:0.7rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:6px; border-radius:8px;">
+              <span>Accent 2</span>
+              <input type="color" id="vrit-custom-acc2" value="#38bdf8" style="width:100%; height:24px; border:none; background:transparent; cursor:pointer;" />
+            </label>
+          </div>
+          <button id="vrit-create-custom-theme-btn" style="background:linear-gradient(135deg,#8b5cf6,#ec4899); border:none; color:#fff; padding:8px; border-radius:9px; font-size:0.78rem; font-weight:800; cursor:pointer;">
+            ✨ Forge &amp; Equip Custom Theme (${CUSTOM_THEME_COST} 🪙)
+          </button>
         </div>
 
         <!-- GX SOUNDTRACK MINI BAR IN STUDIO -->
@@ -1082,15 +1401,13 @@
           </div>
         </div>
 
-        <!-- 1. LIQUID LOGIC & BUTTON PHYSICS -->
+        <!-- 4. LIQUID LOGIC & BUTTON PHYSICS -->
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <div style="font-size:0.74rem; font-weight:800; color:#38bdf8; text-transform:uppercase;">1. Liquid Logic &amp; Button Refraction</div>
-
+          <div style="font-size:0.74rem; font-weight:800; color:#38bdf8; text-transform:uppercase;">4. Liquid Logic &amp; Button Refraction</div>
           <label class="vrit-toggle-row" style="cursor:pointer;">
             <span>🫧 Liquid Logic (All Buttons + Glass)</span>
             <input type="checkbox" id="vrit-chk-liquid" style="width:18px; height:18px; accent-color:#38bdf8;" />
           </label>
-
           <div class="vrit-toggle-row" style="flex-direction:column; align-items:stretch; gap:6px;">
             <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
               <span>Backdrop Refraction Blur</span>
@@ -1098,31 +1415,25 @@
             </div>
             <input type="range" id="vrit-rng-blur" min="4" max="42" step="2" value="22" style="width:100%; accent-color:#38bdf8;" />
           </div>
-
           <label class="vrit-toggle-row" style="cursor:pointer;">
             <span>✨ Specular Rim &amp; Cursor Sheen</span>
             <input type="checkbox" id="vrit-chk-specular" style="width:18px; height:18px; accent-color:#38bdf8;" />
           </label>
-
           <label class="vrit-toggle-row" style="cursor:pointer;">
             <span>🌈 Ambient Floating Color Orbs</span>
             <input type="checkbox" id="vrit-chk-orbs" style="width:18px; height:18px; accent-color:#38bdf8;" />
           </label>
         </div>
 
-        <!-- 2. TYPOGRAPHY & FONT COLOR STUDIO -->
+        <!-- 5. TYPOGRAPHY & FONT COLOR STUDIO -->
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <div style="font-size:0.74rem; font-weight:800; color:#c084fc; text-transform:uppercase;">2. Font Family &amp; Text Colors</div>
-
+          <div style="font-size:0.74rem; font-weight:800; color:#c084fc; text-transform:uppercase;">5. Font Family &amp; Text Colors</div>
           <div class="vrit-toggle-row" style="flex-direction:column; align-items:stretch; gap:6px;">
             <span style="font-size:0.78rem; color:#cbd5e1;">Active Portal &amp; Lab Font</span>
             <select id="vrit-sel-font" style="background:#0f172a; border:1px solid rgba(255,255,255,0.22); color:#fff; border-radius:8px; padding:7px 10px; font-size:0.82rem; font-weight:700;">
-              ${Object.entries(FONTS)
-                .map(([key, fo]) => `<option value="${key}">${fo.name}</option>`)
-                .join('')}
+              ${Object.entries(FONTS).map(([key, fo]) => `<option value="${key}">${fo.name}</option>`).join('')}
             </select>
           </div>
-
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
             <label class="vrit-toggle-row" style="cursor:pointer; padding:8px 10px;">
               <span style="font-size:0.78rem;">Primary Text</span>
@@ -1133,7 +1444,6 @@
               <input type="color" id="vrit-col-muted" value="#cbd5e1" style="width:28px; height:24px; border:none; background:transparent; cursor:pointer;" />
             </label>
           </div>
-
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
             <div class="vrit-toggle-row" style="flex-direction:column; align-items:stretch; gap:4px; padding:8px 10px;">
               <span style="font-size:0.74rem; color:#cbd5e1;">Heading Weight</span>
@@ -1150,33 +1460,9 @@
           </div>
         </div>
 
-        <!-- 3. COLOR THEME PRESETS -->
-        <div>
-          <div style="font-size:0.74rem; font-weight:800; color:#94a3b8; text-transform:uppercase; margin-bottom:8px;">3. Color Theme Preset</div>
-          <div class="vrit-theme-grid" id="vrit-theme-cards">
-            ${Object.entries(THEMES)
-              .map(
-                ([key, th]) => `
-              <button class="vrit-theme-card" data-vrittheme="${key}">
-                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:5px;">
-                  <span style="display:inline-flex; gap:4px;">
-                    <span style="width:10px; height:10px; border-radius:99px; background:${th.accent};"></span>
-                    <span style="width:10px; height:10px; border-radius:99px; background:${th.accent2};"></span>
-                  </span>
-                  <span style="font-size:0.6rem; font-weight:800; padding:2px 6px; border-radius:99px; background:rgba(255,255,255,0.12);">${th.badge}</span>
-                </div>
-                <div style="font-size:0.78rem; font-weight:800; color:#fff;">${th.name}</div>
-              </button>
-            `
-              )
-              .join('')}
-          </div>
-        </div>
-
-        <!-- 4. LAYOUT & SCALE -->
+        <!-- 6. LAYOUT & SCALE -->
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <div style="font-size:0.74rem; font-weight:800; color:#94a3b8; text-transform:uppercase;">4. Scale &amp; Card Density</div>
-
+          <div style="font-size:0.74rem; font-weight:800; color:#94a3b8; text-transform:uppercase;">6. Scale &amp; Card Density</div>
           <div class="vrit-toggle-row" style="flex-direction:column; align-items:stretch; gap:6px;">
             <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
               <span>Global Font &amp; UI Scale</span>
@@ -1184,7 +1470,6 @@
             </div>
             <input type="range" id="vrit-rng-scale" min="85" max="115" step="5" value="100" style="width:100%; accent-color:#38bdf8;" />
           </div>
-
           <label class="vrit-toggle-row" style="cursor:pointer;">
             <span>📐 Compact App Grid Cards</span>
             <input type="checkbox" id="vrit-chk-compact" style="width:18px; height:18px; accent-color:#38bdf8;" />
@@ -1211,108 +1496,65 @@
       backdrop.classList.remove('open');
     });
 
+    // Custom Theme Forge Handler
+    document.getElementById('vrit-create-custom-theme-btn').addEventListener('click', () => {
+      if (economy.coins < CUSTOM_THEME_COST) {
+        showCoinToast(`🔒 Need ${CUSTOM_THEME_COST - economy.coins} more 🪙 to forge a Custom Theme!`);
+        return;
+      }
+      const rawName = (document.getElementById('vrit-custom-theme-name').value || '').trim();
+      const name = rawName || `Custom #${Object.keys(economy.customThemes).length + 1}`;
+      const bgHex = document.getElementById('vrit-custom-bg').value || '#090d16';
+      const acc1Hex = document.getElementById('vrit-custom-acc1').value || '#22c55e';
+      const acc2Hex = document.getElementById('vrit-custom-acc2').value || '#38bdf8';
+
+      const customKey = 'custom_' + Date.now();
+      economy.coins -= CUSTOM_THEME_COST;
+      economy.customThemes[customKey] = buildCustomThemeObject(name, bgHex, acc1Hex, acc2Hex);
+      economy.unlockedThemes.push(customKey);
+      saveEconomy();
+
+      document.getElementById('vrit-custom-theme-name').value = '';
+      settings.theme = customKey;
+      settings.customTextColor = '';
+      settings.customMutedColor = '';
+      settings.liquidLogic = true;
+      applyThemeAndSettings();
+      showCoinToast(`✨ Forged & equipped "${name}"!`);
+    });
+
     document.getElementById('vrit-drawer-open-player').addEventListener('click', () => {
       backdrop.classList.remove('open');
       if (window.VritinmumMusic) window.VritinmumMusic.open();
     });
-    document.getElementById('vrit-drawer-music-prev').addEventListener('click', () => {
-      if (window.VritinmumMusic) window.VritinmumMusic.prev();
-    });
-    document.getElementById('vrit-drawer-music-play').addEventListener('click', () => {
-      if (window.VritinmumMusic) window.VritinmumMusic.togglePlay();
-    });
-    document.getElementById('vrit-drawer-music-next').addEventListener('click', () => {
-      if (window.VritinmumMusic) window.VritinmumMusic.next();
-    });
+    document.getElementById('vrit-drawer-music-prev').addEventListener('click', () => { if (window.VritinmumMusic) window.VritinmumMusic.prev(); });
+    document.getElementById('vrit-drawer-music-play').addEventListener('click', () => { if (window.VritinmumMusic) window.VritinmumMusic.togglePlay(); });
+    document.getElementById('vrit-drawer-music-next').addEventListener('click', () => { if (window.VritinmumMusic) window.VritinmumMusic.next(); });
 
-    backdrop.querySelectorAll('[data-vrittheme]').forEach((card) => {
-      card.addEventListener('click', () => {
-        const key = card.getAttribute('data-vrittheme');
-        settings.theme = key;
-        settings.customTextColor = '';
-        settings.customMutedColor = '';
-        if (THEMES[key] && THEMES[key].forceGlass) {
-          settings.liquidLogic = true;
-        }
-        applyThemeAndSettings();
-      });
-    });
-
-    document.getElementById('vrit-chk-liquid').addEventListener('change', (e) => {
-      settings.liquidLogic = e.target.checked;
-      applyThemeAndSettings();
-    });
-
-    document.getElementById('vrit-rng-blur').addEventListener('input', (e) => {
-      settings.glassBlur = Number(e.target.value);
-      applyThemeAndSettings();
-    });
-
-    document.getElementById('vrit-chk-specular').addEventListener('change', (e) => {
-      settings.specularSheen = e.target.checked;
-      applyThemeAndSettings();
-    });
-
-    document.getElementById('vrit-chk-orbs').addEventListener('change', (e) => {
-      settings.ambientOrbs = e.target.checked;
-      applyThemeAndSettings();
-    });
-
-    document.getElementById('vrit-sel-font').addEventListener('change', (e) => {
-      settings.fontFamily = e.target.value;
-      applyThemeAndSettings();
-    });
-
-    document.getElementById('vrit-col-text').addEventListener('input', (e) => {
-      settings.customTextColor = e.target.value;
-      applyThemeAndSettings();
-    });
-
-    document.getElementById('vrit-col-muted').addEventListener('input', (e) => {
-      settings.customMutedColor = e.target.value;
-      applyThemeAndSettings();
-    });
-
-    document.getElementById('vrit-sel-weight').addEventListener('change', (e) => {
-      settings.fontWeightBoldness = e.target.value;
-      applyThemeAndSettings();
-    });
-
-    document.getElementById('vrit-reset-fontcol-btn').addEventListener('click', () => {
-      settings.customTextColor = '';
-      settings.customMutedColor = '';
-      applyThemeAndSettings();
-    });
-
-    document.getElementById('vrit-rng-scale').addEventListener('input', (e) => {
-      settings.uiScale = Number(e.target.value);
-      applyThemeAndSettings();
-    });
-
-    document.getElementById('vrit-chk-compact').addEventListener('change', (e) => {
-      settings.compactCards = e.target.checked;
-      applyThemeAndSettings();
-    });
-
-    document.getElementById('vrit-reset-ui-btn').addEventListener('click', () => {
-      settings = { ...DEFAULT_SETTINGS };
-      applyThemeAndSettings();
-    });
-
-    document.getElementById('vrit-clear-bm-btn').addEventListener('click', () => {
-      localStorage.removeItem('vritinmum_bookmarks_v1');
-      window.location.reload();
-    });
+    document.getElementById('vrit-chk-liquid').addEventListener('change', (e) => { settings.liquidLogic = e.target.checked; applyThemeAndSettings(); });
+    document.getElementById('vrit-rng-blur').addEventListener('input', (e) => { settings.glassBlur = Number(e.target.value); applyThemeAndSettings(); });
+    document.getElementById('vrit-chk-specular').addEventListener('change', (e) => { settings.specularSheen = e.target.checked; applyThemeAndSettings(); });
+    document.getElementById('vrit-chk-orbs').addEventListener('change', (e) => { settings.ambientOrbs = e.target.checked; applyThemeAndSettings(); });
+    document.getElementById('vrit-sel-font').addEventListener('change', (e) => { settings.fontFamily = e.target.value; applyThemeAndSettings(); });
+    document.getElementById('vrit-col-text').addEventListener('input', (e) => { settings.customTextColor = e.target.value; applyThemeAndSettings(); });
+    document.getElementById('vrit-col-muted').addEventListener('input', (e) => { settings.customMutedColor = e.target.value; applyThemeAndSettings(); });
+    document.getElementById('vrit-sel-weight').addEventListener('change', (e) => { settings.fontWeightBoldness = e.target.value; applyThemeAndSettings(); });
+    document.getElementById('vrit-reset-fontcol-btn').addEventListener('click', () => { settings.customTextColor = ''; settings.customMutedColor = ''; applyThemeAndSettings(); });
+    document.getElementById('vrit-rng-scale').addEventListener('input', (e) => { settings.uiScale = Number(e.target.value); applyThemeAndSettings(); });
+    document.getElementById('vrit-chk-compact').addEventListener('change', (e) => { settings.compactCards = e.target.checked; applyThemeAndSettings(); });
+    document.getElementById('vrit-reset-ui-btn').addEventListener('click', () => { settings = { ...DEFAULT_SETTINGS }; applyThemeAndSettings(); });
+    document.getElementById('vrit-clear-bm-btn').addEventListener('click', () => { localStorage.removeItem('vritinmum_bookmarks_v1'); window.location.reload(); });
   }
 
   function syncSettingsDrawerUI() {
     const backdrop = document.getElementById('vrit-settings-backdrop');
     if (!backdrop) return;
-    const t = THEMES[settings.theme] || THEMES.liquid_glass;
+    const allThemes = getAllThemes();
+    const t = allThemes[settings.theme] || BUILTIN_THEMES.liquid_glass;
 
-    backdrop.querySelectorAll('[data-vrittheme]').forEach((card) => {
-      card.classList.toggle('active', card.getAttribute('data-vrittheme') === settings.theme);
-    });
+    renderThemeCards();
+    syncQuestsUI();
+    syncCoinUI();
 
     const chkLiquid = document.getElementById('vrit-chk-liquid');
     const rngBlur = document.getElementById('vrit-rng-blur');
@@ -1342,6 +1584,7 @@
   }
 
   function initPortalThemeSystem() {
+    recordCurrentGameSession();
     injectAmbientOrbs();
     injectHeaderSettingsButton();
     injectSettingsDrawer();
@@ -1360,10 +1603,14 @@
 
   window.VritinmumTheme = {
     setTheme(key) {
-      if (THEMES[key]) {
-        settings.theme = key;
-        applyThemeAndSettings();
+      const th = getAllThemes()[key];
+      if (!th) return;
+      if (th.cost > 0 && !economy.unlockedThemes.includes(key) && !th.isCustom) {
+        showCoinToast(`🔒 Unlock ${th.name} for ${th.cost} 🪙 in Quests & Themes!`);
+        return;
       }
+      settings.theme = key;
+      applyThemeAndSettings();
     },
     toggleLiquidLogic(enabled) {
       settings.liquidLogic = typeof enabled === 'boolean' ? enabled : !settings.liquidLogic;
