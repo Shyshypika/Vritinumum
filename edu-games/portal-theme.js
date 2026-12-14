@@ -1,4 +1,4 @@
-// Centralized CDN Loader, Liquid Logic Button Physics, Quests, Custom Theme Builder, Layout Editor & GX Music Player
+// Centralized CDN Loader, Liquid Logic Button Physics, Quests, Custom Theme Builder, Hero Customizer & GX Music Player
 // File: edu-games/portal-theme.js
 
 (function () {
@@ -49,7 +49,7 @@
   // 2. COIN ECONOMY, QUESTS & PLAYTIME TRACKER (1 Coin / 5 Mins Across All Games)
   // =========================================================================
   const ECONOMY_KEY = 'vritinmum_coin_economy_v2';
-  const FIVE_MINS_SEC = 300; // 300s = 5 minutes = 1 coin
+  const FIVE_MINS_SEC = 300;
   const CUSTOM_THEME_COST = 4;
 
   const DEFAULT_UNLOCKED = [
@@ -206,7 +206,6 @@
     if (drawerTimer) drawerTimer.textContent = `Next coin in ${timeStr} of play`;
   }
 
-  // Earn 1 coin every 5 minutes (300s) of active play across all games & quests
   setInterval(() => {
     if (document.hidden) return;
     if (!isPlayingGameOrQuest()) return;
@@ -228,7 +227,6 @@
 
   window.addEventListener('hashchange', recordCurrentGameSession);
 
-  // Public Coin & Quest API for all games and quests
   window.PortalCoins = {
     getCoins: () => economy.coins,
     add(amount, reason = '') {
@@ -274,10 +272,10 @@
       cost: 0,
       bg: '#060a14',
       bgGrad: 'radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.26) 0%, transparent 45%), radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.26) 0%, transparent 45%), radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.2) 0%, transparent 50%), #050811',
-      surface: 'rgba(18, 27, 46, 0.46)',
-      surface2: 'rgba(30, 44, 72, 0.54)',
-      headerBg: 'rgba(10, 16, 30, 0.52)',
-      border: 'rgba(255, 255, 255, 0.2)',
+      surface: 'rgba(18, 27, 46, 0.56)',
+      surface2: 'rgba(30, 44, 72, 0.64)',
+      headerBg: 'rgba(10, 16, 30, 0.58)',
+      border: 'rgba(255, 255, 255, 0.22)',
       text: '#f8fafc',
       muted: '#cbd5e1',
       accent: '#38bdf8',
@@ -306,9 +304,9 @@
       cost: 0,
       bg: '#e2e8f0',
       bgGrad: 'radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.35) 0%, transparent 48%), radial-gradient(circle at 88% 22%, rgba(236, 72, 153, 0.24) 0%, transparent 48%), linear-gradient(135deg, #f1f5f9 0%, #dbeafe 100%)',
-      surface: 'rgba(255, 255, 255, 0.78)',
-      surface2: 'rgba(241, 245, 249, 0.92)',
-      headerBg: 'rgba(255, 255, 255, 0.84)',
+      surface: 'rgba(255, 255, 255, 0.82)',
+      surface2: 'rgba(241, 245, 249, 0.94)',
+      headerBg: 'rgba(255, 255, 255, 0.86)',
       border: 'rgba(15, 23, 42, 0.16)',
       text: '#0f172a',
       muted: '#334155',
@@ -338,8 +336,8 @@
       cost: 0,
       bg: '#0d071c',
       bgGrad: 'radial-gradient(circle at 20% 15%, rgba(139, 92, 246, 0.32) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.24) 0%, transparent 50%), #090514',
-      surface: 'rgba(24, 15, 51, 0.68)',
-      surface2: 'rgba(39, 25, 82, 0.76)',
+      surface: 'rgba(24, 15, 51, 0.74)',
+      surface2: 'rgba(39, 25, 82, 0.82)',
       headerBg: 'rgba(13, 7, 28, 0.86)',
       border: 'rgba(167, 139, 250, 0.3)',
       text: '#f5f3ff',
@@ -354,8 +352,8 @@
       cost: 0,
       bg: '#120508',
       bgGrad: 'radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.28) 0%, transparent 55%), #0c0305',
-      surface: 'rgba(36, 10, 16, 0.72)',
-      surface2: 'rgba(58, 16, 26, 0.8)',
+      surface: 'rgba(36, 10, 16, 0.78)',
+      surface2: 'rgba(58, 16, 26, 0.84)',
       headerBg: 'rgba(18, 5, 8, 0.88)',
       border: 'rgba(248, 113, 113, 0.28)',
       text: '#fef2f2',
@@ -402,8 +400,8 @@
       cost: 8,
       bg: '#13051d',
       bgGrad: 'radial-gradient(circle at 20% 20%, rgba(244, 63, 94, 0.32) 0%, transparent 48%), radial-gradient(circle at 80% 15%, rgba(168, 85, 247, 0.34) 0%, transparent 48%), #0c0414',
-      surface: 'rgba(38, 12, 56, 0.62)',
-      surface2: 'rgba(62, 18, 88, 0.72)',
+      surface: 'rgba(38, 12, 56, 0.68)',
+      surface2: 'rgba(62, 18, 88, 0.78)',
       headerBg: 'rgba(19, 5, 29, 0.85)',
       border: 'rgba(244, 114, 182, 0.34)',
       text: '#fdf2f8',
@@ -418,8 +416,8 @@
       cost: 10,
       bg: '#04131f',
       bgGrad: 'radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.32) 0%, transparent 52%), radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.24) 0%, transparent 50%), #030e17',
-      surface: 'rgba(8, 47, 73, 0.56)',
-      surface2: 'rgba(14, 74, 110, 0.65)',
+      surface: 'rgba(8, 47, 73, 0.62)',
+      surface2: 'rgba(14, 74, 110, 0.72)',
       headerBg: 'rgba(4, 19, 31, 0.82)',
       border: 'rgba(103, 232, 249, 0.34)',
       text: '#ecfeff',
@@ -434,8 +432,8 @@
       cost: 12,
       bg: '#030919',
       bgGrad: 'radial-gradient(circle at 25% 15%, rgba(37, 99, 235, 0.35) 0%, transparent 50%), radial-gradient(circle at 80% 85%, rgba(6, 182, 212, 0.25) 0%, transparent 50%), #020612',
-      surface: 'rgba(10, 25, 62, 0.64)',
-      surface2: 'rgba(16, 40, 96, 0.74)',
+      surface: 'rgba(10, 25, 62, 0.68)',
+      surface2: 'rgba(16, 40, 96, 0.78)',
       headerBg: 'rgba(3, 9, 25, 0.86)',
       border: 'rgba(96, 165, 250, 0.32)',
       text: '#eff6ff',
@@ -450,8 +448,8 @@
       cost: 15,
       bg: '#16091c',
       bgGrad: 'radial-gradient(circle at 15% 20%, rgba(244, 114, 182, 0.32) 0%, transparent 50%), radial-gradient(circle at 85% 75%, rgba(45, 212, 191, 0.26) 0%, transparent 50%), #100614',
-      surface: 'rgba(42, 16, 52, 0.64)',
-      surface2: 'rgba(66, 26, 82, 0.74)',
+      surface: 'rgba(42, 16, 52, 0.68)',
+      surface2: 'rgba(66, 26, 82, 0.78)',
       headerBg: 'rgba(22, 9, 28, 0.86)',
       border: 'rgba(249, 168, 212, 0.34)',
       text: '#fdf2f8',
@@ -486,8 +484,8 @@
       isCustom: true,
       bg: bgHex,
       bgGrad: `radial-gradient(circle at 18% 15%, ${hexToRgba(accentHex, 0.3)} 0%, transparent 48%), radial-gradient(circle at 82% 80%, ${hexToRgba(accent2Hex, 0.28)} 0%, transparent 50%), ${bgHex}`,
-      surface: hexToRgba(resolvedCardHex, 0.72),
-      surface2: hexToRgba(resolvedCardHex, 0.88),
+      surface: hexToRgba(resolvedCardHex, 0.76),
+      surface2: hexToRgba(resolvedCardHex, 0.9),
       cardBg: resolvedCardHex,
       headerBg: hexToRgba(bgHex, 0.84),
       border: hexToRgba(accentHex, 0.38),
@@ -498,6 +496,40 @@
       forceGlass: true
     };
   }
+
+  // Hero Banner Style Presets (Circled Area!)
+  const HERO_PRESETS = {
+    match_theme: { name: 'Match Active Theme (Auto)' },
+    frosted_daylight: {
+      name: 'Frosted Light Glass',
+      bg: 'linear-gradient(135deg, rgba(255,255,255,0.88), rgba(240,249,255,0.82))',
+      border: 'rgba(2, 132, 199, 0.28)',
+      title: '#0284c7',
+      desc: '#1e293b'
+    },
+    cyber_navy: {
+      name: 'Deep Cyber Navy',
+      bg: 'linear-gradient(145deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96))',
+      border: 'rgba(56, 189, 248, 0.35)',
+      title: '#38bdf8',
+      desc: '#e2e8f0'
+    },
+    royal_nebula: {
+      name: 'Royal Nebula Glass',
+      bg: 'linear-gradient(135deg, rgba(46, 16, 101, 0.85), rgba(30, 27, 75, 0.9))',
+      border: 'rgba(192, 132, 252, 0.42)',
+      title: '#e879f9',
+      desc: '#f3e8ff'
+    },
+    emerald_lab: {
+      name: 'Emerald Bio-Lab',
+      bg: 'linear-gradient(135deg, rgba(6, 78, 59, 0.86), rgba(2, 44, 34, 0.92))',
+      border: 'rgba(52, 211, 153, 0.4)',
+      title: '#34d399',
+      desc: '#ecfdf5'
+    },
+    custom: { name: 'Custom Hero Colors' }
+  };
 
   const DEFAULT_SETTINGS = {
     theme: 'liquid_glass',
@@ -511,7 +543,13 @@
     customCardBgColor: '',
     fontWeightBoldness: '800',
     uiScale: 100,
-    compactCards: false
+    compactCards: false,
+    // Hero Banner (Circled Box) Theme Settings
+    heroPreset: 'match_theme',
+    heroCustomBg: '#162238',
+    heroCustomTitle: '#38bdf8',
+    heroCustomDesc: '#e2e8f0',
+    heroChipStyle: 'gradient' // 'gradient' | 'glass' | 'outline'
   };
 
   let previewThemeObj = null;
@@ -536,42 +574,7 @@
   }
 
   // =========================================================================
-  // 4. TOP BAR & QUICK LINKS LAYOUT CUSTOMIZER (EDITABLE & RELOCATABLE)
-  // =========================================================================
-  const LAYOUT_KEY = 'vritinmum_portal_layout_v1';
-  const DEFAULT_LAYOUT = {
-    quicklinksPosition: 'inside-hero', // 'inside-hero' | 'above-hero' | 'below-hero' | 'in-topbar' | 'hidden'
-    showSubBar: true,
-    customBrandTitle: '',
-    customBrandSubtitle: '',
-    customHeroTitle: '',
-    customHeroSubtitle: '',
-    hiddenPillIndices: [],
-    hiddenChipIndices: [],
-    extraPills: [],
-    extraChips: [],
-    pillOrder: [],
-    chipOrder: []
-  };
-
-  let layoutState = { ...DEFAULT_LAYOUT };
-  try {
-    const rawLay = JSON.parse(localStorage.getItem(LAYOUT_KEY));
-    if (rawLay && typeof rawLay === 'object') {
-      layoutState = { ...DEFAULT_LAYOUT, ...rawLay };
-    }
-  } catch (e) {}
-
-  function saveLayoutState() {
-    try {
-      localStorage.setItem(LAYOUT_KEY, JSON.stringify(layoutState));
-    } catch (e) {}
-  }
-
-  let isLayoutEditMode = false;
-
-  // =========================================================================
-  // 5. LIQUID LOGIC BUTTON PHYSICS, CONTRAST FIXES & TYPOGRAPHY CSS ENGINE
+  // 4. LIQUID LOGIC BUTTON PHYSICS, HERO BANNER & TOP BAR CSS ENGINE
   // =========================================================================
   ensureHeadAsset('vrit-theme-engine-styles', 'style', {
     textContent: `
@@ -581,6 +584,10 @@
         --glass-shadow: 0 18px 42px rgba(0, 0, 0, 0.38);
         --vrit-font-stack: 'Inter', system-ui, -apple-system, sans-serif;
         --vrit-heading-weight: 800;
+        --vrit-hero-bg: var(--surface);
+        --vrit-hero-border: var(--border);
+        --vrit-hero-title: var(--accent);
+        --vrit-hero-desc: var(--text);
       }
 
       body, button, input, select, textarea,
@@ -593,7 +600,7 @@
         font-weight: var(--vrit-heading-weight) !important;
       }
 
-      /* HIGH-CONTRAST TOP BAR & HERO READABILITY FIX */
+      /* HIGH-CONTRAST TOP BAR FIX */
       header, .top-bar, .nav-inner {
         color: var(--text) !important;
       }
@@ -606,99 +613,65 @@
         color: var(--muted) !important;
         opacity: 1 !important;
       }
-      .hero p, .hero-desc, .hero-subtitle {
-        color: var(--text) !important;
-        opacity: 0.9 !important;
+
+      /* CIRCLED HERO BANNER CARD & QUICK-LAUNCH BUTTONS THEME ENGINE */
+      .hero, section.hero, .hero-card, .hero-banner {
+        background: var(--vrit-hero-bg) !important;
+        border: 1px solid var(--vrit-hero-border) !important;
+        transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      }
+      .hero h1, .hero h2, .hero-title, .hero-banner h1, .hero-banner h2 {
+        color: var(--vrit-hero-title) !important;
+        -webkit-text-fill-color: var(--vrit-hero-title) !important;
+      }
+      .hero p, .hero-desc, .hero-subtitle, .hero-banner p {
+        color: var(--vrit-hero-desc) !important;
+        -webkit-text-fill-color: var(--vrit-hero-desc) !important;
+        opacity: 0.94 !important;
       }
 
-      /* EDIT LAYOUT MODE VISUALS */
-      body.vrit-layout-editing [contenteditable="true"] {
-        outline: 2px dashed var(--accent, #38bdf8) !important;
-        outline-offset: 3px;
-        border-radius: 6px;
-        cursor: text;
+      /* Quick-Launch Chip Styles inside Hero Banner */
+      body.vrit-hero-chips-glass .hero .hero-cta,
+      body.vrit-hero-chips-glass .hero a[class*="cta"],
+      body.vrit-hero-chips-glass .hero button:not(#vrit-hero-theme-shortcut) {
+        background: linear-gradient(135deg, var(--accent), var(--accent-2)) !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.3) !important;
       }
-      .vrit-edit-badge {
-        display: none;
-        align-items: center;
-        justify-content: center;
-        width: 16px;
-        height: 16px;
-        border-radius: 999px;
-        background: #ef4444;
-        color: #fff;
-        font-size: 11px;
-        font-weight: 900;
-        line-height: 1;
-        margin-left: 6px;
+      body.vrit-hero-chips-outline .hero .hero-cta,
+      body.vrit-hero-chips-outline .hero a[class*="cta"],
+      body.vrit-hero-chips-outline .hero button:not(#vrit-hero-theme-shortcut) {
+        background: rgba(15, 23, 42, 0.28) !important;
+        color: var(--vrit-hero-desc) !important;
+        border: 1.5px solid var(--vrit-hero-title) !important;
+      }
+
+      /* Subtle "Theme Banner" button in corner of Hero Banner */
+      .hero {
+        position: relative;
+      }
+      #vrit-hero-theme-shortcut {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 5;
+        background: rgba(15, 23, 42, 0.65) !important;
+        color: #f8fafc !important;
+        border: 1px solid rgba(255, 255, 255, 0.24) !important;
+        border-radius: 999px !important;
+        padding: 5px 11px !important;
+        font-size: 0.72rem !important;
+        font-weight: 800 !important;
         cursor: pointer;
-      }
-      body.vrit-layout-editing .vrit-edit-badge {
         display: inline-flex;
-      }
-      .vrit-edit-add-btn {
-        display: none;
         align-items: center;
-        gap: 4px;
-        padding: 5px 11px;
-        border-radius: 999px;
-        border: 1.5px dashed var(--accent, #38bdf8) !important;
-        background: rgba(56, 189, 248, 0.14) !important;
-        color: var(--text) !important;
-        font-size: 0.74rem;
-        font-weight: 800;
-        cursor: pointer;
+        gap: 5px;
+        opacity: 0.82;
+        transition: opacity 0.2s ease, transform 0.2s ease;
       }
-      body.vrit-layout-editing .vrit-edit-add-btn {
-        display: inline-flex;
-      }
-      body.vrit-layout-editing .pill-btn,
-      body.vrit-layout-editing .hero-cta {
-        cursor: grab !important;
-      }
-
-      /* RELOCATED QUICK LINKS GLASS DOCK */
-      .vrit-quicklinks-dock {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 9px;
-        align-items: center;
-      }
-      .vrit-quicklinks-dock.as-standalone-dock {
-        max-width: 1280px;
-        margin: 14px auto;
-        padding: 14px 18px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 18px;
-        backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-        -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
-        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
-      }
-      .vrit-quicklinks-dock.as-topbar-dock {
-        padding: 8px 0 4px;
-        border-top: 1px solid var(--border);
-        margin-top: 6px;
-      }
-      .vrit-quicklinks-dock.is-hidden {
-        display: none !important;
-      }
-
-      /* FLOATING LAYOUT EDITOR BAR */
-      #vrit-layout-bar {
-        display: none;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 10px;
-        padding: 9px 16px;
-        background: rgba(15, 23, 42, 0.92);
-        border-bottom: 1px solid rgba(56, 189, 248, 0.45);
-        color: #f8fafc;
-        font-size: 0.78rem;
-      }
-      body.vrit-layout-editing #vrit-layout-bar {
-        display: flex;
+      #vrit-hero-theme-shortcut:hover {
+        opacity: 1;
+        transform: translateY(-1px);
       }
 
       #vrit-ambient-orbs {
@@ -743,7 +716,7 @@
           inset 0 1.5px 1px rgba(255, 255, 255, 0.34),
           inset 0 -1px 1px rgba(255, 255, 255, 0.08),
           var(--glass-shadow) !important;
-        border: 1px solid var(--glass-highlight) !important;
+        border: 1px solid var(--vrit-hero-border) !important;
       }
 
       /* LIQUID LOGIC INTERACTIVE BUTTONS */
@@ -1039,6 +1012,37 @@
     btn.style.setProperty('--my', `${e.clientY - rect.top}px`);
   });
 
+  function applyHeroBannerTheme(t, activeText, activeSurface) {
+    const root = document.documentElement;
+    const presetKey = settings.heroPreset || 'match_theme';
+    const preset = HERO_PRESETS[presetKey];
+
+    if (presetKey === 'custom') {
+      root.style.setProperty('--vrit-hero-bg', hexToRgba(settings.heroCustomBg || '#162238', 0.9));
+      root.style.setProperty('--vrit-hero-border', hexToRgba(settings.heroCustomTitle || '#38bdf8', 0.42));
+      root.style.setProperty('--vrit-hero-title', settings.heroCustomTitle || '#38bdf8');
+      root.style.setProperty('--vrit-hero-desc', settings.heroCustomDesc || '#e2e8f0');
+    } else if (preset && presetKey !== 'match_theme') {
+      root.style.setProperty('--vrit-hero-bg', preset.bg);
+      root.style.setProperty('--vrit-hero-border', preset.border);
+      root.style.setProperty('--vrit-hero-title', preset.title);
+      root.style.setProperty('--vrit-hero-desc', preset.desc);
+    } else {
+      // Auto-match the active portal theme with high contrast
+      root.style.setProperty('--vrit-hero-bg', activeSurface);
+      root.style.setProperty('--vrit-hero-border', t.border);
+      root.style.setProperty('--vrit-hero-title', t.accent);
+      root.style.setProperty('--vrit-hero-desc', activeText);
+    }
+
+    document.body.classList.remove('vrit-hero-chips-glass', 'vrit-hero-chips-outline');
+    if (settings.heroChipStyle === 'glass') {
+      document.body.classList.add('vrit-hero-chips-glass');
+    } else if (settings.heroChipStyle === 'outline') {
+      document.body.classList.add('vrit-hero-chips-outline');
+    }
+  }
+
   function applyThemeAndSettings() {
     const allThemes = getAllThemes();
     const baseTheme = allThemes[settings.theme] || BUILTIN_THEMES.liquid_glass;
@@ -1049,8 +1053,8 @@
     const activeText = previewThemeObj ? t.text : (settings.customTextColor || t.text);
     const activeMuted = previewThemeObj ? t.muted : (settings.customMutedColor || t.muted);
     const customCardBg = !previewThemeObj && settings.customCardBgColor ? settings.customCardBgColor : '';
-    const activeSurface = customCardBg ? hexToRgba(customCardBg, 0.72) : t.surface;
-    const activeSurface2 = customCardBg ? hexToRgba(customCardBg, 0.88) : t.surface2;
+    const activeSurface = customCardBg ? hexToRgba(customCardBg, 0.76) : t.surface;
+    const activeSurface2 = customCardBg ? hexToRgba(customCardBg, 0.9) : t.surface2;
 
     root.style.setProperty('--bg', t.bg);
     root.style.setProperty('--surface', activeSurface);
@@ -1063,6 +1067,8 @@
     root.style.setProperty('--glass-blur', `${settings.glassBlur}px`);
     root.style.setProperty('--vrit-font-stack', f.stack);
     root.style.setProperty('--vrit-heading-weight', settings.fontWeightBoldness || '800');
+
+    applyHeroBannerTheme(t, activeText, activeSurface);
 
     document.body.style.background = t.bgGrad;
     document.body.style.color = activeText;
@@ -1102,265 +1108,7 @@
   }
 
   // =========================================================================
-  // 6. PORTAL TOP BAR & QUICK LINKS INTERACTIVE EDITOR ENGINE
-  // =========================================================================
-  function getQuicklinksContainer() {
-    return (
-      document.querySelector('.hero-links, .hero-actions, .quick-links, #hero-quick-links') ||
-      (document.querySelector('.hero-cta') ? document.querySelector('.hero-cta').parentElement : null)
-    );
-  }
-
-  function applyLayoutCustomizations() {
-    const header = document.querySelector('header');
-    const hero = document.querySelector('.hero');
-    const main = document.querySelector('main');
-
-    // 1. Apply custom saved text overrides
-    const brandTitleEl = document.querySelector('header h1, header .logo-title, .nav-inner h1');
-    const brandSubEl = document.querySelector('header p, header .logo-sub, .nav-inner p');
-    const heroTitleEl = document.querySelector('.hero h1, .hero h2');
-    const heroSubEl = document.querySelector('.hero p, .hero-desc');
-
-    if (brandTitleEl && layoutState.customBrandTitle) brandTitleEl.textContent = layoutState.customBrandTitle;
-    if (brandSubEl && layoutState.customBrandSubtitle) brandSubEl.textContent = layoutState.customBrandSubtitle;
-    if (heroTitleEl && layoutState.customHeroTitle) heroTitleEl.textContent = layoutState.customHeroTitle;
-    if (heroSubEl && layoutState.customHeroSubtitle) heroSubEl.textContent = layoutState.customHeroSubtitle;
-
-    // 2. Relocate Quick Links container
-    const qlContainer = getQuicklinksContainer();
-    if (qlContainer && hero) {
-      qlContainer.classList.add('vrit-quicklinks-dock');
-      qlContainer.classList.remove('as-standalone-dock', 'as-topbar-dock', 'is-hidden');
-
-      const pos = layoutState.quicklinksPosition || 'inside-hero';
-      if (pos === 'hidden') {
-        qlContainer.classList.add('is-hidden');
-      } else if (pos === 'above-hero' && main) {
-        qlContainer.classList.add('as-standalone-dock');
-        main.insertBefore(qlContainer, hero);
-      } else if (pos === 'below-hero' && main) {
-        qlContainer.classList.add('as-standalone-dock');
-        hero.insertAdjacentElement('afterend', qlContainer);
-      } else if (pos === 'in-topbar' && header) {
-        qlContainer.classList.add('as-topbar-dock');
-        header.appendChild(qlContainer);
-      } else {
-        // Default: inside hero
-        hero.appendChild(qlContainer);
-      }
-    }
-
-    // 3. Render custom added top-bar pills & quick links
-    const pillRow = document.querySelector('header .pill-btn')?.parentElement;
-    if (pillRow) {
-      pillRow.querySelectorAll('[data-vrit-custom-pill]').forEach((el) => el.remove());
-      layoutState.extraPills.forEach((pill, idx) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'pill-btn';
-        btn.setAttribute('data-vrit-custom-pill', idx);
-        btn.textContent = pill.label;
-        const del = document.createElement('span');
-        del.className = 'vrit-edit-badge';
-        del.textContent = '×';
-        del.onclick = (e) => {
-          e.stopPropagation();
-          layoutState.extraPills.splice(idx, 1);
-          saveLayoutState();
-          applyLayoutCustomizations();
-        };
-        btn.appendChild(del);
-        pillRow.appendChild(btn);
-      });
-
-      if (!pillRow.querySelector('#vrit-add-top-pill-btn')) {
-        const addPillBtn = document.createElement('button');
-        addPillBtn.type = 'button';
-        addPillBtn.id = 'vrit-add-top-pill-btn';
-        addPillBtn.className = 'vrit-edit-add-btn';
-        addPillBtn.textContent = '+ Add Top Pill';
-        addPillBtn.onclick = () => {
-          const label = prompt('New top bar pill name:', 'Custom Tab');
-          if (!label) return;
-          layoutState.extraPills.push({ label: label.trim() });
-          saveLayoutState();
-          applyLayoutCustomizations();
-        };
-        pillRow.appendChild(addPillBtn);
-      }
-    }
-
-    if (qlContainer) {
-      qlContainer.querySelectorAll('[data-vrit-custom-chip]').forEach((el) => el.remove());
-      layoutState.extraChips.forEach((chip, idx) => {
-        const a = document.createElement('a');
-        a.href = chip.url || '#';
-        a.className = 'hero-cta';
-        a.setAttribute('data-vrit-custom-chip', idx);
-        a.textContent = chip.label;
-        const del = document.createElement('span');
-        del.className = 'vrit-edit-badge';
-        del.textContent = '×';
-        del.onclick = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          layoutState.extraChips.splice(idx, 1);
-          saveLayoutState();
-          applyLayoutCustomizations();
-        };
-        a.appendChild(del);
-        qlContainer.appendChild(a);
-      });
-
-      if (!qlContainer.querySelector('#vrit-add-quicklink-btn')) {
-        const addChipBtn = document.createElement('button');
-        addChipBtn.type = 'button';
-        addChipBtn.id = 'vrit-add-quicklink-btn';
-        addChipBtn.className = 'vrit-edit-add-btn';
-        addChipBtn.textContent = '+ Add Quick Link';
-        addChipBtn.onclick = () => {
-          const label = prompt('New Quick Link label (with emoji):', '🚀 Quick Lab');
-          if (!label) return;
-          const url = prompt('Destination URL or #hash:', '#');
-          layoutState.extraChips.push({ label: label.trim(), url: (url || '#').trim() });
-          saveLayoutState();
-          applyLayoutCustomizations();
-        };
-        qlContainer.appendChild(addChipBtn);
-      }
-    }
-
-    const posSel = document.getElementById('vrit-ql-pos-select');
-    if (posSel) posSel.value = layoutState.quicklinksPosition;
-    const posSelDrawer = document.getElementById('vrit-drawer-ql-pos');
-    if (posSelDrawer) posSelDrawer.value = layoutState.quicklinksPosition;
-  }
-
-  function enableDragReorder(containerSelector, itemSelector) {
-    const container = document.querySelector(containerSelector);
-    if (!container) return;
-    let dragged = null;
-
-    container.querySelectorAll(itemSelector).forEach((item) => {
-      item.setAttribute('draggable', isLayoutEditMode ? 'true' : 'false');
-      item.ondragstart = () => {
-        if (!isLayoutEditMode) return;
-        dragged = item;
-      };
-      item.ondragover = (e) => {
-        if (!isLayoutEditMode) return;
-        e.preventDefault();
-      };
-      item.ondrop = (e) => {
-        if (!isLayoutEditMode || !dragged || dragged === item) return;
-        e.preventDefault();
-        const items = Array.from(container.querySelectorAll(itemSelector));
-        if (items.indexOf(dragged) < items.indexOf(item)) {
-          item.after(dragged);
-        } else {
-          item.before(dragged);
-        }
-        dragged = null;
-      };
-    });
-  }
-
-  function toggleLayoutEditMode(forceState) {
-    isLayoutEditMode = typeof forceState === 'boolean' ? forceState : !isLayoutEditMode;
-    document.body.classList.toggle('vrit-layout-editing', isLayoutEditMode);
-
-    const toggleBtn = document.getElementById('vrit-toggle-layout-edit-btn');
-    if (toggleBtn) {
-      toggleBtn.innerHTML = isLayoutEditMode
-        ? '<span>✓</span><span>Done Editing</span>'
-        : '<span>✏️</span><span>Edit Layout</span>';
-    }
-
-    const brandTitleEl = document.querySelector('header h1, header .logo-title, .nav-inner h1');
-    const brandSubEl = document.querySelector('header p, header .logo-sub, .nav-inner p');
-    const heroTitleEl = document.querySelector('.hero h1, .hero h2');
-    const heroSubEl = document.querySelector('.hero p, .hero-desc');
-
-    [brandTitleEl, brandSubEl, heroTitleEl, heroSubEl].forEach((el) => {
-      if (!el) return;
-      el.contentEditable = isLayoutEditMode ? 'true' : 'false';
-    });
-
-    document.querySelectorAll('header .pill-btn, .hero-cta').forEach((el) => {
-      el.contentEditable = isLayoutEditMode ? 'true' : 'false';
-    });
-
-    const qlContainer = getQuicklinksContainer();
-    if (qlContainer) {
-      enableDragReorder('.vrit-quicklinks-dock', '.hero-cta');
-    }
-    const pillRow = document.querySelector('header .pill-btn')?.parentElement;
-    if (pillRow) {
-      enableDragReorder('header', '.pill-btn');
-    }
-
-    if (!isLayoutEditMode) {
-      if (brandTitleEl) layoutState.customBrandTitle = brandTitleEl.textContent.trim();
-      if (brandSubEl) layoutState.customBrandSubtitle = brandSubEl.textContent.trim();
-      if (heroTitleEl) layoutState.customHeroTitle = heroTitleEl.textContent.trim();
-      if (heroSubEl) layoutState.customHeroSubtitle = heroSubEl.textContent.trim();
-      saveLayoutState();
-      showCoinToast('✓ Top bar & quick links layout saved!');
-    }
-  }
-
-  function injectLayoutEditorBar() {
-    const header = document.querySelector('header');
-    if (!header || document.getElementById('vrit-layout-bar')) return;
-
-    const bar = document.createElement('div');
-    bar.id = 'vrit-layout-bar';
-    bar.innerHTML = `
-      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-        <span style="font-weight:800; color:#38bdf8;">✏️ Layout Editor:</span>
-        <span>Click any top bar text, pill, or quick link to rename, drag to reorder, or move quick links:</span>
-        <label style="display:inline-flex; align-items:center; gap:6px; font-weight:700;">
-          <span>Quick Links Location:</span>
-          <select id="vrit-ql-pos-select" style="background:#1e293b; color:#fff; border:1px solid #38bdf8; border-radius:7px; padding:4px 8px; font-weight:700;">
-            <option value="inside-hero">Inside Hero Card (Default)</option>
-            <option value="above-hero">Top Glass Dock (Above Hero)</option>
-            <option value="below-hero">Bottom Glass Dock (Below Hero)</option>
-            <option value="in-topbar">Pinned Inside Top Bar</option>
-            <option value="hidden">Hidden</option>
-          </select>
-        </label>
-      </div>
-      <div style="display:flex; align-items:center; gap:8px;">
-        <button type="button" id="vrit-reset-layout-btn" style="background:rgba(239,68,68,0.22); border:1px solid rgba(248,113,113,0.45); color:#fecaca; padding:4px 10px; border-radius:7px; font-weight:800; cursor:pointer;">
-          ↺ Reset Layout
-        </button>
-        <button type="button" id="vrit-done-layout-btn" style="background:#22c55e; border:none; color:#052e16; padding:5px 12px; border-radius:7px; font-weight:900; cursor:pointer;">
-          ✓ Save Layout
-        </button>
-      </div>
-    `;
-    header.prepend(bar);
-
-    bar.querySelector('#vrit-ql-pos-select').addEventListener('change', (e) => {
-      layoutState.quicklinksPosition = e.target.value;
-      saveLayoutState();
-      applyLayoutCustomizations();
-    });
-
-    bar.querySelector('#vrit-done-layout-btn').addEventListener('click', () => {
-      toggleLayoutEditMode(false);
-    });
-
-    bar.querySelector('#vrit-reset-layout-btn').addEventListener('click', () => {
-      layoutState = { ...DEFAULT_LAYOUT };
-      saveLayoutState();
-      window.location.reload();
-    });
-  }
-
-  // =========================================================================
-  // 7. OPERA GX-STYLE BACKGROUND MUSIC PLAYER
+  // 5. OPERA GX-STYLE BACKGROUND MUSIC PLAYER
   // =========================================================================
   const GX_TRACKS = [
     { title: 'Restoration', subtitle: 'Ambient Synth Suite', file: 'Restoration.mp3', accent: '#38bdf8' },
@@ -1601,7 +1349,7 @@
   }
 
   // =========================================================================
-  // 8. SETTINGS DRAWER, QUESTS & CUSTOM THEME BUILDER INJECTION
+  // 6. SETTINGS DRAWER, QUESTS, HERO BANNER STUDIO & CUSTOM THEME BUILDER
   // =========================================================================
   function injectAmbientOrbs() {
     if (document.getElementById('vrit-ambient-orbs')) return;
@@ -1621,6 +1369,26 @@
     }
   }
 
+  function injectHeroThemeShortcut() {
+    const heroEl = document.querySelector('.hero, section.hero, .hero-card, .hero-banner');
+    if (!heroEl || document.getElementById('vrit-hero-theme-shortcut')) return;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'vrit-hero-theme-shortcut';
+    btn.title = 'Customize & Theme this Hero Banner Box';
+    btn.innerHTML = `<span>🎨</span><span>Theme Banner</span>`;
+    btn.addEventListener('click', () => {
+      const backdrop = document.getElementById('vrit-settings-backdrop');
+      if (backdrop) {
+        backdrop.classList.add('open');
+        const heroSec = document.getElementById('vrit-hero-customizer-section');
+        if (heroSec) heroSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+    heroEl.appendChild(btn);
+  }
+
   function injectHeaderSettingsButton() {
     const navInner = document.querySelector('.nav-inner');
     if (!navInner || document.getElementById('vrit-open-settings-btn')) return;
@@ -1629,14 +1397,6 @@
     wrap.style.display = 'inline-flex';
     wrap.style.alignItems = 'center';
     wrap.style.gap = '8px';
-    wrap.style.flexWrap = 'wrap';
-
-    const editLayoutBtn = document.createElement('button');
-    editLayoutBtn.id = 'vrit-toggle-layout-edit-btn';
-    editLayoutBtn.className = 'vrit-settings-btn';
-    editLayoutBtn.title = 'Customize top bar labels, pills, and where quick links are placed';
-    editLayoutBtn.innerHTML = `<span>✏️</span><span>Edit Layout</span>`;
-    editLayoutBtn.addEventListener('click', () => toggleLayoutEditMode());
 
     const coinBtn = document.createElement('button');
     coinBtn.id = 'vrit-coin-pill-btn';
@@ -1658,7 +1418,6 @@
       document.getElementById('vrit-settings-backdrop').classList.add('open');
     });
 
-    wrap.appendChild(editLayoutBtn);
     wrap.appendChild(coinBtn);
     wrap.appendChild(btn);
     navInner.appendChild(wrap);
@@ -1841,24 +1600,6 @@
           <span style="font-size:0.68rem; font-weight:800; color:#fde047; background:rgba(0,0,0,0.35); padding:4px 8px; border-radius:8px;">1 🪙 / 5m Play</span>
         </div>
 
-        <!-- TOP BAR & QUICK LINKS PLACEMENT -->
-        <div style="display:flex; flex-direction:column; gap:8px; background:rgba(56,189,248,0.1); border:1px solid rgba(56,189,248,0.32); border-radius:12px; padding:11px;">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:0.74rem; font-weight:800; color:#38bdf8; text-transform:uppercase;">Top Bar &amp; Quick Links Layout</span>
-            <button type="button" id="vrit-drawer-open-layout-edit" style="background:#38bdf8; border:none; color:#082f49; padding:4px 9px; border-radius:7px; font-size:0.7rem; font-weight:900; cursor:pointer;">✏️ Edit Top Bar</button>
-          </div>
-          <div class="vrit-toggle-row" style="flex-direction:column; align-items:stretch; gap:5px;">
-            <span style="font-size:0.76rem; color:#cbd5e1;">Quick Links Dock Location</span>
-            <select id="vrit-drawer-ql-pos" style="background:#0f172a; border:1px solid rgba(255,255,255,0.22); color:#fff; border-radius:8px; padding:6px 9px; font-size:0.8rem; font-weight:700;">
-              <option value="inside-hero">Inside Hero Card (Default)</option>
-              <option value="above-hero">Top Glass Dock (Above Hero)</option>
-              <option value="below-hero">Bottom Glass Dock (Below Hero)</option>
-              <option value="in-topbar">Pinned Inside Top Bar</option>
-              <option value="hidden">Hidden</option>
-            </select>
-          </div>
-        </div>
-
         <!-- 1. ACTIVE QUESTS -->
         <div style="display:flex; flex-direction:column; gap:8px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1867,7 +1608,7 @@
           <div id="vrit-quests-list" style="display:flex; flex-direction:column; gap:7px;"></div>
         </div>
 
-        <!-- 2. THEME SHOP (6 UNLOCKED + 6 UNLOCKABLE + CUSTOM) -->
+        <!-- 2. THEME SHOP -->
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
             <span style="font-size:0.74rem; font-weight:800; color:#fde047; text-transform:uppercase;">2. Theme Collection</span>
@@ -1876,10 +1617,46 @@
           <div class="vrit-theme-grid" id="vrit-theme-cards"></div>
         </div>
 
-        <!-- 3. CUSTOM THEME BUILDER -->
+        <!-- 3. HERO BANNER CUSTOMIZER (THE CIRCLED SECTION) -->
+        <div id="vrit-hero-customizer-section" style="display:flex; flex-direction:column; gap:8px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.38); border-radius:12px; padding:11px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.74rem; font-weight:800; color:#38bdf8; text-transform:uppercase;">3. Hero Banner Card Theme</span>
+            <span style="font-size:0.68rem; font-weight:800; color:#7dd3fc;">FREE</span>
+          </div>
+          <div class="vrit-toggle-row" style="flex-direction:column; align-items:stretch; gap:5px;">
+            <span style="font-size:0.76rem; color:#cbd5e1;">Hero Banner Box Style</span>
+            <select id="vrit-sel-hero-preset" style="background:#0f172a; border:1px solid rgba(255,255,255,0.22); color:#fff; border-radius:8px; padding:6px 9px; font-size:0.8rem; font-weight:700;">
+              ${Object.entries(HERO_PRESETS).map(([k, p]) => `<option value="${k}">${p.name}</option>`).join('')}
+            </select>
+          </div>
+          <div id="vrit-hero-custom-pickers" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;">
+            <label style="display:flex; flex-direction:column; align-items:center; gap:3px; font-size:0.68rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:6px; border-radius:8px; cursor:pointer;">
+              <span>Card Box</span>
+              <input type="color" id="vrit-col-hero-bg" value="#162238" style="width:100%; height:22px; border:none; background:transparent; cursor:pointer;" />
+            </label>
+            <label style="display:flex; flex-direction:column; align-items:center; gap:3px; font-size:0.68rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:6px; border-radius:8px; cursor:pointer;">
+              <span>Title Text</span>
+              <input type="color" id="vrit-col-hero-title" value="#38bdf8" style="width:100%; height:22px; border:none; background:transparent; cursor:pointer;" />
+            </label>
+            <label style="display:flex; flex-direction:column; align-items:center; gap:3px; font-size:0.68rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:6px; border-radius:8px; cursor:pointer;">
+              <span>Body Text</span>
+              <input type="color" id="vrit-col-hero-desc" value="#e2e8f0" style="width:100%; height:22px; border:none; background:transparent; cursor:pointer;" />
+            </label>
+          </div>
+          <div class="vrit-toggle-row" style="flex-direction:column; align-items:stretch; gap:5px;">
+            <span style="font-size:0.76rem; color:#cbd5e1;">App Buttons Inside Hero Banner</span>
+            <select id="vrit-sel-hero-chips" style="background:#0f172a; border:1px solid rgba(255,255,255,0.22); color:#fff; border-radius:8px; padding:6px 9px; font-size:0.8rem; font-weight:700;">
+              <option value="gradient">Multi-Color App Badges (Default)</option>
+              <option value="glass">Theme Accent Glass Buttons</option>
+              <option value="outline">Minimal Glass Outline</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 4. CUSTOM THEME BUILDER -->
         <div style="display:flex; flex-direction:column; gap:8px; background:rgba(30,41,59,0.45); border:1px solid rgba(255,255,255,0.15); border-radius:12px; padding:11px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:0.74rem; font-weight:800; color:#c084fc; text-transform:uppercase;">3. Custom Theme Forge</span>
+            <span style="font-size:0.74rem; font-weight:800; color:#c084fc; text-transform:uppercase;">4. Custom Theme Forge</span>
             <span style="font-size:0.68rem; font-weight:800; color:#fde047;">${CUSTOM_THEME_COST} 🪙</span>
           </div>
           <input type="text" id="vrit-custom-theme-name" placeholder="Theme Name (e.g. Cyber Lime)" maxlength="24" style="background:#0f172a; border:1px solid rgba(255,255,255,0.2); color:#fff; border-radius:8px; padding:7px 10px; font-size:0.8rem;" />
@@ -1933,9 +1710,9 @@
           </div>
         </div>
 
-        <!-- 4. LIQUID LOGIC & BUTTON PHYSICS -->
+        <!-- 5. LIQUID LOGIC & BUTTON PHYSICS -->
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <div style="font-size:0.74rem; font-weight:800; color:#38bdf8; text-transform:uppercase;">4. Liquid Logic &amp; Button Refraction</div>
+          <div style="font-size:0.74rem; font-weight:800; color:#38bdf8; text-transform:uppercase;">5. Liquid Logic &amp; Button Refraction</div>
           <label class="vrit-toggle-row" style="cursor:pointer;">
             <span>🫧 Liquid Logic (All Buttons + Glass)</span>
             <input type="checkbox" id="vrit-chk-liquid" style="width:18px; height:18px; accent-color:#38bdf8;" />
@@ -1957,9 +1734,9 @@
           </label>
         </div>
 
-        <!-- 5. TYPOGRAPHY, FONT COLOR & CARD BACKDROP STUDIO -->
+        <!-- 6. TYPOGRAPHY, FONT COLOR & CARD BACKDROP STUDIO -->
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <div style="font-size:0.74rem; font-weight:800; color:#c084fc; text-transform:uppercase;">5. Font Family, Text &amp; Card Colors</div>
+          <div style="font-size:0.74rem; font-weight:800; color:#c084fc; text-transform:uppercase;">6. Font Family, Text &amp; Card Colors</div>
           <div class="vrit-toggle-row" style="flex-direction:column; align-items:stretch; gap:6px;">
             <span style="font-size:0.78rem; color:#cbd5e1;">Active Portal &amp; Lab Font</span>
             <select id="vrit-sel-font" style="background:#0f172a; border:1px solid rgba(255,255,255,0.22); color:#fff; border-radius:8px; padding:7px 10px; font-size:0.82rem; font-weight:700;">
@@ -1996,9 +1773,9 @@
           </div>
         </div>
 
-        <!-- 6. LAYOUT & SCALE -->
+        <!-- 7. LAYOUT & SCALE -->
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <div style="font-size:0.74rem; font-weight:800; color:#94a3b8; text-transform:uppercase;">6. Scale &amp; Card Density</div>
+          <div style="font-size:0.74rem; font-weight:800; color:#94a3b8; text-transform:uppercase;">7. Scale &amp; Card Density</div>
           <div class="vrit-toggle-row" style="flex-direction:column; align-items:stretch; gap:6px;">
             <div style="display:flex; justify-content:space-between; font-size:0.8rem;">
               <span>Global Font &amp; UI Scale</span>
@@ -2025,15 +1802,29 @@
 
     document.body.appendChild(backdrop);
 
-    document.getElementById('vrit-drawer-open-layout-edit').addEventListener('click', () => {
-      backdrop.classList.remove('open');
-      toggleLayoutEditMode(true);
+    // Hero Banner Customizer Listeners
+    document.getElementById('vrit-sel-hero-preset').addEventListener('change', (e) => {
+      settings.heroPreset = e.target.value;
+      applyThemeAndSettings();
     });
-
-    document.getElementById('vrit-drawer-ql-pos').addEventListener('change', (e) => {
-      layoutState.quicklinksPosition = e.target.value;
-      saveLayoutState();
-      applyLayoutCustomizations();
+    document.getElementById('vrit-col-hero-bg').addEventListener('input', (e) => {
+      settings.heroPreset = 'custom';
+      settings.heroCustomBg = e.target.value;
+      applyThemeAndSettings();
+    });
+    document.getElementById('vrit-col-hero-title').addEventListener('input', (e) => {
+      settings.heroPreset = 'custom';
+      settings.heroCustomTitle = e.target.value;
+      applyThemeAndSettings();
+    });
+    document.getElementById('vrit-col-hero-desc').addEventListener('input', (e) => {
+      settings.heroPreset = 'custom';
+      settings.heroCustomDesc = e.target.value;
+      applyThemeAndSettings();
+    });
+    document.getElementById('vrit-sel-hero-chips').addEventListener('change', (e) => {
+      settings.heroChipStyle = e.target.value;
+      applyThemeAndSettings();
     });
 
     function exitThemePreview(silent = false) {
@@ -2153,6 +1944,18 @@
     syncQuestsUI();
     syncCoinUI();
 
+    const selHeroPreset = document.getElementById('vrit-sel-hero-preset');
+    const colHeroBg = document.getElementById('vrit-col-hero-bg');
+    const colHeroTitle = document.getElementById('vrit-col-hero-title');
+    const colHeroDesc = document.getElementById('vrit-col-hero-desc');
+    const selHeroChips = document.getElementById('vrit-sel-hero-chips');
+
+    if (selHeroPreset) selHeroPreset.value = settings.heroPreset || 'match_theme';
+    if (colHeroBg) colHeroBg.value = settings.heroCustomBg || '#162238';
+    if (colHeroTitle) colHeroTitle.value = settings.heroCustomTitle || '#38bdf8';
+    if (colHeroDesc) colHeroDesc.value = settings.heroCustomDesc || '#e2e8f0';
+    if (selHeroChips) selHeroChips.value = settings.heroChipStyle || 'gradient';
+
     const chkLiquid = document.getElementById('vrit-chk-liquid');
     const rngBlur = document.getElementById('vrit-rng-blur');
     const blurVal = document.getElementById('vrit-blur-val');
@@ -2185,12 +1988,11 @@
   function initPortalThemeSystem() {
     recordCurrentGameSession();
     injectAmbientOrbs();
-    injectLayoutEditorBar();
+    injectHeroThemeShortcut();
     injectHeaderSettingsButton();
     injectSettingsDrawer();
     initGXMusicPlayer();
     applyThemeAndSettings();
-    applyLayoutCustomizations();
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
     }
@@ -2213,6 +2015,12 @@
       settings.theme = key;
       applyThemeAndSettings();
     },
+    setHeroPreset(presetKey) {
+      if (HERO_PRESETS[presetKey]) {
+        settings.heroPreset = presetKey;
+        applyThemeAndSettings();
+      }
+    },
     toggleLiquidLogic(enabled) {
       settings.liquidLogic = typeof enabled === 'boolean' ? enabled : !settings.liquidLogic;
       applyThemeAndSettings();
@@ -2222,14 +2030,6 @@
         settings.fontFamily = fontKey;
         applyThemeAndSettings();
       }
-    },
-    toggleLayoutEditor(enabled) {
-      toggleLayoutEditMode(enabled);
-    },
-    setQuicklinksPosition(pos) {
-      layoutState.quicklinksPosition = pos;
-      saveLayoutState();
-      applyLayoutCustomizations();
     },
     openSettings() {
       const el = document.getElementById('vrit-settings-backdrop');
