@@ -274,7 +274,7 @@
       bgGrad: 'radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.26) 0%, transparent 45%), radial-gradient(circle at 85% 20%, rgba(168, 85, 247, 0.26) 0%, transparent 45%), radial-gradient(circle at 50% 85%, rgba(16, 185, 129, 0.2) 0%, transparent 50%), #050811',
       surface: 'rgba(18, 27, 46, 0.56)',
       surface2: 'rgba(30, 44, 72, 0.64)',
-      headerBg: 'rgba(10, 16, 30, 0.58)',
+      headerBg: 'rgba(18, 27, 46, 0.56)',
       border: 'rgba(255, 255, 255, 0.22)',
       text: '#f8fafc',
       muted: '#cbd5e1',
@@ -290,7 +290,7 @@
       bgGrad: 'radial-gradient(circle at top, #0f172a 0%, #070b14 60%)',
       surface: '#0f172a',
       surface2: '#1e293b',
-      headerBg: 'rgba(7, 11, 20, 0.88)',
+      headerBg: '#0f172a',
       border: '#334155',
       text: '#f8fafc',
       muted: '#94a3b8',
@@ -306,7 +306,7 @@
       bgGrad: 'radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.35) 0%, transparent 48%), radial-gradient(circle at 88% 22%, rgba(236, 72, 153, 0.24) 0%, transparent 48%), linear-gradient(135deg, #f1f5f9 0%, #dbeafe 100%)',
       surface: 'rgba(255, 255, 255, 0.82)',
       surface2: 'rgba(241, 245, 249, 0.94)',
-      headerBg: 'rgba(255, 255, 255, 0.86)',
+      headerBg: 'rgba(255, 255, 255, 0.82)',
       border: 'rgba(15, 23, 42, 0.16)',
       text: '#0f172a',
       muted: '#334155',
@@ -322,7 +322,7 @@
       bgGrad: 'radial-gradient(circle at top, #062419 0%, #030b08 65%)',
       surface: '#071912',
       surface2: '#0d2b20',
-      headerBg: 'rgba(3, 11, 8, 0.88)',
+      headerBg: '#071912',
       border: '#134e3a',
       text: '#ecfdf5',
       muted: '#6ee7b7',
@@ -338,7 +338,7 @@
       bgGrad: 'radial-gradient(circle at 20% 15%, rgba(139, 92, 246, 0.32) 0%, transparent 50%), radial-gradient(circle at 80% 80%, rgba(59, 130, 246, 0.24) 0%, transparent 50%), #090514',
       surface: 'rgba(24, 15, 51, 0.74)',
       surface2: 'rgba(39, 25, 82, 0.82)',
-      headerBg: 'rgba(13, 7, 28, 0.86)',
+      headerBg: 'rgba(24, 15, 51, 0.74)',
       border: 'rgba(167, 139, 250, 0.3)',
       text: '#f5f3ff',
       muted: '#c4b5fd',
@@ -354,7 +354,7 @@
       bgGrad: 'radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.28) 0%, transparent 55%), #0c0305',
       surface: 'rgba(36, 10, 16, 0.78)',
       surface2: 'rgba(58, 16, 26, 0.84)',
-      headerBg: 'rgba(18, 5, 8, 0.88)',
+      headerBg: 'rgba(36, 10, 16, 0.78)',
       border: 'rgba(248, 113, 113, 0.28)',
       text: '#fef2f2',
       muted: '#fca5a5',
@@ -370,7 +370,7 @@
       bgGrad: 'radial-gradient(circle at top, #271508 0%, #0e0905 65%)',
       surface: '#191009',
       surface2: '#291a0e',
-      headerBg: 'rgba(14, 9, 5, 0.88)',
+      headerBg: '#191009',
       border: '#573419',
       text: '#fffbeb',
       muted: '#fcd34d',
@@ -386,7 +386,7 @@
       bgGrad: '#000000',
       surface: '#09090b',
       surface2: '#18181b',
-      headerBg: 'rgba(0, 0, 0, 0.92)',
+      headerBg: '#09090b',
       border: '#27272a',
       text: '#fafafa',
       muted: '#a1a1aa',
@@ -402,7 +402,7 @@
       bgGrad: 'radial-gradient(circle at 20% 20%, rgba(244, 63, 94, 0.32) 0%, transparent 48%), radial-gradient(circle at 80% 15%, rgba(168, 85, 247, 0.34) 0%, transparent 48%), #0c0414',
       surface: 'rgba(38, 12, 56, 0.68)',
       surface2: 'rgba(62, 18, 88, 0.78)',
-      headerBg: 'rgba(19, 5, 29, 0.85)',
+      headerBg: 'rgba(38, 12, 56, 0.68)',
       border: 'rgba(244, 114, 182, 0.34)',
       text: '#fdf2f8',
       muted: '#f9a8d4',
@@ -418,7 +418,7 @@
       bgGrad: 'radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.32) 0%, transparent 52%), radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.24) 0%, transparent 50%), #030e17',
       surface: 'rgba(8, 47, 73, 0.62)',
       surface2: 'rgba(14, 74, 110, 0.72)',
-      headerBg: 'rgba(4, 19, 31, 0.82)',
+      headerBg: 'rgba(8, 47, 73, 0.62)',
       border: 'rgba(103, 232, 249, 0.34)',
       text: '#ecfeff',
       muted: '#a5f3fc',
@@ -434,7 +434,7 @@
       bgGrad: 'radial-gradient(circle at 25% 15%, rgba(37, 99, 235, 0.35) 0%, transparent 50%), radial-gradient(circle at 80% 85%, rgba(6, 182, 212, 0.25) 0%, transparent 50%), #020612',
       surface: 'rgba(10, 25, 62, 0.68)',
       surface2: 'rgba(16, 40, 96, 0.78)',
-      headerBg: 'rgba(3, 9, 25, 0.86)',
+      headerBg: 'rgba(10, 25, 62, 0.68)',
       border: 'rgba(96, 165, 250, 0.32)',
       text: '#eff6ff',
       muted: '#93c5fd',
@@ -450,7 +450,7 @@
       bgGrad: 'radial-gradient(circle at 15% 20%, rgba(244, 114, 182, 0.32) 0%, transparent 50%), radial-gradient(circle at 85% 75%, rgba(45, 212, 191, 0.26) 0%, transparent 50%), #100614',
       surface: 'rgba(42, 16, 52, 0.68)',
       surface2: 'rgba(66, 26, 82, 0.78)',
-      headerBg: 'rgba(22, 9, 28, 0.86)',
+      headerBg: 'rgba(42, 16, 52, 0.68)',
       border: 'rgba(249, 168, 212, 0.34)',
       text: '#fdf2f8',
       muted: '#f5d0fe',
@@ -477,6 +477,7 @@
 
   function buildCustomThemeObject(name, bgHex, accentHex, accent2Hex, textHex = '#f8fafc', mutedHex = '#cbd5e1', cardBgHex = '') {
     const resolvedCardHex = cardBgHex || bgHex;
+    const cardSurface = hexToRgba(resolvedCardHex, 0.76);
     return {
       name: name || 'Custom Studio Theme',
       badge: 'CUSTOM',
@@ -484,10 +485,10 @@
       isCustom: true,
       bg: bgHex,
       bgGrad: `radial-gradient(circle at 18% 15%, ${hexToRgba(accentHex, 0.3)} 0%, transparent 48%), radial-gradient(circle at 82% 80%, ${hexToRgba(accent2Hex, 0.28)} 0%, transparent 50%), ${bgHex}`,
-      surface: hexToRgba(resolvedCardHex, 0.76),
+      surface: cardSurface,
       surface2: hexToRgba(resolvedCardHex, 0.9),
       cardBg: resolvedCardHex,
-      headerBg: hexToRgba(bgHex, 0.84),
+      headerBg: cardSurface,
       border: hexToRgba(accentHex, 0.38),
       text: textHex || '#f8fafc',
       muted: mutedHex || '#cbd5e1',
@@ -544,12 +545,11 @@
     fontWeightBoldness: '800',
     uiScale: 100,
     compactCards: false,
-    // Hero Banner (Circled Box) Theme Settings
     heroPreset: 'match_theme',
     heroCustomBg: '#162238',
     heroCustomTitle: '#38bdf8',
     heroCustomDesc: '#e2e8f0',
-    heroChipStyle: 'gradient' // 'gradient' | 'glass' | 'outline'
+    heroChipStyle: 'gradient'
   };
 
   let previewThemeObj = null;
@@ -600,8 +600,13 @@
         font-weight: var(--vrit-heading-weight) !important;
       }
 
-      /* HIGH-CONTRAST TOP BAR FIX */
-      header, .top-bar, .nav-inner {
+      /* TOP BAR MATCHES CARD COLOR (--surface) WITH HIGH CONTRAST */
+      header, .top-bar {
+        background: var(--surface) !important;
+        border-bottom: 1px solid var(--border) !important;
+        color: var(--text) !important;
+      }
+      .nav-inner {
         color: var(--text) !important;
       }
       header h1, header .logo-title, header .brand-title, .nav-inner h1, .nav-inner .logo-title {
@@ -646,7 +651,6 @@
         border: 1.5px solid var(--vrit-hero-title) !important;
       }
 
-      /* Subtle "Theme Banner" button in corner of Hero Banner */
       .hero {
         position: relative;
       }
@@ -1028,7 +1032,6 @@
       root.style.setProperty('--vrit-hero-title', preset.title);
       root.style.setProperty('--vrit-hero-desc', preset.desc);
     } else {
-      // Auto-match the active portal theme with high contrast
       root.style.setProperty('--vrit-hero-bg', activeSurface);
       root.style.setProperty('--vrit-hero-border', t.border);
       root.style.setProperty('--vrit-hero-title', t.accent);
@@ -1074,9 +1077,10 @@
     document.body.style.color = activeText;
     document.documentElement.style.fontSize = `${settings.uiScale}%`;
 
-    const headerEl = document.querySelector('header');
+    // Sync top bar background directly with the card surface color
+    const headerEl = document.querySelector('header, .top-bar');
     if (headerEl) {
-      headerEl.style.background = t.headerBg;
+      headerEl.style.background = activeSurface;
       headerEl.style.borderBottomColor = t.border;
     }
 
@@ -1617,7 +1621,7 @@
           <div class="vrit-theme-grid" id="vrit-theme-cards"></div>
         </div>
 
-        <!-- 3. HERO BANNER CUSTOMIZER (THE CIRCLED SECTION) -->
+        <!-- 3. HERO BANNER CUSTOMIZER -->
         <div id="vrit-hero-customizer-section" style="display:flex; flex-direction:column; gap:8px; background:rgba(56,189,248,0.12); border:1px solid rgba(56,189,248,0.38); border-radius:12px; padding:11px;">
           <div style="display:flex; justify-content:space-between; align-items:center;">
             <span style="font-size:0.74rem; font-weight:800; color:#38bdf8; text-transform:uppercase;">3. Hero Banner Card Theme</span>
@@ -1682,7 +1686,7 @@
               <input type="color" id="vrit-custom-muted" value="#cbd5e1" style="width:100%; height:22px; border:none; background:transparent; cursor:pointer;" />
             </label>
             <label style="display:flex; flex-direction:column; align-items:center; gap:3px; font-size:0.68rem; color:#cbd5e1; background:rgba(15,23,42,0.6); padding:6px; border-radius:8px; cursor:pointer;">
-              <span>Game Cards</span>
+              <span>Top &amp; Cards</span>
               <input type="color" id="vrit-custom-cardbg" value="#131c31" style="width:100%; height:22px; border:none; background:transparent; cursor:pointer;" />
             </label>
           </div>
@@ -1753,7 +1757,7 @@
               <input type="color" id="vrit-col-muted" value="#cbd5e1" style="width:100%; height:22px; border:none; background:transparent; cursor:pointer;" />
             </label>
             <label class="vrit-toggle-row" style="cursor:pointer; padding:7px 8px; flex-direction:column; align-items:center; gap:4px;">
-              <span style="font-size:0.7rem;">Game Cards</span>
+              <span style="font-size:0.7rem;">Top &amp; Cards</span>
               <input type="color" id="vrit-col-cardbg" value="#131c31" style="width:100%; height:22px; border:none; background:transparent; cursor:pointer;" />
             </label>
           </div>
@@ -1802,7 +1806,6 @@
 
     document.body.appendChild(backdrop);
 
-    // Hero Banner Customizer Listeners
     document.getElementById('vrit-sel-hero-preset').addEventListener('change', (e) => {
       settings.heroPreset = e.target.value;
       applyThemeAndSettings();
