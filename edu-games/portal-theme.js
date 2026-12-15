@@ -1,4 +1,4 @@
-// Centralized CDN Loader, Liquid Logic Button Physics, Quests, Custom Theme Builder, Hero Customizer & GX Music Player
+// Centralized CDN Loader, Liquid Logic Button Physics, Quests, Custom Theme Builder, Hero Customizer, Wi-Fi Tester & GX Music Player
 // File: edu-games/portal-theme.js
 
 (function () {
@@ -27,23 +27,62 @@
     document.head.appendChild(el);
   }
 
+  // Tailwind CSS (used by Blackjack & Fun Poker Club)
   if (!window.tailwind) {
     ensureHeadAsset('pwr-tailwind-cdn', 'script', {
       src: 'https://cdn.tailwindcss.com'
     });
   }
 
+  // Portal & Game Google Fonts
   ensureHeadAsset('pwr-google-fonts', 'link', {
     rel: 'stylesheet',
-    href: 'https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Merriweather:wght@400;700;900&family=Outfit:wght@400;600;700;800;900&family=Space+Grotesk:wght@400;600;700&display=swap'
+    href: 'https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&family=Merriweather:wght@400;700;900&family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=Space+Grotesk:wght@400;600;700&display=swap'
   });
 
+  // Lucide Icons
+  if (!window.lucide) {
+    ensureHeadAsset(
+      'vrit-lucide-cdn',
+      'script',
+      { src: 'https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js' },
+      { src: 'https://cdnjs.cloudflare.com/ajax/libs/lucide/0.469.0/umd/lucide.min.js' }
+    );
+  }
+
+  // Font Awesome 6 Icons (used by Fun Poker Club)
   ensureHeadAsset(
-    'vrit-lucide-cdn',
-    'script',
-    { src: 'https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js' },
-    { src: 'https://cdnjs.cloudflare.com/ajax/libs/lucide/0.469.0/umd/lucide.min.js' }
+    'vrit-fontawesome-cdn',
+    'link',
+    {
+      rel: 'stylesheet',
+      href: 'https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.7.2/css/all.min.css'
+    },
+    {
+      rel: 'stylesheet',
+      href: 'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css'
+    }
   );
+
+  // Matter.js 2D Physics Engine (used by Coin Dropper)
+  if (!window.Matter) {
+    ensureHeadAsset(
+      'vrit-matter-cdn',
+      'script',
+      { src: 'https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js' },
+      { src: 'https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.20.0/matter.min.js' }
+    );
+  }
+
+  // Canvas Confetti (used by Fun Poker Club)
+  if (!window.confetti) {
+    ensureHeadAsset(
+      'vrit-confetti-cdn',
+      'script',
+      { src: 'https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js' },
+      { src: 'https://cdnjs.cloudflare.com/ajax/libs/canvas-confetti/1.9.4/confetti.browser.min.js' }
+    );
+  }
 
   // =========================================================================
   // 2. COIN ECONOMY, QUESTS & PLAYTIME TRACKER (1 Coin / 5 Mins Across All Games)
@@ -238,6 +277,15 @@
       if (typeof syncSettingsDrawerUI === 'function') syncSettingsDrawerUI();
       showCoinToast(`🪙 +${n} Coin${n > 1 ? 's' : ''}${reason ? ` • ${reason}` : ''}!`);
     },
+    spend(amount) {
+      const n = Math.max(0, Math.floor(Number(amount) || 0));
+      if (!n || economy.coins < n) return false;
+      economy.coins -= n;
+      saveEconomy();
+      syncCoinUI();
+      if (typeof syncSettingsDrawerUI === 'function') syncSettingsDrawerUI();
+      return true;
+    },
     completeQuest(questId, bonusCoins = 2) {
       const qid = String(questId || window.location.hash || '').trim();
       if (!qid || economy.rewardedQuests[qid]) return;
@@ -245,6 +293,11 @@
       this.add(bonusCoins, 'Quest Cleared');
     }
   };
+
+  window.addEventListener('arcade:coins-updated', () => {
+    syncCoinUI();
+    if (typeof syncSettingsDrawerUI === 'function') syncSettingsDrawerUI();
+  });
 
   window.addEventListener('quest:completed', (e) => {
     const id = e.detail?.id || window.location.hash;
@@ -498,7 +551,7 @@
     };
   }
 
-  // Hero Banner Style Presets (Circled Area!)
+  // Hero Banner Style Presets
   const HERO_PRESETS = {
     match_theme: { name: 'Match Active Theme (Auto)' },
     frosted_daylight: {
@@ -619,7 +672,7 @@
         opacity: 1 !important;
       }
 
-      /* CIRCLED HERO BANNER CARD & QUICK-LAUNCH BUTTONS THEME ENGINE */
+      /* HERO BANNER CARD & QUICK-LAUNCH BUTTONS THEME ENGINE */
       .hero, section.hero, .hero-card, .hero-banner {
         background: var(--vrit-hero-bg) !important;
         border: 1px solid var(--vrit-hero-border) !important;
@@ -933,6 +986,74 @@
         color: #f8fafc;
       }
 
+      /* WI-FI & NETWORK DIAGNOSTIC TESTER MODAL */
+      #vrit-wifi-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(2, 6, 23, 0.68);
+        backdrop-filter: blur(8px);
+        z-index: 9600;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      #vrit-wifi-backdrop.open { display: flex; animation: gxPopIn 0.18s ease-out; }
+      #vrit-wifi-modal {
+        width: 100%;
+        max-width: 440px;
+        background: rgba(12, 19, 34, 0.94);
+        backdrop-filter: blur(26px) saturate(185%);
+        -webkit-backdrop-filter: blur(26px) saturate(185%);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        border-radius: 20px;
+        padding: 20px;
+        color: #f8fafc;
+        box-shadow: 0 24px 56px rgba(0, 0, 0, 0.68);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .vrit-wifi-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .vrit-wifi-stat {
+        background: rgba(30, 41, 59, 0.58);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 12px;
+        padding: 10px 8px;
+        text-align: center;
+      }
+      .vrit-wifi-stat-val {
+        font-size: 1.05rem;
+        font-weight: 900;
+        color: #38bdf8;
+        font-variant-numeric: tabular-nums;
+      }
+      .vrit-wifi-stat-lbl {
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: #94a3b8;
+        text-transform: uppercase;
+        margin-top: 2px;
+      }
+      .vrit-wifi-bar-wrap {
+        width: 100%;
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+      }
+      .vrit-wifi-bar-fill {
+        height: 100%;
+        width: 0%;
+        background: linear-gradient(90deg, #38bdf8, #22c55e);
+        border-radius: 999px;
+        transition: width 0.25s ease;
+      }
+
       /* OPERA GX-STYLE CORNER BACKGROUND MUSIC PLAYER */
       #gx-music-dock {
         position: fixed;
@@ -1112,7 +1233,243 @@
   }
 
   // =========================================================================
-  // 5. OPERA GX-STYLE BACKGROUND MUSIC PLAYER
+  // 5. WI-FI & NETWORK DIAGNOSTIC TESTER
+  // =========================================================================
+  function initWifiTester() {
+    if (document.getElementById('vrit-wifi-backdrop')) return;
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'vrit-wifi-backdrop';
+    backdrop.innerHTML = `
+      <div id="vrit-wifi-modal" role="dialog" aria-label="Wi-Fi and Network Speed Tester">
+        <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(255,255,255,0.14); padding-bottom:10px;">
+          <div>
+            <div style="font-size:0.68rem; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:0.06em;">Network Diagnostics</div>
+            <h3 style="margin:2px 0 0; font-size:1.08rem; font-weight:900; color:#fff;">📶 Wi-Fi &amp; Connection Tester</h3>
+          </div>
+          <button type="button" id="vrit-wifi-close" style="background:rgba(30,41,59,0.75); border:1px solid rgba(255,255,255,0.2); color:#fff; width:32px; height:32px; border-radius:9px; font-size:1.15rem; cursor:pointer;">&times;</button>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(15,23,42,0.65); border:1px solid rgba(255,255,255,0.14); border-radius:12px; padding:10px 12px;">
+          <div>
+            <div id="vrit-wifi-status" style="font-size:0.86rem; font-weight:800; color:#86efac;">● Online &amp; Ready</div>
+            <div id="vrit-wifi-grade" style="font-size:0.72rem; color:#94a3b8;">Click "Run Wi-Fi Test" to measure ping, jitter &amp; speed</div>
+          </div>
+          <span id="vrit-wifi-nettype" style="font-size:0.7rem; font-weight:800; color:#38bdf8; background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.35); padding:4px 8px; border-radius:8px;">WIFI / AUTO</span>
+        </div>
+
+        <div class="vrit-wifi-metrics">
+          <div class="vrit-wifi-stat">
+            <div class="vrit-wifi-stat-val" id="vrit-wifi-ping">-- ms</div>
+            <div class="vrit-wifi-stat-lbl">Avg Ping</div>
+          </div>
+          <div class="vrit-wifi-stat">
+            <div class="vrit-wifi-stat-val" id="vrit-wifi-jitter">-- ms</div>
+            <div class="vrit-wifi-stat-lbl">Jitter</div>
+          </div>
+          <div class="vrit-wifi-stat">
+            <div class="vrit-wifi-stat-val" id="vrit-wifi-down">-- Mbps</div>
+            <div class="vrit-wifi-stat-lbl">Download</div>
+          </div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:5px;">
+          <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:#cbd5e1;">
+            <span id="vrit-wifi-step">Idle</span>
+            <span id="vrit-wifi-loss">Packet Loss: 0%</span>
+          </div>
+          <div class="vrit-wifi-bar-wrap"><div class="vrit-wifi-bar-fill" id="vrit-wifi-progress"></div></div>
+        </div>
+
+        <div id="vrit-wifi-log" style="background:rgba(7,11,20,0.75); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:9px 11px; font-family:'JetBrains Mono',monospace; font-size:0.71rem; color:#cbd5e1; max-height:110px; overflow-y:auto; line-height:1.45;">
+          Ready for diagnostic check...
+        </div>
+
+        <button type="button" id="vrit-wifi-run-btn" style="background:linear-gradient(135deg,#0284c7,#2563eb); border:none; color:#fff; padding:10px 14px; border-radius:11px; font-size:0.84rem; font-weight:800; cursor:pointer;">
+          🚀 Run Wi-Fi Speed &amp; Ping Test
+        </button>
+      </div>
+    `;
+
+    document.body.appendChild(backdrop);
+
+    const statusEl = backdrop.querySelector('#vrit-wifi-status');
+    const gradeEl = backdrop.querySelector('#vrit-wifi-grade');
+    const netTypeEl = backdrop.querySelector('#vrit-wifi-nettype');
+    const pingEl = backdrop.querySelector('#vrit-wifi-ping');
+    const jitterEl = backdrop.querySelector('#vrit-wifi-jitter');
+    const downEl = backdrop.querySelector('#vrit-wifi-down');
+    const stepEl = backdrop.querySelector('#vrit-wifi-step');
+    const lossEl = backdrop.querySelector('#vrit-wifi-loss');
+    const progEl = backdrop.querySelector('#vrit-wifi-progress');
+    const logEl = backdrop.querySelector('#vrit-wifi-log');
+    const runBtn = backdrop.querySelector('#vrit-wifi-run-btn');
+
+    let isRunning = false;
+
+    function updateConnectionMeta() {
+      const online = navigator.onLine;
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if (!online) {
+        statusEl.textContent = '● Offline (No Internet)';
+        statusEl.style.color = '#f87171';
+        netTypeEl.textContent = 'OFFLINE';
+      } else {
+        statusEl.textContent = '● Connected';
+        statusEl.style.color = '#86efac';
+        const eff = conn?.effectiveType ? conn.effectiveType.toUpperCase() : 'ONLINE';
+        const est = conn?.downlink ? ` • ~${conn.downlink} Mbps` : '';
+        netTypeEl.textContent = `${eff}${est}`;
+      }
+    }
+
+    function appendLog(line) {
+      logEl.innerHTML += `<div>${line}</div>`;
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    async function measureSinglePing() {
+      const probeUrl = `${window.location.href.split('#')[0]}?wifi_ping=${Date.now()}_${Math.random()}`;
+      const t0 = performance.now();
+      try {
+        await fetch(probeUrl, { cache: 'no-store', mode: 'same-origin' });
+        return performance.now() - t0;
+      } catch (e) {
+        const t1 = performance.now();
+        await fetch(`https://cdn.jsdelivr.net/npm/lucide@0.469.0/package.json?t=${Date.now()}`, { cache: 'no-store' });
+        return performance.now() - t1;
+      }
+    }
+
+    async function measureDownloadMbps() {
+      const testUrls = [
+        `https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js?bw=${Date.now()}`,
+        `${window.location.href.split('#')[0]}?bw=${Date.now()}`
+      ];
+      for (const url of testUrls) {
+        try {
+          const t0 = performance.now();
+          const res = await fetch(url, { cache: 'no-store' });
+          const buf = await res.arrayBuffer();
+          const sec = Math.max(0.005, (performance.now() - t0) / 1000);
+          const bits = buf.byteLength * 8;
+          if (bits > 0) {
+            return (bits / sec) / 1_000_000;
+          }
+        } catch (e) {}
+      }
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      return conn?.downlink || 0;
+    }
+
+    async function runWifiTest() {
+      if (isRunning) return;
+      isRunning = true;
+      runBtn.disabled = true;
+      runBtn.textContent = '⏳ Testing Connection...';
+      logEl.innerHTML = '';
+      progEl.style.width = '8%';
+      updateConnectionMeta();
+
+      if (!navigator.onLine) {
+        statusEl.textContent = '● Offline';
+        statusEl.style.color = '#f87171';
+        gradeEl.textContent = 'Check your Wi-Fi router or airplane mode.';
+        appendLog('ERROR: Browser reports navigator.onLine = false');
+        isRunning = false;
+        runBtn.disabled = false;
+        runBtn.textContent = '🚀 Run Wi-Fi Speed & Ping Test';
+        return;
+      }
+
+      const samples = [];
+      let failed = 0;
+      const totalPings = 5;
+
+      for (let i = 1; i <= totalPings; i++) {
+        stepEl.textContent = `Ping sample ${i} of ${totalPings}...`;
+        progEl.style.width = `${12 + i * 12}%`;
+        try {
+          const ms = await measureSinglePing();
+          samples.push(ms);
+          appendLog(`Ping #${i}: ${ms.toFixed(1)} ms`);
+        } catch (err) {
+          failed++;
+          appendLog(`Ping #${i}: TIMEOUT`);
+        }
+      }
+
+      const lossPct = Math.round((failed / totalPings) * 100);
+      lossEl.textContent = `Packet Loss: ${lossPct}%`;
+
+      if (samples.length > 0) {
+        const avgPing = samples.reduce((a, b) => a + b, 0) / samples.length;
+        const diffs = samples.slice(1).map((v, idx) => Math.abs(v - samples[idx]));
+        const jitter = diffs.length ? diffs.reduce((a, b) => a + b, 0) / diffs.length : 0;
+
+        pingEl.textContent = `${Math.round(avgPing)} ms`;
+        jitterEl.textContent = `${jitter.toFixed(1)} ms`;
+
+        const pillPing = document.getElementById('vrit-wifi-pill-ping');
+        if (pillPing) pillPing.textContent = `${Math.round(avgPing)} ms`;
+
+        stepEl.textContent = 'Measuring download bandwidth...';
+        progEl.style.width = '84%';
+        const mbps = await measureDownloadMbps();
+        downEl.textContent = mbps > 0 ? `${mbps.toFixed(1)} Mbps` : 'N/A';
+        appendLog(`Download Throughput: ${mbps > 0 ? mbps.toFixed(2) + ' Mbps' : 'Local / Cached'}`);
+
+        let quality = 'Excellent for Gaming & AI';
+        let color = '#86efac';
+        if (avgPing > 140 || lossPct > 0) {
+          quality = 'Weak / High Latency Signal';
+          color = '#fca5a5';
+        } else if (avgPing > 65) {
+          quality = 'Good for Browsing & Sims';
+          color = '#fde047';
+        }
+        statusEl.textContent = `● ${quality}`;
+        statusEl.style.color = color;
+        gradeEl.textContent = `Avg ${Math.round(avgPing)} ms • Jitter ${jitter.toFixed(1)} ms • Loss ${lossPct}%`;
+      } else {
+        pingEl.textContent = 'ERR';
+        jitterEl.textContent = 'ERR';
+        downEl.textContent = '0 Mbps';
+        statusEl.textContent = '● Unreachable';
+        statusEl.style.color = '#f87171';
+        gradeEl.textContent = 'All ping probes failed. Check Wi-Fi connection.';
+      }
+
+      stepEl.textContent = 'Test complete';
+      progEl.style.width = '100%';
+      isRunning = false;
+      runBtn.disabled = false;
+      runBtn.textContent = '🔄 Run Test Again';
+    }
+
+    backdrop.addEventListener('click', (e) => {
+      if (e.target.id === 'vrit-wifi-backdrop') backdrop.classList.remove('open');
+    });
+    backdrop.querySelector('#vrit-wifi-close').addEventListener('click', () => {
+      backdrop.classList.remove('open');
+    });
+    runBtn.addEventListener('click', runWifiTest);
+    window.addEventListener('online', updateConnectionMeta);
+    window.addEventListener('offline', updateConnectionMeta);
+
+    window.VritinmumWifi = {
+      open: (autoStart = true) => {
+        updateConnectionMeta();
+        backdrop.classList.add('open');
+        if (autoStart) runWifiTest();
+      },
+      close: () => backdrop.classList.remove('open'),
+      runTest: runWifiTest
+    };
+  }
+
+  // =========================================================================
+  // 6. OPERA GX-STYLE BACKGROUND MUSIC PLAYER
   // =========================================================================
   const GX_TRACKS = [
     { title: 'Restoration', subtitle: 'Ambient Synth Suite', file: 'Restoration.mp3', accent: '#38bdf8' },
@@ -1353,7 +1710,7 @@
   }
 
   // =========================================================================
-  // 6. SETTINGS DRAWER, QUESTS, HERO BANNER STUDIO & CUSTOM THEME BUILDER
+  // 7. SETTINGS DRAWER, QUESTS, HERO BANNER STUDIO & CUSTOM THEME BUILDER
   // =========================================================================
   function injectAmbientOrbs() {
     if (document.getElementById('vrit-ambient-orbs')) return;
@@ -1402,6 +1759,18 @@
     wrap.style.alignItems = 'center';
     wrap.style.gap = '8px';
 
+    const wifiBtn = document.createElement('button');
+    wifiBtn.id = 'vrit-wifi-pill-btn';
+    wifiBtn.className = 'vrit-settings-btn';
+    wifiBtn.title = 'Open Wi-Fi & Network Speed Tester';
+    wifiBtn.innerHTML = `
+      <span>📶</span>
+      <span id="vrit-wifi-pill-ping" style="color:#38bdf8;">Wi-Fi</span>
+    `;
+    wifiBtn.addEventListener('click', () => {
+      if (window.VritinmumWifi) window.VritinmumWifi.open(true);
+    });
+
     const coinBtn = document.createElement('button');
     coinBtn.id = 'vrit-coin-pill-btn';
     coinBtn.className = 'vrit-settings-btn';
@@ -1422,6 +1791,7 @@
       document.getElementById('vrit-settings-backdrop').classList.add('open');
     });
 
+    wrap.appendChild(wifiBtn);
     wrap.appendChild(coinBtn);
     wrap.appendChild(btn);
     navInner.appendChild(wrap);
@@ -1793,6 +2163,14 @@
           </label>
         </div>
 
+        <!-- 8. WI-FI DIAGNOSTICS -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div style="font-size:0.74rem; font-weight:800; color:#38bdf8; text-transform:uppercase;">8. Network &amp; Wi-Fi Diagnostics</div>
+          <button type="button" id="vrit-drawer-open-wifi" style="background:linear-gradient(135deg,#0284c7,#2563eb); border:none; color:#fff; padding:9px 12px; border-radius:10px; font-weight:800; font-size:0.8rem; cursor:pointer;">
+            📶 Launch Wi-Fi Speed &amp; Ping Tester
+          </button>
+        </div>
+
         <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:auto; padding-top:12px; border-top:1px solid rgba(255,255,255,0.14);">
           <button id="vrit-reset-ui-btn" style="background:rgba(30,41,59,0.8); border:1px solid rgba(255,255,255,0.18); color:#e2e8f0; padding:9px; border-radius:10px; font-weight:700; font-size:0.78rem; cursor:pointer;">
             🔄 Reset All Defaults
@@ -1805,6 +2183,11 @@
     `;
 
     document.body.appendChild(backdrop);
+
+    document.getElementById('vrit-drawer-open-wifi').addEventListener('click', () => {
+      backdrop.classList.remove('open');
+      if (window.VritinmumWifi) window.VritinmumWifi.open(true);
+    });
 
     document.getElementById('vrit-sel-hero-preset').addEventListener('change', (e) => {
       settings.heroPreset = e.target.value;
@@ -1994,6 +2377,7 @@
     injectHeroThemeShortcut();
     injectHeaderSettingsButton();
     injectSettingsDrawer();
+    initWifiTester();
     initGXMusicPlayer();
     applyThemeAndSettings();
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -2037,6 +2421,9 @@
     openSettings() {
       const el = document.getElementById('vrit-settings-backdrop');
       if (el) el.classList.add('open');
+    },
+    openWifiTester(autoStart = true) {
+      if (window.VritinmumWifi) window.VritinmumWifi.open(autoStart);
     },
     getSettings() {
       return { ...settings };
