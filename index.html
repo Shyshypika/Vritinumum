@@ -110,14 +110,33 @@
       gap: 10px;
     }
 
+    .search-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
     .search-box {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 9px 14px;
+      padding: 9px 32px 9px 14px;
       border-radius: 10px;
       font-size: 0.9rem;
       min-width: 220px;
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 9px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 6px;
+      pointer-events: none;
     }
 
     .filter-pills {
@@ -195,7 +214,7 @@
       border: 1px solid #1e293b;
       border-radius: 18px;
       padding: 26px 28px;
-      margin-bottom: 28px;
+      margin-bottom: 20px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -204,7 +223,7 @@
     }
 
     .hero h1 { margin: 0 0 8px; font-size: clamp(1.5rem, 2.8vw, 2.1rem); }
-    .hero p { margin: 0; color: var(--muted); max-width: 600px; line-height: 1.5; font-size: 0.95rem; }
+    .hero p { margin: 0; color: var(--muted); max-width: 640px; line-height: 1.5; font-size: 0.95rem; }
 
     .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 
@@ -226,6 +245,39 @@
     .hero-cta.cyan { background: linear-gradient(135deg, #0369a1, #0ea5e9); }
     .hero-cta.teal { background: linear-gradient(135deg, #0d9488, #0284c7); }
     .hero-cta.violet { background: linear-gradient(135deg, #6d28d9, #8b5cf6); }
+
+    .recent-bar {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .recent-bar.visible {
+      display: flex;
+    }
+
+    .recent-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .recent-chip:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
 
     .games-grid {
       display: grid;
@@ -504,9 +556,13 @@
       </a>
 
       <div class="nav-controls" id="catalog-controls">
-        <input type="text" id="search-input" class="search-box" placeholder="Search apps &amp; widgets..." />
+        <div class="search-wrap">
+          <input type="text" id="search-input" class="search-box" placeholder="Search apps &amp; widgets..." />
+          <span class="search-kbd" title="Press / to search">/</span>
+        </div>
         <div class="filter-pills">
-          <button type="button" class="pill-btn active" data-cat="ALL" id="pill-all">All (25)</button>
+          <button type="button" class="pill-btn active" data-cat="ALL" id="pill-all">All (27)</button>
+          <button type="button" class="pill-btn" data-cat="BOOKMARKS" id="pill-bookmarks">★ Saved (0)</button>
           <button type="button" class="pill-btn" data-cat="Science">Science</button>
           <button type="button" class="pill-btn" data-cat="Math">Math</button>
           <button type="button" class="pill-btn" data-cat="Coding">Coding</button>
@@ -530,7 +586,7 @@
         <div>
           <h1>Interactive Browser Apps, Sims &amp; AI Built for Learning</h1>
           <p>
-            Launch <strong>Molecule Forge</strong>, <strong>Circuit Crafter</strong>, <strong>DNA Sequencer</strong>, <strong>GraphLab Studio</strong>, <strong>Puter Study AI</strong>, <strong>Chess Strategy Lab</strong>, <strong>Wordle Unlimited</strong>, <strong>Krillion Trivia Arena</strong>, <strong>Offline Arcade Lab (30 Games)</strong>, or click <strong>+ Add Widget</strong> to run live Liquid Glass widgets right on your home grid.
+            Launch <strong>Molecule Forge</strong>, <strong>Circuit Crafter</strong>, <strong>DNA Sequencer</strong>, <strong>GraphLab Studio</strong>, <strong>Puter Study AI</strong>, <strong>Chess Strategy Lab</strong>, <strong>Chinese Mahjong</strong>, <strong>Wordle Unlimited</strong>, <strong>Krillion Trivia Arena</strong>, <strong>Offline Arcade Lab (30 Games)</strong>, <strong>Cool Games</strong>, or click <strong>+ Add Widget</strong> to run live Liquid Glass widgets right on your home grid.
           </p>
         </div>
         <div class="hero-actions" id="hero-actions">
@@ -554,13 +610,21 @@
           <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#ea580c,#facc15); color:#0f172a;" id="launch-weld-btn">🔥 Arc Welding Lab</button>
           <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#dc2626,#f97316);" id="launch-asteroid-btn">☄️ Asteroid Launcher</button>
           <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#059669,#0ea5e9);" id="launch-chess-btn">♟️ Chess Strategy Lab</button>
+          <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#dc2626,#f59e0b);" id="launch-mahjong-btn">🀄 Chinese Mahjong</button>
           <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#16a34a,#eab308);" id="launch-wordle-btn">🟩 Wordle Unlimited</button>
           <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#0284c7,#9333ea);" id="launch-krillion-btn">⚡ Krillion Trivia (750 Qs)</button>
           <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#f43f5e,#f59e0b);" id="launch-arcade-btn">🕹️ Offline Arcade (30)</button>
+          <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);" id="launch-coolgames-btn">🎮 Cool Games</button>
           <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#0ea5e9,#6366f1);" id="launch-widgets-btn">💧 Liquid Glass Widgets</button>
           <button type="button" class="hero-cta" style="background:rgba(14,165,233,0.22); border:1px dashed #38bdf8; color:#7dd3fc;" id="hero-add-widget-btn">＋ Pin Live Widget</button>
           <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#0284c7,#38bdf8);" id="launch-screensaver-btn">🖼️ Screen Saver</button>
+          <button type="button" class="hero-cta" style="background:linear-gradient(135deg,#8b5cf6,#ec4899);" id="launch-random-btn">🎲 Surprise Me</button>
         </div>
+      </div>
+
+      <div class="recent-bar" id="recent-bar">
+        <span style="font-size:0.75rem; font-weight:800; color:#38bdf8; text-transform:uppercase; letter-spacing:0.05em;">⏱️ Recent:</span>
+        <div id="recent-chips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
       </div>
 
       <div class="games-grid" id="games-grid"></div>
@@ -636,9 +700,11 @@
   <script src="edu-games/welding_lab.js"></script>
   <script src="edu-games/asteroid_impact_simulator.js"></script>
   <script src="edu-games/chess-strategy-lab.js"></script>
+  <script src="edu-games/chinese-mahjong.js"></script>
   <script src="edu-games/wordle-unlimited.js"></script>
   <script src="edu-games/krillion-trivia.js"></script>
   <script src="edu-games/offline-arcade-lab.js"></script>
+  <script src="edu-games/Coolgames.js"></script>
   <script src="edu-games/widgets.js"></script>
   <script src="edu-games/portal-theme.js"></script>
   <script src="edu-games/screensaver.js"></script>
@@ -1125,6 +1191,29 @@
           </svg>`
         },
         {
+          id: 'chinese-mahjong',
+          title: 'Chinese Mahjong',
+          subject: 'Strategy',
+          tag: '4P / 2P / Local Rummy',
+          accent: '#f59e0b',
+          accent2: '#dc2626',
+          glow: 'rgba(245, 158, 11, 0.38)',
+          status: 'PLAYABLE',
+          progress: 100,
+          scriptPath: 'edu-games/chinese-mahjong.js',
+          globalObj: 'ChineseMahjong',
+          desc: 'Play 4-player, 2-player vs bot, or local pass-and-play Chinese Mahjong Rummy with Chow/Pung/Kong melds, Family Bonus Wind/Dragon draws, and coin rewards.',
+          svg: `<svg width="160" height="120" viewBox="0 0 160 120" fill="none">
+            <rect x="44" y="24" width="54" height="72" rx="10" fill="#15803d"/>
+            <rect x="48" y="20" width="54" height="72" rx="10" fill="#fefce8" stroke="#f59e0b" stroke-width="2.5"/>
+            <rect x="64" y="30" width="54" height="72" rx="10" fill="#15803d"/>
+            <rect x="68" y="26" width="54" height="72" rx="10" fill="#fffdf9" stroke="#dc2626" stroke-width="2.5"/>
+            <text x="95" y="72" text-anchor="middle" fill="#dc2626" font-size="34" font-weight="900" font-family="serif">中</text>
+            <circle cx="77" cy="36" r="3" fill="#dc2626"/>
+            <circle cx="113" cy="88" r="3" fill="#16a34a"/>
+          </svg>`
+        },
+        {
           id: 'wordle-unlimited',
           title: 'Wordle Unlimited',
           subject: 'Strategy',
@@ -1193,6 +1282,28 @@
             <circle cx="116" cy="64" r="5" fill="#4ade80"/>
             <circle cx="94" cy="66" r="5" fill="#f43f5e"/>
             <circle cx="80" cy="22" r="8" fill="#10b981" stroke="#86efac" stroke-width="1.5"/>
+          </svg>`
+        },
+        {
+          id: 'coolgames',
+          title: 'Cool Games',
+          subject: 'Arcade',
+          tag: 'Multi-Game Hub',
+          accent: '#38bdf8',
+          accent2: '#6366f1',
+          glow: 'rgba(56, 189, 248, 0.36)',
+          status: 'PLAYABLE',
+          progress: 100,
+          scriptPath: 'edu-games/Coolgames.js',
+          globalObj: 'Coolgames',
+          desc: 'Bundled HTML5 mini-games collection.',
+          svg: `<svg width="160" height="120" viewBox="0 0 160 120" fill="none">
+            <rect x="34" y="26" width="92" height="68" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+            <circle cx="62" cy="60" r="10" fill="#38bdf8"/>
+            <circle cx="98" cy="52" r="5" fill="#f472b6"/>
+            <circle cx="108" cy="62" r="5" fill="#4ade80"/>
+            <circle cx="98" cy="72" r="5" fill="#fde047"/>
+            <circle cx="88" cy="62" r="5" fill="#a5b4fc"/>
           </svg>`
         },
         {
@@ -1270,21 +1381,27 @@
         'launch-weld-btn': 'welding-lab',
         'launch-asteroid-btn': 'asteroid-impact-simulator',
         'launch-chess-btn': 'chess-strategy-lab',
+        'launch-mahjong-btn': 'chinese-mahjong',
         'launch-wordle-btn': 'wordle-unlimited',
         'launch-krillion-btn': 'krillion-trivia',
         'launch-arcade-btn': 'offline-arcade-lab',
+        'launch-coolgames-btn': 'coolgames',
         'launch-widgets-btn': 'liquid-glass-widgets',
         'launch-screensaver-btn': 'screensaver-app'
       };
 
       const BOOKMARK_KEY = 'vritinmum_bookmarks_v1';
       const PLACED_WIDGETS_KEY = 'vritinmum_placed_widgets_v1';
+      const RECENT_GAMES_KEY = 'vritinmum_recent_games_v1';
 
       let bookmarks = [];
       try { bookmarks = JSON.parse(localStorage.getItem(BOOKMARK_KEY)) || []; } catch (e) {}
 
       let placedWidgetIds = [];
       try { placedWidgetIds = JSON.parse(localStorage.getItem(PLACED_WIDGETS_KEY)) || []; } catch (e) {}
+
+      let recentGameIds = [];
+      try { recentGameIds = JSON.parse(localStorage.getItem(RECENT_GAMES_KEY)) || []; } catch (e) {}
 
       let currentCategory = 'ALL';
       let searchQuery = '';
@@ -1295,12 +1412,46 @@
         return [...BASE_GAMES, ...activeWidgets];
       }
 
+      function recordRecentGame(id) {
+        if (!BASE_GAMES.some((g) => g.id === id)) return;
+        recentGameIds = [id, ...recentGameIds.filter((item) => item !== id)].slice(0, 5);
+        try { localStorage.setItem(RECENT_GAMES_KEY, JSON.stringify(recentGameIds)); } catch (e) {}
+      }
+
+      function renderRecentBar() {
+        const bar = document.getElementById('recent-bar');
+        const chipsEl = document.getElementById('recent-chips');
+        if (!bar || !chipsEl) return;
+
+        const items = recentGameIds
+          .map((id) => BASE_GAMES.find((g) => g.id === id))
+          .filter(Boolean);
+
+        if (items.length === 0) {
+          bar.classList.remove('visible');
+          return;
+        }
+
+        bar.classList.add('visible');
+        chipsEl.innerHTML = items
+          .map(
+            (g) => `
+            <button type="button" class="recent-chip" data-open-game="${g.id}">
+              ▶ ${g.title}
+            </button>
+          `
+          )
+          .join('');
+      }
+
       function updateFilterCounts() {
         const total = getAllGames().length;
         const pillAll = document.getElementById('pill-all');
+        const pillBm = document.getElementById('pill-bookmarks');
         const pillWidgets = document.getElementById('pill-widgets');
         const searchInput = document.getElementById('search-input');
         if (pillAll) pillAll.textContent = `All (${total})`;
+        if (pillBm) pillBm.textContent = `★ Saved (${bookmarks.length})`;
         if (pillWidgets) pillWidgets.textContent = `Widgets (${2 + placedWidgetIds.length})`;
         if (searchInput) searchInput.placeholder = `Search ${total} apps & widgets...`;
       }
@@ -1387,9 +1538,15 @@
         if (!gamesGrid) return;
         cleanupInlineWidgets();
         updateFilterCounts();
+        renderRecentBar();
         const q = searchQuery.trim().toLowerCase();
         const filtered = getAllGames().filter((g) => {
-          const catOk = currentCategory === 'ALL' || g.subject === currentCategory;
+          const catOk =
+            currentCategory === 'ALL'
+              ? true
+              : currentCategory === 'BOOKMARKS'
+              ? bookmarks.includes(g.id)
+              : g.subject === currentCategory;
           if (!catOk) return false;
           if (!q) return true;
           return (
@@ -1468,6 +1625,7 @@
           showPortal();
           return;
         }
+        recordRecentGame(game.id);
         cleanupInlineWidgets();
         portalView.style.display = 'none';
         catalogControls.style.display = 'none';
@@ -1510,6 +1668,15 @@
 
         if (target.closest('#nav-gx-music-btn')) {
           if (window.VritinmumMusic) window.VritinmumMusic.toggle();
+          return;
+        }
+
+        if (target.closest('#launch-random-btn')) {
+          const playable = BASE_GAMES.filter((g) => g.status === 'PLAYABLE');
+          if (playable.length > 0) {
+            const pick = playable[Math.floor(Math.random() * playable.length)];
+            window.location.hash = '#/play/' + pick.id;
+          }
           return;
         }
 
@@ -1591,6 +1758,21 @@
         if (e.target && e.target.id === 'search-input') {
           searchQuery = e.target.value;
           renderCards();
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+        if (e.key === '/' && !isTyping) {
+          const searchEl = document.getElementById('search-input');
+          if (searchEl && searchEl.offsetParent !== null) {
+            e.preventDefault();
+            searchEl.focus();
+          }
+        } else if (e.key === 'Escape') {
+          document.getElementById('widget-adder-modal')?.classList.remove('open');
+          document.getElementById('wip-modal')?.classList.remove('open');
         }
       });
 
